@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Data.SqlClient;
+using System.Data.SqlTypes;
 
-namespace Composable.CQRS.EventSourcing.SQLServer
+namespace Composable.CQRS.EventSourcing.MicrosoftSQLServer
 {
     internal class SqlServerEventStoreEventReader
     {
@@ -17,8 +18,8 @@ namespace Composable.CQRS.EventSourcing.SQLServer
         {
             var topClause = top.HasValue ? $"TOP {top.Value} " : "";
             return $@"
-SELECT {topClause} {EventTable.Columns.EventType}, {EventTable.Columns.Event}, {EventTable.Columns.AggregateId}, {EventTable.Columns.AggregateVersion}, {EventTable.Columns.EventId}, {EventTable.Columns.TimeStamp} 
-FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
+SELECT {topClause} {EventTable.Columns.EventType}, {EventTable.Columns.Event}, {EventTable.Columns.AggregateId}, {EventTable.Columns.EffectiveVersion}, {EventTable.Columns.EventId}, {EventTable.Columns.UtcTimeStamp}, {EventTable.Columns.InsertionOrder}, {EventTable.Columns.InsertAfter}, {EventTable.Columns.InsertBefore}, {EventTable.Columns.Replaces}, {EventTable.Columns.InsertedVersion}, {EventTable.Columns.ManualVersion}, {EventTable.Columns.EffectiveReadOrder}
+FROM {EventTable.Name} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
         }
 
         private static readonly SqlServerEvestStoreEventSerializer EventSerializer = new SqlServerEvestStoreEventSerializer();
@@ -29,18 +30,25 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
             _schemaManager = schemaManager;
         }
 
-        private IAggregateRootEvent Read(SqlDataReader eventReader)
+        private AggregateRootEvent Read(SqlDataReader eventReader)
         {
-            var @event = EventSerializer.Deserialize( eventType: EventTypeToIdMapper.GetType(eventReader.GetValue(0)) , eventData: eventReader.GetString(1));
+            var @event = (AggregateRootEvent)EventSerializer.Deserialize( eventType: EventTypeToIdMapper.GetType(eventReader.GetInt32(0)) , eventData: eventReader.GetString(1));
             @event.AggregateRootId = eventReader.GetGuid(2);
-            @event.AggregateRootVersion = eventReader.GetInt32(3);
+            @event.AggregateRootVersion = eventReader[3] as int? ?? eventReader.GetInt32(10);
             @event.EventId = eventReader.GetGuid(4);
-            @event.TimeStamp = eventReader.GetDateTime(5);
+            @event.UtcTimeStamp = DateTime.SpecifyKind(eventReader.GetDateTime(5), DateTimeKind.Utc);//Without this the datetime will be DateTimeKind.Unspecified and will not convert correctly into Local time....
+            @event.InsertionOrder = eventReader.GetInt64(6);
+            @event.InsertAfter = eventReader[7] as long?;
+            @event.InsertBefore = eventReader[8] as long?;
+            @event.Replaces = eventReader[9] as long?;
+            @event.InsertedVersion = eventReader.GetInt32(10);
+            @event.ManualVersion = eventReader[11] as int?;
+            @event.EffectiveVersion = eventReader[3] as int?;            
 
             return @event;
         }
 
-        public IEnumerable<IAggregateRootEvent> GetAggregateHistory(Guid aggregateId, int startAfterVersion = 0, bool suppressTransactionWarning = false)
+        public IEnumerable<AggregateRootEvent> GetAggregateHistory(Guid aggregateId, int startAfterVersion = 0, bool suppressTransactionWarning = false)
         {
             using(var connection = _connectionMananger.OpenConnection(suppressTransactionWarning: suppressTransactionWarning))
             {
@@ -51,11 +59,11 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
 
                     if (startAfterVersion > 0)
                     {
-                        loadCommand.CommandText += $" AND {EventTable.Columns.AggregateVersion} > @CachedVersion";
+                        loadCommand.CommandText += $" AND {EventTable.Columns.InsertedVersion} > @CachedVersion";
                         loadCommand.Parameters.Add(new SqlParameter("CachedVersion", startAfterVersion));
                     }
 
-                    loadCommand.CommandText += $" ORDER BY {EventTable.Columns.AggregateVersion} ASC";
+                    loadCommand.CommandText += $" ORDER BY {EventTable.Columns.InsertedVersion} ASC";
 
                     using (var reader = loadCommand.ExecuteReader())
                     {
@@ -68,33 +76,29 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
             }
         }
 
-        public IEnumerable<IAggregateRootEvent> StreamEventsAfterEventWithId(Guid? startAfterEventId, int batchSize)
+        public IEnumerable<AggregateRootEvent> StreamEvents(int batchSize)
         {
-            using (var connection = _connectionMananger.OpenConnection())
+            SqlDecimal lastReadEventReadOrder = 0;
+            using(var connection = _connectionMananger.OpenConnection())
             {
                 var done = false;
-                while (!done)
+                while(!done)
                 {
-                    using (var loadCommand = connection.CreateCommand())
+                    using(var loadCommand = connection.CreateCommand())
                     {
-                        if (startAfterEventId.HasValue)
-                        {
-                            loadCommand.CommandText = $"{SelectTopClause(batchSize)} WHERE {_schemaManager.InsertionOrderColumn} > @{_schemaManager.InsertionOrderColumn} {InsertionOrderSortOrder}";
-                            loadCommand.Parameters.Add(new SqlParameter(_schemaManager.InsertionOrderColumn, GetEventInsertionOrder(startAfterEventId.Value)));
-                        }
-                        else
-                        {
-                            loadCommand.CommandText = SelectTopClause(batchSize) + InsertionOrderSortOrder;
-                        }
+
+                        loadCommand.CommandText = SelectTopClause(batchSize) + $"WHERE {EventTable.Columns.EffectiveReadOrder} > 0 AND {EventTable.Columns.EffectiveReadOrder}  > @{EventTable.Columns.EffectiveReadOrder}" + ReadSortOrder;
+
+                        loadCommand.Parameters.Add(new SqlParameter(EventTable.Columns.EffectiveReadOrder, lastReadEventReadOrder));
 
                         var fetchedInThisBatch = 0;
-                        using (var reader = loadCommand.ExecuteReader())
+                        using(var reader = loadCommand.ExecuteReader())
                         {
-                            while (reader.Read())
+                            while(reader.Read())
                             {
                                 var @event = Read(reader);
-                                startAfterEventId = @event.EventId;
                                 fetchedInThisBatch++;
+                                lastReadEventReadOrder = reader.GetSqlDecimal(12);
                                 yield return @event;
                             }
                         }
@@ -102,18 +106,7 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
                     }
                 }
             }
-        }
-
-        private object GetEventInsertionOrder(Guid eventId)
-        {
-            return _connectionMananger.UseCommand(
-                loadCommand =>
-                {
-                    loadCommand.CommandText = $"SELECT {_schemaManager.InsertionOrderColumn} FROM {_schemaManager.EventTableName} WHERE {EventTable.Columns.EventId} = @{EventTable.Columns.EventId}";
-                    loadCommand.Parameters.Add(new SqlParameter(EventTable.Columns.EventId, eventId));
-                    return loadCommand.ExecuteScalar();
-                });
-        }
+        }   
 
         public IEnumerable<Guid> StreamAggregateIdsInCreationOrder(Type eventBaseType = null)
         {
@@ -121,13 +114,13 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
             {
                 using (var loadCommand = connection.CreateCommand())
                 {
-                    loadCommand.CommandText = $"SELECT {EventTable.Columns.AggregateId}, {EventTable.Columns.EventType} FROM {_schemaManager.EventTableName} WHERE {EventTable.Columns.AggregateVersion} = 1 {InsertionOrderSortOrder}";
+                    loadCommand.CommandText = $"SELECT {EventTable.Columns.AggregateId}, {EventTable.Columns.EventType} FROM {EventTable.Name} WHERE {EventTable.Columns.EffectiveVersion} = 1 AND {EventTable.Columns.EffectiveReadOrder} > 0 {ReadSortOrder}";
 
                     using (var reader = loadCommand.ExecuteReader())
                     {
                         while (reader.Read())
                         {
-                            if(eventBaseType == null || eventBaseType.IsAssignableFrom(EventTypeToIdMapper.GetType(reader.GetValue(1))))
+                            if(eventBaseType == null || eventBaseType.IsAssignableFrom(EventTypeToIdMapper.GetType(reader.GetInt32(1))))
                             {
                                 yield return (Guid)reader[0];
                             }
@@ -138,6 +131,6 @@ FROM {_schemaManager.EventTableName} With(UPDLOCK, READCOMMITTED, ROWLOCK) ";
         }
 
 
-        private string InsertionOrderSortOrder => $" ORDER BY {_schemaManager.InsertionOrderColumn} ASC";        
+        private string ReadSortOrder => $" ORDER BY {EventTable.Columns.EffectiveReadOrder} ASC";        
     }
 }
