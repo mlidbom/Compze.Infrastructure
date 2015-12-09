@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using System.Data.SqlClient;
 using System.Transactions;
-using Composable.CQRS.EventSourcing.EventRefactoring;
+using Composable.CQRS.EventSourcing.Refactoring.Naming;
 using Composable.Logging.Log4Net;
 
-namespace Composable.CQRS.EventSourcing.SQLServer
+namespace Composable.CQRS.EventSourcing.MicrosoftSQLServer
 {
     internal class SqlServerEventStoreSchemaManager
     {
@@ -23,21 +23,10 @@ namespace Composable.CQRS.EventSourcing.SQLServer
 
         private readonly IEventNameMapper _nameMapper;
 
-        public string EventTableName => UsingLegacySchema
-                                            ? LegacyEventTable.Name
-                                            : EventTable.Name;
-
-        private bool UsingLegacySchema => IdMapper is LegacySchemaSqlServerEventStoreEventTypeToIdMapper;
 
         public IEventTypeToIdMapper IdMapper { get; private set; }
 
         private string ConnectionString { get; }
-        public string InsertColumnsAddendum => UsingLegacySchema ? "" : $", {SQLServer.EventTable.Columns.SqlTimeStamp}";
-        public string InsertValuesAddendum => UsingLegacySchema ? "" : ", GETDATE()";
-
-        public string InsertionOrderColumn => UsingLegacySchema
-                                                  ? SQLServer.LegacyEventTable.Columns.SqlTimeStamp
-                                                  : SQLServer.EventTable.Columns.InsertionOrder;
 
         private SqlConnection OpenConnection()
         {
@@ -65,12 +54,10 @@ AT:
 
                 using(var connection = OpenConnection())
                 {
-                    LegacyEventTable.LogWarningIfUsingLegacySqlSchema(connection);
+                    LegacyEventTable.LogAndThrowIfUsingLegacySchema(connection);
                     var usingLegacySchema = LegacyEventTable.IsUsingLegacySchema(connection);
 
-                    IdMapper = usingLegacySchema
-                                   ? (IEventTypeToIdMapper)new LegacySchemaSqlServerEventStoreEventTypeToIdMapper(_nameMapper)
-                                   : (IEventTypeToIdMapper)new SqlServerEventStoreEventTypeToIdMapper(ConnectionString, _nameMapper);
+                    IdMapper = new SqlServerEventStoreEventTypeToIdMapper(ConnectionString, _nameMapper);
 
                     ConnectionIdMapper[ConnectionString] = IdMapper;
 
