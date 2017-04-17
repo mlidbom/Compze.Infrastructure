@@ -1,16 +1,15 @@
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
-using System.Linq;
-using Composable.Persistence.EventSourcing;
 
 namespace Composable.Persistence.EventStore.MicrosoftSQLServer
 {
-    class SqlServerEventStoreEventReader
+    class SqlServerEventStoreEventReader : IEventStoreEventReader
     {
         readonly SqlServerEventStoreConnectionManager _connectionMananger;
-        readonly SqlServerEventStoreSchemaManager _schemaManager;
+        readonly IEventStoreSchemaManager _schemaManager;
         IEventTypeToIdMapper EventTypeToIdMapper => _schemaManager.IdMapper;
 
         static string GetSelectClause(bool takeWriteLock) => InternalSelect(takeWriteLock: takeWriteLock);
@@ -39,39 +38,21 @@ SELECT {topClause}
 FROM {EventTable.Name} {lockHint} ";
         }
 
-        public SqlServerEventStoreEventReader(SqlServerEventStoreConnectionManager connectionManager, SqlServerEventStoreSchemaManager schemaManager)
+        public SqlServerEventStoreEventReader(SqlServerEventStoreConnectionManager connectionManager, IEventStoreSchemaManager schemaManager)
         {
             _connectionMananger = connectionManager;
             _schemaManager = schemaManager;
         }
 
-        AggregateRootEvent HydrateEvent(EventDataRow eventDataRowRow)
-        {
-            var @event = (AggregateRootEvent)SqlServerEvestStoreEventSerializer.Deserialize(eventType: EventTypeToIdMapper.GetType(eventDataRowRow.EventType), eventData: eventDataRowRow.EventJson);
-            @event.AggregateRootId = eventDataRowRow.AggregateRootId;
-            @event.AggregateRootVersion = eventDataRowRow.AggregateRootVersion;
-            @event.EventId = eventDataRowRow.EventId;
-            @event.UtcTimeStamp = eventDataRowRow.UtcTimeStamp;
-            @event.InsertionOrder = eventDataRowRow.InsertionOrder;
-            @event.InsertAfter = eventDataRowRow.InsertAfter;
-            @event.InsertBefore = eventDataRowRow.InsertBefore;
-            @event.Replaces = eventDataRowRow.Replaces;
-            @event.InsertedVersion = eventDataRowRow.InsertedVersion;
-            @event.ManualVersion = eventDataRowRow.ManualVersion;
-            @event.EffectiveVersion = eventDataRowRow.EffectiveVersion;
-
-            return @event;
-        }
-
-        static EventDataRow ReadDataRow(SqlDataReader eventReader) => new EventDataRow
+        static EventReadDataRow ReadDataRow(SqlDataReader eventReader) => new EventReadDataRow
                                                                       {
                                                                           EventJson = eventReader.GetString(1),
                                                                           EventType = eventReader.GetInt32(0),
                                                                           AggregateRootId = eventReader.GetGuid(2),
                                                                           AggregateRootVersion = eventReader[3] as int? ?? eventReader.GetInt32(10),
                                                                           EventId = eventReader.GetGuid(4),
-                                                                          UtcTimeStamp = DateTime.SpecifyKind(eventReader.GetDateTime(5), DateTimeKind.Utc),
                                                                           //Without this the datetime will be DateTimeKind.Unspecified and will not convert correctly into Local time....
+                                                                          UtcTimeStamp = DateTime.SpecifyKind(eventReader.GetDateTime(5), DateTimeKind.Utc),
                                                                           InsertionOrder = eventReader.GetInt64(6),
                                                                           InsertAfter = eventReader[7] as long?,
                                                                           InsertBefore = eventReader[8] as long?,
@@ -81,26 +62,20 @@ FROM {EventTable.Name} {lockHint} ";
                                                                           EffectiveVersion = eventReader[3] as int?
                                                                       };
 
-        class EventDataRow : AggregateRootEvent
+        public IReadOnlyList<EventReadDataRow> GetAggregateHistory(Guid aggregateId, bool takeWriteLock, int startAfterInsertedVersion = 0)
         {
-            public int EventType { get; set; }
-            public string EventJson { get; set; }
-        }
-
-        public IReadOnlyList<AggregateRootEvent> GetAggregateHistory(Guid aggregateId, bool takeWriteLock, int startAfterInsertedVersion = 0)
-        {
-            var historyData = new List<EventDataRow>();
-            using(var connection = _connectionMananger.OpenConnection(suppressTransactionWarning: !takeWriteLock))
+            var historyData = new List<EventReadDataRow>();
+            using (var connection = _connectionMananger.OpenConnection(suppressTransactionWarning: !takeWriteLock))
             {
                 using (var loadCommand = connection.CreateCommand())
                 {
                     loadCommand.CommandText = $"{GetSelectClause(takeWriteLock)} WHERE {EventTable.Columns.AggregateId} = @{EventTable.Columns.AggregateId}";
-                    loadCommand.Parameters.Add(new SqlParameter($"{EventTable.Columns.AggregateId}", aggregateId));
+                    loadCommand.Parameters.Add(new SqlParameter($"{EventTable.Columns.AggregateId}", SqlDbType.UniqueIdentifier) {Value = aggregateId});
 
                     if (startAfterInsertedVersion > 0)
                     {
                         loadCommand.CommandText += $" AND {EventTable.Columns.InsertedVersion} > @CachedVersion";
-                        loadCommand.Parameters.Add(new SqlParameter("CachedVersion", startAfterInsertedVersion ));
+                        loadCommand.Parameters.Add(new SqlParameter("CachedVersion", SqlDbType.Int) {Value = startAfterInsertedVersion});
                     }
 
                     loadCommand.CommandText += $" ORDER BY {EventTable.Columns.EffectiveReadOrder} ASC";
@@ -110,7 +85,7 @@ FROM {EventTable.Name} {lockHint} ";
                         while (reader.Read())
                         {
                             var eventDataRow = ReadDataRow(reader);
-                            if(eventDataRow.EffectiveVersion > 0)
+                            if (eventDataRow.EffectiveVersion > 0)
                             {
                                 historyData.Add(eventDataRow);
                             }
@@ -119,30 +94,29 @@ FROM {EventTable.Name} {lockHint} ";
                 }
             }
 
-            return historyData.Select(HydrateEvent).ToList();
+            return historyData;
         }
 
-        public IEnumerable<AggregateRootEvent> StreamEvents(int batchSize)
+        public IEnumerable<EventReadDataRow> StreamEvents(int batchSize)
         {
-
             SqlDecimal lastReadEventReadOrder = 0;
-            using(var connection = _connectionMananger.OpenConnection())
+            using (var connection = _connectionMananger.OpenConnection())
             {
                 var done = false;
-                while(!done)
+                while (!done)
                 {
-                    var historyData = new List<EventDataRow>();
+                    var historyData = new List<EventReadDataRow>();
                     using (var loadCommand = connection.CreateCommand())
                     {
 
                         loadCommand.CommandText = SelectTopClause(batchSize, takeWriteLock: false) + $"WHERE {EventTable.Columns.EffectiveReadOrder} > 0 AND {EventTable.Columns.EffectiveReadOrder}  > @{EventTable.Columns.EffectiveReadOrder}" + ReadSortOrder;
 
-                        loadCommand.Parameters.Add(new SqlParameter(EventTable.Columns.EffectiveReadOrder, lastReadEventReadOrder));
+                        loadCommand.Parameters.Add(new SqlParameter(EventTable.Columns.EffectiveReadOrder, SqlDbType.Decimal) {Value = lastReadEventReadOrder});
 
                         var fetchedInThisBatch = 0;
-                        using(var reader = loadCommand.ExecuteReader())
+                        using (var reader = loadCommand.ExecuteReader())
                         {
-                            while(reader.Read())
+                            while (reader.Read())
                             {
                                 historyData.Add(ReadDataRow(reader));
                                 fetchedInThisBatch++;
@@ -152,9 +126,10 @@ FROM {EventTable.Name} {lockHint} ";
                         done = fetchedInThisBatch < batchSize;
                     }
 
-                    foreach(var eventDataRow in historyData)
+                    //We do not yield while reading from the reader since that may cause code to run that will cause another sql call into the same connection. Something that throws an exception unless you use an unusual and non-recommended connection string setting.
+                    foreach (var eventDataRow in historyData)
                     {
-                        yield return HydrateEvent(eventDataRow);
+                        yield return eventDataRow;
                     }
                 }
             }
