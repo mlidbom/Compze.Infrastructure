@@ -1,10 +1,9 @@
 using System;
 using System.Data.SqlClient;
 using System.Transactions;
-using Composable.Logging;
-using Composable.System.Data.SqlClient;
+using Composable.Persistence.SqlServer.SystemExtensions;
 
-namespace Composable.Persistence.EventStore.MicrosoftSQLServer
+namespace Composable.Persistence.SqlServer.EventStore
 {
     class SqlServerEventStoreConnectionManager
     {

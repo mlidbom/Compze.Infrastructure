@@ -2,17 +2,18 @@
 using System.Data.SqlClient;
 using System.Transactions;
 using Composable.Logging;
+using Composable.Persistence.EventStore;
+using Composable.Persistence.SqlServer.SystemExtensions;
 using Composable.Refactoring.Naming;
-using Composable.System.Data.SqlClient;
 using Composable.System.Transactions;
 
-namespace Composable.Persistence.EventStore.MicrosoftSQLServer
+namespace Composable.Persistence.SqlServer.EventStore
 {
     class SqlServerEventStoreSchemaManager : IEventStoreSchemaManager
     {
         bool _verifiedConnectionString;
-        readonly EventTableSchemaManager _eventTable = new EventTableSchemaManager();
-        readonly EventTypeTableSchemaManager _eventTypeTable = new EventTypeTableSchemaManager();
+        readonly SqlServerEventTableSchemaManager _eventTable = new SqlServerEventTableSchemaManager();
+        readonly SqlServerEventTypeTableSchemaManager _eventTypeTable = new SqlServerEventTypeTableSchemaManager();
         public SqlServerEventStoreSchemaManager(ISqlConnectionProvider connectionString, ITypeMapper typeMapper)
         {
             _connectionProvider = connectionString;

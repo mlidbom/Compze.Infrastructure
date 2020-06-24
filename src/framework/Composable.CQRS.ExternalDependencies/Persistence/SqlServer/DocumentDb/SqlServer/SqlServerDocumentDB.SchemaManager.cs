@@ -1,7 +1,7 @@
-﻿using Composable.System.Data.SqlClient;
+﻿using Composable.Persistence.SqlServer.SystemExtensions;
 using Composable.System.Transactions;
 
-namespace Composable.Persistence.DocumentDb.SqlServer
+namespace Composable.Persistence.SqlServer.DocumentDb.SqlServer
 {
     partial class SqlServerDocumentDb
     {

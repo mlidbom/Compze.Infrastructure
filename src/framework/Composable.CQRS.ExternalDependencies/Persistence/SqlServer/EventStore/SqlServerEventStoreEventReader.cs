@@ -3,8 +3,9 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
+using Composable.Persistence.EventStore;
 
-namespace Composable.Persistence.EventStore.MicrosoftSQLServer
+namespace Composable.Persistence.SqlServer.EventStore
 {
     class SqlServerEventStoreEventReader : IEventStoreEventReader
     {
@@ -22,20 +23,20 @@ namespace Composable.Persistence.EventStore.MicrosoftSQLServer
 
             return $@"
 SELECT {topClause} 
-    {EventTable.Columns.EventType}, 
-    {EventTable.Columns.Event}, 
-    {EventTable.Columns.AggregateId}, 
-    {EventTable.Columns.EffectiveVersion}, 
-    {EventTable.Columns.EventId}, 
-    {EventTable.Columns.UtcTimeStamp}, 
-    {EventTable.Columns.InsertionOrder}, 
-    {EventTable.Columns.InsertAfter}, 
-    {EventTable.Columns.InsertBefore}, 
-    {EventTable.Columns.Replaces}, 
-    {EventTable.Columns.InsertedVersion}, 
-    {EventTable.Columns.ManualVersion}, 
-    {EventTable.Columns.EffectiveReadOrder}
-FROM {EventTable.Name} {lockHint} ";
+    {SqlServerEventTable.Columns.EventType}, 
+    {SqlServerEventTable.Columns.Event}, 
+    {SqlServerEventTable.Columns.AggregateId}, 
+    {SqlServerEventTable.Columns.EffectiveVersion}, 
+    {SqlServerEventTable.Columns.EventId}, 
+    {SqlServerEventTable.Columns.UtcTimeStamp}, 
+    {SqlServerEventTable.Columns.InsertionOrder}, 
+    {SqlServerEventTable.Columns.InsertAfter}, 
+    {SqlServerEventTable.Columns.InsertBefore}, 
+    {SqlServerEventTable.Columns.Replaces}, 
+    {SqlServerEventTable.Columns.InsertedVersion}, 
+    {SqlServerEventTable.Columns.ManualVersion}, 
+    {SqlServerEventTable.Columns.EffectiveReadOrder}
+FROM {SqlServerEventTable.Name} {lockHint} ";
         }
 
         public SqlServerEventStoreEventReader(SqlServerEventStoreConnectionManager connectionManager, IEventStoreSchemaManager schemaManager)
@@ -67,16 +68,16 @@ FROM {EventTable.Name} {lockHint} ";
             using (var connection = _connectionManager.OpenConnection(suppressTransactionWarning: !takeWriteLock))
             {
                 using var loadCommand = connection.CreateCommand();
-                loadCommand.CommandText = $"{GetSelectClause(takeWriteLock)} WHERE {EventTable.Columns.AggregateId} = @{EventTable.Columns.AggregateId}";
-                loadCommand.Parameters.Add(new SqlParameter($"{EventTable.Columns.AggregateId}", SqlDbType.UniqueIdentifier) {Value = aggregateId});
+                loadCommand.CommandText = $"{GetSelectClause(takeWriteLock)} WHERE {SqlServerEventTable.Columns.AggregateId} = @{SqlServerEventTable.Columns.AggregateId}";
+                loadCommand.Parameters.Add(new SqlParameter($"{SqlServerEventTable.Columns.AggregateId}", SqlDbType.UniqueIdentifier) {Value = aggregateId});
 
                 if (startAfterInsertedVersion > 0)
                 {
-                    loadCommand.CommandText += $" AND {EventTable.Columns.InsertedVersion} > @CachedVersion";
+                    loadCommand.CommandText += $" AND {SqlServerEventTable.Columns.InsertedVersion} > @CachedVersion";
                     loadCommand.Parameters.Add(new SqlParameter("CachedVersion", SqlDbType.Int) {Value = startAfterInsertedVersion});
                 }
 
-                loadCommand.CommandText += $" ORDER BY {EventTable.Columns.EffectiveReadOrder} ASC";
+                loadCommand.CommandText += $" ORDER BY {SqlServerEventTable.Columns.EffectiveReadOrder} ASC";
 
                 using var reader = loadCommand.ExecuteReader();
                 while (reader.Read())
@@ -103,9 +104,9 @@ FROM {EventTable.Name} {lockHint} ";
                 using (var loadCommand = connection.CreateCommand())
                 {
 
-                    loadCommand.CommandText = SelectTopClause(batchSize, takeWriteLock: false) + $"WHERE {EventTable.Columns.EffectiveReadOrder} > 0 AND {EventTable.Columns.EffectiveReadOrder}  > @{EventTable.Columns.EffectiveReadOrder}" + ReadSortOrder;
+                    loadCommand.CommandText = SelectTopClause(batchSize, takeWriteLock: false) + $"WHERE {SqlServerEventTable.Columns.EffectiveReadOrder} > 0 AND {SqlServerEventTable.Columns.EffectiveReadOrder}  > @{SqlServerEventTable.Columns.EffectiveReadOrder}" + ReadSortOrder;
 
-                    loadCommand.Parameters.Add(new SqlParameter(EventTable.Columns.EffectiveReadOrder, SqlDbType.Decimal) {Value = lastReadEventReadOrder});
+                    loadCommand.Parameters.Add(new SqlParameter(SqlServerEventTable.Columns.EffectiveReadOrder, SqlDbType.Decimal) {Value = lastReadEventReadOrder});
 
                     var fetchedInThisBatch = 0;
                     using (var reader = loadCommand.ExecuteReader())
@@ -134,7 +135,7 @@ FROM {EventTable.Name} {lockHint} ";
             using (var connection = _connectionManager.OpenConnection(suppressTransactionWarning:true))
             {
                 using var loadCommand = connection.CreateCommand();
-                loadCommand.CommandText = $"SELECT {EventTable.Columns.AggregateId}, {EventTable.Columns.EventType} FROM {EventTable.Name} WHERE {EventTable.Columns.EffectiveVersion} = 1 AND {EventTable.Columns.EffectiveReadOrder} > 0 {ReadSortOrder}";
+                loadCommand.CommandText = $"SELECT {SqlServerEventTable.Columns.AggregateId}, {SqlServerEventTable.Columns.EventType} FROM {SqlServerEventTable.Name} WHERE {SqlServerEventTable.Columns.EffectiveVersion} = 1 AND {SqlServerEventTable.Columns.EffectiveReadOrder} > 0 {ReadSortOrder}";
 
                 using var reader = loadCommand.ExecuteReader();
                 while (reader.Read())
@@ -148,6 +149,6 @@ FROM {EventTable.Name} {lockHint} ";
             return ids;
         }
 
-        static string ReadSortOrder => $" ORDER BY {EventTable.Columns.EffectiveReadOrder} ASC";
+        static string ReadSortOrder => $" ORDER BY {SqlServerEventTable.Columns.EffectiveReadOrder} ASC";
     }
 }
