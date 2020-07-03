@@ -2,26 +2,16 @@
 using System.Data.SqlClient;
 using System.Transactions;
 using Composable.Logging;
-using Composable.Refactoring.Naming;
-using Composable.System.Data.SqlClient;
+using Composable.Persistence.EventStore;
+using Composable.Persistence.SqlServer.SystemExtensions;
 using Composable.System.Transactions;
 
-namespace Composable.Persistence.EventStore.MicrosoftSQLServer
+namespace Composable.Persistence.SqlServer.EventStore
 {
-    class SqlServerEventStoreSchemaManager : IEventStoreSchemaManager
+    partial class SqlServerEventStorePersistenceLayer : IEventStorePersistenceLayer
     {
         bool _verifiedConnectionString;
-        readonly EventTableSchemaManager _eventTable = new EventTableSchemaManager();
-        readonly EventTypeTableSchemaManager _eventTypeTable = new EventTypeTableSchemaManager();
-        public SqlServerEventStoreSchemaManager(ISqlConnectionProvider connectionString, ITypeMapper typeMapper)
-        {
-            _connectionProvider = connectionString;
-            IdMapper = new SqlServerEventStoreEventTypeToIdMapper(_connectionProvider, typeMapper);
-        }
-
-        public IEventTypeToIdMapper IdMapper { get; private set; }
-
-        readonly ISqlConnectionProvider _connectionProvider;
+        readonly SqlServerEventTableSchemaManager _eventTable = new SqlServerEventTableSchemaManager();
 
         SqlConnection OpenConnection()
         {
@@ -32,7 +22,7 @@ AT:
 
 {Environment.StackTrace}");
             }
-            return _connectionProvider.OpenConnection();
+            return _connectionManager.OpenConnection();
         }
 
         public void SetupSchemaIfDatabaseUnInitialized() => TransactionScopeCe.SuppressAmbientAndExecuteInNewTransaction(() =>
@@ -44,8 +34,6 @@ AT:
                 connection.ExecuteNonQuery($@"
 IF NOT EXISTS(SELECT NAME FROM sys.tables WHERE name = '{_eventTable.Name}')
 BEGIN
-    {_eventTypeTable.CreateTableSql}
-
     {_eventTable.CreateTableSql}
 END 
 ");
