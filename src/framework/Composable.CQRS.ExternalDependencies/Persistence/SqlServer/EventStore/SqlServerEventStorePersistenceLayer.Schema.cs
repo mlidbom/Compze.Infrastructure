@@ -1,7 +1,8 @@
-﻿using Composable.Persistence.EventStore;
+﻿using Composable.Persistence.Common.EventStore;
+using Composable.Persistence.EventStore;
 using Composable.Persistence.SqlServer.SystemExtensions;
 using Composable.System.Transactions;
-using C=Composable.Persistence.SqlServer.EventStore.EventTable.Columns;
+using C=Composable.Persistence.Common.EventStore.EventTable.Columns;
 
 namespace Composable.Persistence.SqlServer.EventStore
 {

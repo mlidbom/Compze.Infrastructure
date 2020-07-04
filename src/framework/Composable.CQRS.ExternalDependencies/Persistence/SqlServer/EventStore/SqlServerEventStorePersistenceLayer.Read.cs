@@ -4,9 +4,10 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Data.SqlTypes;
 using System.Linq;
-using Composable.Persistence.EventStore;
+using Composable.Persistence.Common.EventStore;
 using Composable.Persistence.SqlServer.SystemExtensions;
-using C = Composable.Persistence.SqlServer.EventStore.EventTable.Columns;
+using Composable.Persistence.EventStore;
+using C = Composable.Persistence.Common.EventStore.EventTable.Columns;
 
 namespace Composable.Persistence.SqlServer.EventStore
 {
