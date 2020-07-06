@@ -1,7 +1,7 @@
 ﻿using Composable.Persistence.SqlServer.SystemExtensions;
 using Composable.System.Transactions;
 
-namespace Composable.Persistence.SqlServer.DocumentDb.SqlServer
+namespace Composable.Persistence.SqlServer.DocumentDb
 {
     partial class SqlServerDocumentDbPersistenceLayer
     {
@@ -20,8 +20,7 @@ namespace Composable.Persistence.SqlServer.DocumentDb.SqlServer
                     {
                         TransactionScopeCe.SuppressAmbientAndExecuteInNewTransaction(() =>
                         {
-                            using var connection = _connectionProvider.OpenConnection();
-                            connection.ExecuteNonQuery(@"
+                            _connectionProvider.ExecuteNonQuery(@"
 IF NOT EXISTS(select name from sys.tables where name = 'Store')
 BEGIN 
     CREATE TABLE [dbo].[Store](
