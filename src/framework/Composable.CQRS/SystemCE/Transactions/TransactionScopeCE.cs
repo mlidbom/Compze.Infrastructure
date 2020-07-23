@@ -2,7 +2,7 @@
 using System.Transactions;
 using JetBrains.Annotations;
 
-namespace Composable.System.Transactions
+namespace Composable.SystemCE.Transactions
 {
     public static class TransactionScopeCe
     {
