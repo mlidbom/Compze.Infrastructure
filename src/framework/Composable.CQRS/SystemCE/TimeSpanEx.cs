@@ -2,7 +2,7 @@ using System;
 using System.Globalization;
 
 // ReSharper disable UnusedMember.Global
-namespace Composable.System
+namespace Composable.SystemCE
 {
     /// <summary>A collection of extensions to work with timespans</summary>
     static class TimeSpanEx

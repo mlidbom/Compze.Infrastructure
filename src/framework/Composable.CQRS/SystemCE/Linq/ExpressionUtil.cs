@@ -2,7 +2,7 @@ using System;
 using System.Linq.Expressions;
 using Composable.Contracts;
 
-namespace Composable.System.Linq
+namespace Composable.SystemCE.Linq
 {
     ///<summary>Extracts member names from expressions</summary>
     static class ExpressionUtil

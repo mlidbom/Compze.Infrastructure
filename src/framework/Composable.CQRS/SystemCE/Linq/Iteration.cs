@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Composable.Contracts;
 using JetBrains.Annotations;
 
-namespace Composable.System.Linq
+namespace Composable.SystemCE.Linq
 {
     /// <summary/>
     public static class Iteration

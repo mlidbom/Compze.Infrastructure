@@ -5,7 +5,7 @@ using System.Linq;
 using Composable.Contracts;
 using JetBrains.Annotations;
 
-namespace Composable.System
+namespace Composable.SystemCE
 {
     ///<summary>Contains extensions on <see cref="string"/></summary>
     static class StringEx

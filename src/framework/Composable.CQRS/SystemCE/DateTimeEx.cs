@@ -1,9 +1,8 @@
 ﻿using System;
 using System.Globalization;
-using System.Runtime.CompilerServices;
 using Composable.Contracts;
 
-namespace Composable.System
+namespace Composable.SystemCE
 {
     static class DateTimeEx
     {

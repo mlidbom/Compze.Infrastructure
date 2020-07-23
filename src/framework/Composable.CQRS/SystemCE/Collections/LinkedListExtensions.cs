@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Composable.Contracts;
 
-namespace Composable.System.Collections
+namespace Composable.SystemCE.Collections
 {
     ///<summary>Adds some convenience features to linked list</summary>
     static class LinkedListExtensions

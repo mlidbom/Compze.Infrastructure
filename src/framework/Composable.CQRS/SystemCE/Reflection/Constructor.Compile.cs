@@ -4,7 +4,7 @@ using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 
-namespace Composable.System.Reflection
+namespace Composable.SystemCE.Reflection
 {
     static partial class Constructor
     {

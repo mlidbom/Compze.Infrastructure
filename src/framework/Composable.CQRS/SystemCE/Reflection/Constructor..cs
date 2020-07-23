@@ -1,8 +1,7 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Reflection;
 
-namespace Composable.System.Reflection
+namespace Composable.SystemCE.Reflection
 {
     static partial class Constructor
     {
