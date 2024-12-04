@@ -4,7 +4,7 @@ using JetBrains.Annotations;
 
 namespace Compze.SystemCE.TransactionsCE;
 
-public static class TransactionScopeCe
+static class TransactionScopeCe
 {
    public static void SuppressAmbientAndExecuteInNewTransaction(Action action) => SuppressAmbient(() => Execute(action));
 
