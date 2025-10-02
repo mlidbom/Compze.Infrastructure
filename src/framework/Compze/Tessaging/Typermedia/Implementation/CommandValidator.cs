@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 
-namespace Compze.Messaging.Buses.Implementation;
+namespace Compze.Tessaging.Typermedia.Implementation;
 
 static class CommandValidator
 {

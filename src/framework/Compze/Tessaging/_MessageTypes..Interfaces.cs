@@ -2,7 +2,7 @@
 
 // ReSharper disable UnusedTypeParameter
 
-namespace Compze.Messaging;
+namespace Compze.Tessaging;
 
 public interface IMessage;
 

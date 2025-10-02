@@ -2,13 +2,12 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Compze.SystemCE.CollectionsCE.GenericCE;
 using Compze.SystemCE.LinqCE;
 using Compze.SystemCE.ReflectionCE;
 using Compze.SystemCE.ThreadingCE;
 using Compze.SystemCE.ThreadingCE.ResourceAccess;
 
-namespace Compze.Messaging;
+namespace Compze.Tessaging;
 
 partial class MessageTypeInspector
 {

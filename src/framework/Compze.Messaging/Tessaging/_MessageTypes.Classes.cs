@@ -1,14 +1,14 @@
 ﻿using System;
 using Compze.DDD;
-using Compze.Messaging.Buses.Implementation;
 using Compze.Refactoring.Naming;
+using Compze.Tessaging.Buses.Implementation;
 using Newtonsoft.Json;
 
 // ReSharper disable RedundantNameQualifier
 // ReSharper disable UnusedTypeParameter
 // ReSharper disable MemberHidesStaticFromOuterClass
 
-namespace Compze.Messaging;
+namespace Compze.Tessaging;
 
 public static partial class MessageTypes
 {

@@ -1,6 +1,6 @@
 ﻿using Compze.Contracts;
 
-namespace Compze.Messaging.Buses.Implementation;
+namespace Compze.Tessaging.Buses.Implementation;
 
 public record EndPointAddress
 {

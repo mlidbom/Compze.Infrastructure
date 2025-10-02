@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Compze.Messaging;
+namespace Compze.Tessaging;
 
 static partial class MessageInspector
 {
