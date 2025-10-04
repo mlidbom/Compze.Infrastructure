@@ -1,15 +1,15 @@
 ﻿using Compze.Persistence.Common.AdoCE;
-using Compze.Persistence.MySql.SystemExtensions;
+using Compze.Persistence.PostgreSql.SystemExtensions;
 using Compze.Tessaging.Buses.Implementation;
 using Compze.Utilities.Contracts;
 using Compze.Utilities.SystemCE.ThreadingCE.TasksCE;
 using Schema =  Compze.Tessaging.Buses.Implementation.IServiceBusPersistenceLayer.InboxMessageDatabaseSchemaStrings;
 
-namespace Compze.Persistence.MySql.Messaging.Buses.Implementation;
+namespace Compze.Persistence.PostgreSql.Tessaging.Buses.Implementation;
 
-partial class MySqlInboxPersistenceLayer(IMySqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IInboxPersistenceLayer
+partial class PgSqlInboxPersistenceLayer(IPgSqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IInboxPersistenceLayer
 {
-   readonly IMySqlConnectionPool _connectionFactory = connectionFactory;
+   readonly IPgSqlConnectionPool _connectionFactory = connectionFactory;
 
    public void SaveMessage(Guid messageId, Guid typeId, string serializedMessage)
    {
@@ -20,15 +20,16 @@ partial class MySqlInboxPersistenceLayer(IMySqlConnectionPool connectionFactory)
               .SetCommandText(
                   $"""
 
-                   INSERT {Schema.TableName} 
+                   INSERT INTO {Schema.TableName} 
                                ({Schema.MessageId},  {Schema.TypeId},  {Schema.Body}, {Schema.Status}) 
-                       VALUES (@{Schema.MessageId}, @{Schema.TypeId}, @{Schema.Body}, {(int)Inbox.MessageStatus.UnHandled})
+                       VALUES (@{Schema.MessageId}, @{Schema.TypeId}, @{Schema.Body}, {(int)Inbox.MessageStatus.UnHandled});
 
                    """)
               .AddParameter(Schema.MessageId, messageId)
               .AddParameter(Schema.TypeId, typeId)
                //performance: Like with the event store, keep all framework properties out of the JSON and put it into separate columns instead. For events. Reuse a pre-serialized instance from the persisting to the event store.
               .AddMediumTextParameter(Schema.Body, serializedMessage)
+              .PrepareStatement()
               .ExecuteNonQuery();
          });
    }
@@ -45,10 +46,11 @@ partial class MySqlInboxPersistenceLayer(IMySqlConnectionPool connectionFactory)
                                    UPDATE {Schema.TableName} 
                                        SET {Schema.Status} = {(int)Inbox.MessageStatus.Succeeded}
                                    WHERE {Schema.MessageId} = @{Schema.MessageId}
-                                       AND {Schema.Status} = {(int)Inbox.MessageStatus.UnHandled}
+                                       AND {Schema.Status} = {(int)Inbox.MessageStatus.UnHandled};
 
                                    """)
                               .AddParameter(Schema.MessageId, messageId)
+                              .PrepareStatement()
                               .ExecuteNonQuery();
 
             Assert.Result.Is(affectedRows == 1);
@@ -69,13 +71,14 @@ partial class MySqlInboxPersistenceLayer(IMySqlConnectionPool connectionFactory)
                                 {Schema.ExceptionStackTrace} = @{Schema.ExceptionStackTrace},
                                 {Schema.ExceptionMessage} = @{Schema.ExceptionMessage}
                                 
-                        WHERE {Schema.MessageId} = @{Schema.MessageId}
+                        WHERE {Schema.MessageId} = @{Schema.MessageId};
 
                         """)
                    .AddParameter(Schema.MessageId, messageId)
                    .AddMediumTextParameter(Schema.ExceptionStackTrace, exceptionStackTrace)
                    .AddMediumTextParameter(Schema.ExceptionMessage, exceptionMessage)
                    .AddVarcharParameter(Schema.ExceptionType, 500, exceptionType)
+                   .PrepareStatement()
                    .ExecuteNonQuery());
    }
 
@@ -89,9 +92,10 @@ partial class MySqlInboxPersistenceLayer(IMySqlConnectionPool connectionFactory)
                         UPDATE {Schema.TableName} 
                             SET {Schema.Status} = {(int)Inbox.MessageStatus.Failed}
                         WHERE {Schema.MessageId} = @{Schema.MessageId}
-                            AND {Schema.Status} = {(int)Inbox.MessageStatus.UnHandled}
+                            AND {Schema.Status} = {(int)Inbox.MessageStatus.UnHandled};
                         """)
                    .AddParameter(Schema.MessageId, messageId)
+                   .PrepareStatement()
                    .ExecuteNonQuery());
    }
 

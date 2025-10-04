@@ -1,15 +1,15 @@
-﻿using Compze.Persistence.Common.AdoCE;
-using Compze.Persistence.MySql.SystemExtensions;
+using Compze.Persistence.Common.AdoCE;
+using Compze.Persistence.MicrosoftSql.Infrastructure;
 using Compze.Tessaging.Buses.Implementation;
 using Compze.Utilities.SystemCE.LinqCE;
 using MessageTable = Compze.Tessaging.Buses.Implementation.IServiceBusPersistenceLayer.OutboxMessagesDatabaseSchemaStrings;
 using DispatchingTable = Compze.Tessaging.Buses.Implementation.IServiceBusPersistenceLayer.OutboxMessageDispatchingTableSchemaStrings;
 
-namespace Compze.Persistence.MySql.Messaging.Buses.Implementation;
+namespace Compze.Persistence.MicrosoftSql.Tessaging.Buses.Implementation;
 
-partial class MySqlOutboxPersistenceLayer(IMySqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IOutboxPersistenceLayer
+partial class MsSqlOutboxPersistenceLayer(IMsSqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IOutboxPersistenceLayer
 {
-   readonly IMySqlConnectionPool _connectionFactory = connectionFactory;
+   readonly IMsSqlConnectionPool _connectionFactory = connectionFactory;
 
    public void SaveMessage(IServiceBusPersistenceLayer.OutboxMessageWithReceivers messageWithReceivers)
    {
@@ -22,13 +22,13 @@ partial class MySqlOutboxPersistenceLayer(IMySqlConnectionPool connectionFactory
 
                    INSERT {MessageTable.TableName} 
                                ({MessageTable.MessageId},  {MessageTable.TypeIdGuidValue}, {MessageTable.SerializedMessage}) 
-                       VALUES (@{MessageTable.MessageId}, @{MessageTable.TypeIdGuidValue}, @{MessageTable.SerializedMessage});
+                       VALUES (@{MessageTable.MessageId}, @{MessageTable.TypeIdGuidValue}, @{MessageTable.SerializedMessage})
 
                    """)
               .AddParameter(MessageTable.MessageId, messageWithReceivers.MessageId)
               .AddParameter(MessageTable.TypeIdGuidValue, messageWithReceivers.TypeIdGuidValue)
                //performance: Like with the event store, keep all framework properties out of the JSON and put it into separate columns instead. For events. Reuse a pre-serialized instance from the persisting to the event store.
-              .AddMediumTextParameter(MessageTable.SerializedMessage, messageWithReceivers.SerializedMessage)
+              .AddNVarcharMaxParameter(MessageTable.SerializedMessage, messageWithReceivers.SerializedMessage)
               .AddParameter(DispatchingTable.IsReceived, 0);
 
             messageWithReceivers.ReceiverEndpointIds.ForEach(
@@ -37,7 +37,7 @@ partial class MySqlOutboxPersistenceLayer(IMySqlConnectionPool connectionFactory
 
                                                 INSERT {DispatchingTable.TableName} 
                                                             ({DispatchingTable.MessageId},  {DispatchingTable.EndpointId},          {DispatchingTable.IsReceived}) 
-                                                    VALUES (@{DispatchingTable.MessageId}, @{DispatchingTable.EndpointId}_{index}, @{DispatchingTable.IsReceived});
+                                                    VALUES (@{DispatchingTable.MessageId}, @{DispatchingTable.EndpointId}_{index}, @{DispatchingTable.IsReceived})
 
                                                 """).AddParameter($"{DispatchingTable.EndpointId}_{index}", endpointId));
 

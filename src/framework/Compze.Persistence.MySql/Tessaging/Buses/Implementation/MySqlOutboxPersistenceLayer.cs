@@ -1,16 +1,15 @@
 ﻿using Compze.Persistence.Common.AdoCE;
-using Compze.Persistence.PostgreSql.SystemExtensions;
+using Compze.Persistence.MySql.SystemExtensions;
 using Compze.Tessaging.Buses.Implementation;
 using Compze.Utilities.SystemCE.LinqCE;
-using NpgsqlTypes;
 using MessageTable = Compze.Tessaging.Buses.Implementation.IServiceBusPersistenceLayer.OutboxMessagesDatabaseSchemaStrings;
 using DispatchingTable = Compze.Tessaging.Buses.Implementation.IServiceBusPersistenceLayer.OutboxMessageDispatchingTableSchemaStrings;
 
-namespace Compze.Persistence.PostgreSql.Messaging.Buses.Implementation;
+namespace Compze.Persistence.MySql.Tessaging.Buses.Implementation;
 
-partial class PgSqlOutboxPersistenceLayer(IPgSqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IOutboxPersistenceLayer
+partial class MySqlOutboxPersistenceLayer(IMySqlConnectionPool connectionFactory) : IServiceBusPersistenceLayer.IOutboxPersistenceLayer
 {
-   readonly IPgSqlConnectionPool _connectionFactory = connectionFactory;
+   readonly IMySqlConnectionPool _connectionFactory = connectionFactory;
 
    public void SaveMessage(IServiceBusPersistenceLayer.OutboxMessageWithReceivers messageWithReceivers)
    {
@@ -21,7 +20,7 @@ partial class PgSqlOutboxPersistenceLayer(IPgSqlConnectionPool connectionFactory
               .SetCommandText(
                   $"""
 
-                   INSERT INTO {MessageTable.TableName} 
+                   INSERT {MessageTable.TableName} 
                                ({MessageTable.MessageId},  {MessageTable.TypeIdGuidValue}, {MessageTable.SerializedMessage}) 
                        VALUES (@{MessageTable.MessageId}, @{MessageTable.TypeIdGuidValue}, @{MessageTable.SerializedMessage});
 
@@ -30,21 +29,19 @@ partial class PgSqlOutboxPersistenceLayer(IPgSqlConnectionPool connectionFactory
               .AddParameter(MessageTable.TypeIdGuidValue, messageWithReceivers.TypeIdGuidValue)
                //performance: Like with the event store, keep all framework properties out of the JSON and put it into separate columns instead. For events. Reuse a pre-serialized instance from the persisting to the event store.
               .AddMediumTextParameter(MessageTable.SerializedMessage, messageWithReceivers.SerializedMessage)
-              .AddParameter(DispatchingTable.IsReceived, NpgsqlDbType.Boolean, false);
+              .AddParameter(DispatchingTable.IsReceived, 0);
 
             messageWithReceivers.ReceiverEndpointIds.ForEach(
                (endpointId, index)
                   => command.AppendCommandText($"""
 
-                                                INSERT INTO {DispatchingTable.TableName} 
+                                                INSERT {DispatchingTable.TableName} 
                                                             ({DispatchingTable.MessageId},  {DispatchingTable.EndpointId},          {DispatchingTable.IsReceived}) 
                                                     VALUES (@{DispatchingTable.MessageId}, @{DispatchingTable.EndpointId}_{index}, @{DispatchingTable.IsReceived});
 
                                                 """).AddParameter($"{DispatchingTable.EndpointId}_{index}", endpointId));
 
-            command
-              .PrepareStatement() //Even though the count above will differ it will probably not have too many variations for preparing the statement to be quite beneficial.
-              .ExecuteNonQuery();
+            command.ExecuteNonQuery();
          });
    }
 
@@ -56,15 +53,14 @@ partial class PgSqlOutboxPersistenceLayer(IPgSqlConnectionPool connectionFactory
                        $"""
 
                         UPDATE {DispatchingTable.TableName} 
-                            SET {DispatchingTable.IsReceived} = true
+                            SET {DispatchingTable.IsReceived} = 1
                         WHERE {DispatchingTable.MessageId} = @{DispatchingTable.MessageId}
                             AND {DispatchingTable.EndpointId} = @{DispatchingTable.EndpointId}
-                            AND {DispatchingTable.IsReceived} = false;
+                            AND {DispatchingTable.IsReceived} = 0
 
                         """)
                    .AddParameter(DispatchingTable.MessageId, messageId)
                    .AddParameter(DispatchingTable.EndpointId, endpointId)
-                   .PrepareStatement()
                    .ExecuteNonQuery());
    }
 
