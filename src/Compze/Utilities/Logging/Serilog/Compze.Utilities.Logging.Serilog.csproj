@@ -20,8 +20,8 @@
     <ProjectReference Include="..\Compze.Utilities.Logging.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <InternalsVisibleTo Include="Compze.TestInfrastructure" />
-    <InternalsVisibleTo Include="Compze.TestInfrastructure.NUnit" />
-    <InternalsVisibleTo Include="Compze.TestInfrastructure.XUnit" />
+    <InternalsVisibleTo Include="Compze.Tests.Infrastructure" />
+    <InternalsVisibleTo Include="Compze.Tests.Infrastructure.NUnit" />
+    <InternalsVisibleTo Include="Compze.Tests.Infrastructure.XUnit" />
   </ItemGroup>
 </Project>
