@@ -5,7 +5,7 @@ using Compze.Tests.Infrastructure.XUnit;
 using Compze.Tests.Infrastructure.XUnit.TestFrameworkExtensions;
 using FluentAssertions;
 
-namespace Compze.Tests.Unit.XUnit.GenericAbstractions.Time;
+namespace Compze.Tests.Unit.GenericAbstractions.Time;
 
 public class DummyTimeSourceTests : XUnitTestBase
 {

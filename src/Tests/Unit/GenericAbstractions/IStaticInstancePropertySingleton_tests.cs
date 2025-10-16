@@ -5,7 +5,7 @@ using Compze.Utilities.SystemCE.ReflectionCE;
 using FluentAssertions;
 using JetBrains.Annotations;
 
-namespace Compze.Tests.Unit.XUnit.GenericAbstractions;
+namespace Compze.Tests.Unit.GenericAbstractions;
 
 public class IStaticInstancePropertySingleton_tests : XUnitTestBase
 {

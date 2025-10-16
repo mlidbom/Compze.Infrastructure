@@ -5,7 +5,7 @@ using Compze.Tests.Infrastructure.XUnit.TestFrameworkExtensions;
 using FluentAssertions;
 using FluentAssertions.Extensions;
 
-namespace Compze.Tests.Unit.XUnit.GenericAbstractions.Time;
+namespace Compze.Tests.Unit.GenericAbstractions.Time;
 
 public class DateTimeNowTimeSourceTests : XUnitTestBase
 {
