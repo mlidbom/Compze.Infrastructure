@@ -8,7 +8,7 @@ using JetBrains.Annotations;
 // ReSharper disable InconsistentNaming
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 
-namespace Compze.Tests.Unit.Internals.XUnit.Serialization
+namespace Compze.Tests.Unit.Internals.Serialization
 {
    namespace OriginalTypes
    {
