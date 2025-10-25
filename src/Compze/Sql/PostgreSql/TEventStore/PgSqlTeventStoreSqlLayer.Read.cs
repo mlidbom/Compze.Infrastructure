@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Transactions;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.PostgreSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Npgsql;
 using NpgsqlTypes;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
 partial class PgSqlTeventStoreSqlLayer(PgSqlTeventStoreConnectionManager connectionManager) : ITeventStoreSqlLayer
 {

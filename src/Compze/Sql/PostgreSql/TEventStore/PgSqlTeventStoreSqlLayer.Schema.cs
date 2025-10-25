@@ -1,9 +1,9 @@
 using Compze.Sql.Common;
 using Compze.Utilities.SystemCE.TransactionsCE;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
-using Lock = Compze.Sql.Common.TeventStore.TaggregateLockTableSchemaStrings;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
+using Lock = Compze.Sql.Common.TEventStore.TaggregateLockTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
 partial class PgSqlTeventStoreSqlLayer
 {

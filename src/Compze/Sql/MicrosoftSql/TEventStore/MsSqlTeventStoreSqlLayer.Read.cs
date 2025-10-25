@@ -4,12 +4,11 @@ using System.Data;
 using System.Data.SqlTypes;
 using System.Linq;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.MicrosoftSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Microsoft.Data.SqlClient;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MicrosoftSql;
+namespace Compze.Sql.MicrosoftSql.TEventStore;
 
 partial class MsSqlTeventStoreSqlLayer(MsSqlTeventStoreConnectionManager connectionManager) : ITeventStoreSqlLayer
 {

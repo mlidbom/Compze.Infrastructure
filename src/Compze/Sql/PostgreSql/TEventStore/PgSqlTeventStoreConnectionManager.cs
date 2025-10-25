@@ -1,10 +1,9 @@
 using System;
 using System.Transactions;
-using Compze.Sql.PostgreSql;
 using JetBrains.Annotations;
 using Npgsql;
 
-namespace Compze.Tessaging.Teventive.TeventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
 class PgSqlTeventStoreConnectionManager(IPgSqlConnectionPool sqlConnectionPool)
 {

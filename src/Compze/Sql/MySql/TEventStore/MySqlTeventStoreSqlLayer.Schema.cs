@@ -1,8 +1,8 @@
 using Compze.Sql.Common;
 using Compze.Utilities.SystemCE.TransactionsCE;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
 partial class MySqlTeventStoreSqlLayer
 {

@@ -1,10 +1,9 @@
 using System;
 using System.Transactions;
-using Compze.Sql.MicrosoftSql;
 using JetBrains.Annotations;
 using Microsoft.Data.SqlClient;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MicrosoftSql;
+namespace Compze.Sql.MicrosoftSql.TEventStore;
 
 class MsSqlTeventStoreConnectionManager(IMsSqlConnectionPool sqlConnectionPool)
 {

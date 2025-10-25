@@ -2,12 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Sql.MySql.SystemExtensions;
 using MySql.Data.MySqlClient;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
 internal partial class MySqlTeventStoreSqlLayer(MySqlTeventStoreConnectionManager connectionManager) : ITeventStoreSqlLayer
 {

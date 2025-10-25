@@ -1,11 +1,10 @@
 using System;
 using System.Transactions;
-using Compze.Sql.MySql;
 using Compze.Sql.MySql.SystemExtensions;
 using JetBrains.Annotations;
 using MySql.Data.MySqlClient;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
 internal class MySqlTeventStoreConnectionManager(IMySqlConnectionPool sqlConnectionPool)
 {

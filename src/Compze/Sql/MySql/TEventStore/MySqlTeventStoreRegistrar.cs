@@ -1,9 +1,9 @@
-using Compze.Sql.Common.TeventStore.Abstractions;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Sql.MySql.SystemExtensions;
 using Compze.Utilities.DependencyInjection;
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
 public static class MySqlTeventStoreRegistrar
 {

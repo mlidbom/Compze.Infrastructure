@@ -2,18 +2,17 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.PostgreSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Utilities.Contracts;
 using Compze.Utilities.Functional;
 using Compze.Utilities.SystemCE;
 using Npgsql;
 using NpgsqlTypes;
-using ReadOrder = Compze.Sql.Common.TeventStore.Abstractions.ReadOrder;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
-using Lock = Compze.Sql.Common.TeventStore.TaggregateLockTableSchemaStrings;
+using ReadOrder = Compze.Sql.Common.TEventStore.Abstractions.ReadOrder;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
+using Lock = Compze.Sql.Common.TEventStore.TaggregateLockTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
 //Performance: explore PgSql alternatives to commented out MSSql hints throughout the sql layer.
 partial class PgSqlTeventStoreSqlLayer

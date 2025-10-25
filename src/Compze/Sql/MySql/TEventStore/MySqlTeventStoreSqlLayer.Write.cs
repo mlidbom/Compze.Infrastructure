@@ -2,17 +2,16 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.MySql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Sql.MySql.SystemExtensions;
 using Compze.Utilities.Contracts;
 using Compze.Utilities.Functional;
 using Compze.Utilities.SystemCE;
 using MySql.Data.MySqlClient;
-using ReadOrder = Compze.Sql.Common.TeventStore.Abstractions.ReadOrder;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using ReadOrder = Compze.Sql.Common.TEventStore.Abstractions.ReadOrder;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
 //Performance: explore MySql alternatives to commented out MSSql hints throughout the sql layer.
 partial class MySqlTeventStoreSqlLayer

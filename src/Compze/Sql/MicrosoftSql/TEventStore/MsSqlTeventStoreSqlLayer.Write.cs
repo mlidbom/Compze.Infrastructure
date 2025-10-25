@@ -4,16 +4,15 @@ using System.Data;
 using System.Data.SqlTypes;
 using System.Linq;
 using Compze.Sql.Common;
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.MicrosoftSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Utilities.Contracts;
 using Compze.Utilities.Functional;
 using Compze.Utilities.SystemCE;
 using Microsoft.Data.SqlClient;
-using ReadOrder = Compze.Sql.Common.TeventStore.Abstractions.ReadOrder;
-using Tevent = Compze.Sql.Common.TeventStore.TeventTableSchemaStrings;
+using ReadOrder = Compze.Sql.Common.TEventStore.Abstractions.ReadOrder;
+using Tevent = Compze.Sql.Common.TEventStore.TeventTableSchemaStrings;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MicrosoftSql;
+namespace Compze.Sql.MicrosoftSql.TEventStore;
 
 partial class MsSqlTeventStoreSqlLayer
 {

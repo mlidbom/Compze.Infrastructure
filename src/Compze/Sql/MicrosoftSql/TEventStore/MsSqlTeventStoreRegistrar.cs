@@ -1,9 +1,8 @@
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.MicrosoftSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Utilities.DependencyInjection;
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Tessaging.Teventive.TeventStore.MicrosoftSql;
+namespace Compze.Sql.MicrosoftSql.TEventStore;
 
 public static class MsSqlTeventStoreRegistrar
 {

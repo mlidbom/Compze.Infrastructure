@@ -1,9 +1,8 @@
-using Compze.Sql.Common.TeventStore.Abstractions;
-using Compze.Sql.PostgreSql;
+using Compze.Sql.Common.TEventStore.Abstractions;
 using Compze.Utilities.DependencyInjection;
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Tessaging.Teventive.TeventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
 public static class PgSqlTeventStoreRegistrar
 {
