@@ -1,12 +1,11 @@
 using System;
 using System.Transactions;
-using Compze.Sql.MicrosoftSql;
 using JetBrains.Annotations;
 using Microsoft.Data.SqlClient;
 
-namespace Compze.Tessaging.Teventive.EventStore.MicrosoftSql;
+namespace Compze.Sql.MicrosoftSql.TEventStore;
 
-class MsSqlEventStoreConnectionManager(IMsSqlConnectionPool sqlConnectionPool)
+class MsSqlTeventStoreConnectionManager(IMsSqlConnectionPool sqlConnectionPool)
 {
    readonly IMsSqlConnectionPool _connectionPool = sqlConnectionPool;
 
@@ -35,7 +34,7 @@ class MsSqlEventStoreConnectionManager(IMsSqlConnectionPool sqlConnectionPool)
    {
       if (!suppressTransactionWarning && Transaction.Current == null)
       {
-         throw new Exception("You must use a transaction to make modifications to the event store.");
+         throw new Exception("You must use a transaction to make modifications to the tevent store.");
       }
    }
 }

@@ -1,12 +1,11 @@
 using System;
 using System.Transactions;
-using Compze.Sql.PostgreSql;
 using JetBrains.Annotations;
 using Npgsql;
 
-namespace Compze.Tessaging.Teventive.EventStore.PostgreSql;
+namespace Compze.Sql.PostgreSql.TEventStore;
 
-class PgSqlEventStoreConnectionManager(IPgSqlConnectionPool sqlConnectionPool)
+class PgSqlTeventStoreConnectionManager(IPgSqlConnectionPool sqlConnectionPool)
 {
    readonly IPgSqlConnectionPool _connectionPool = sqlConnectionPool;
 
@@ -35,7 +34,7 @@ class PgSqlEventStoreConnectionManager(IPgSqlConnectionPool sqlConnectionPool)
    {
       if (!suppressTransactionWarning && Transaction.Current == null)
       {
-         throw new Exception("You must use a transaction to make modifications to the event store.");
+         throw new Exception("You must use a transaction to make modifications to the tevent store.");
       }
    }
 }

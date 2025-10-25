@@ -1,13 +1,12 @@
 using System;
 using System.Transactions;
-using Compze.Sql.MySql;
 using Compze.Sql.MySql.SystemExtensions;
 using JetBrains.Annotations;
 using MySql.Data.MySqlClient;
 
-namespace Compze.Tessaging.Teventive.EventStore.MySql;
+namespace Compze.Sql.MySql.TEventStore;
 
-internal class MySqlEventStoreConnectionManager(IMySqlConnectionPool sqlConnectionPool)
+internal class MySqlTeventStoreConnectionManager(IMySqlConnectionPool sqlConnectionPool)
 {
    readonly IMySqlConnectionPool _connectionPool = sqlConnectionPool;
 
@@ -36,7 +35,7 @@ internal class MySqlEventStoreConnectionManager(IMySqlConnectionPool sqlConnecti
    {
       if (!suppressTransactionWarning && Transaction.Current == null)
       {
-         throw new Exception("You must use a transaction to make modifications to the event store.");
+         throw new Exception("You must use a transaction to make modifications to the tevent store.");
       }
    }
 }
