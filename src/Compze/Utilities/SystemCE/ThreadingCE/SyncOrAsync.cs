@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using Compze.Utilities.Contracts;
 using Compze.Utilities.Functional;
 
-namespace Compze.Utilities.Threading;
+namespace Compze.Utilities.SystemCE.ThreadingCE;
 
 static class SyncOrAsyncCE
 {

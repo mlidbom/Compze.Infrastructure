@@ -1,6 +1,6 @@
 using System.Transactions;
 
-namespace Compze.Utilities.Threading;
+namespace Compze.Utilities.SystemCE.ThreadingCE;
 
 class SingleTransactionUsageGuard : IUsageGuard
 {

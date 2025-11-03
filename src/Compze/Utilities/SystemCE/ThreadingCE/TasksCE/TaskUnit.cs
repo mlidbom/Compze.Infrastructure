@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Compze.Utilities.Functional;
 
-namespace Compze.Utilities.Threading.TasksCE;
+namespace Compze.Utilities.SystemCE.ThreadingCE.TasksCE;
 
 static class TaskUnit
 {
