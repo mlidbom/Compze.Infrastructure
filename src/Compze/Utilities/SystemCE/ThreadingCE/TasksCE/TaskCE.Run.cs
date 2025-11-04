@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Compze.Utilities.SystemCE.ActionFuncHarmonization;
 
-namespace Compze.Utilities.Threading.TasksCE;
+namespace Compze.Utilities.SystemCE.ThreadingCE.TasksCE;
 
 static partial class TaskCE
 {

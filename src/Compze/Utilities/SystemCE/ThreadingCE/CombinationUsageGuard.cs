@@ -1,4 +1,4 @@
-namespace Compze.Utilities.Threading;
+namespace Compze.Utilities.SystemCE.ThreadingCE;
 
 class CombinationUsageGuard(params IUsageGuard[] usageGuards) : IUsageGuard
 {
