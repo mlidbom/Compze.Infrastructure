@@ -3,17 +3,16 @@
       <TargetFramework>net9.0</TargetFramework>
       <Nullable>enable</Nullable>
       <Version>0.1.0-alpha.2</Version>
-      <Description>PostgreSQL database support for the Compze framework.</Description>
+      <Description>Common SQL database abstractions for the Compze framework.</Description>
    </PropertyGroup>
    <ItemGroup>
-      <ProjectReference Include="..\..\Abstractions\Compze.Core.csproj" />
-      <ProjectReference Include="..\Common\Compze.Sql.Common.csproj" />
+      <ProjectReference Include="..\Compze.Core\Compze.Core.csproj" />
+      <ProjectReference Include="..\Compze.Utilities\Compze.Utilities.csproj" />
    </ItemGroup>
-   <ItemGroup>
-      <PackageReference Include="Npgsql" Version="9.0.4" />
+	<ItemGroup>
       <PackageReference Include="NsDepCop" Version="2.6.0">
          <PrivateAssets>all</PrivateAssets>
          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-   </ItemGroup>
+	</ItemGroup>
 </Project>
