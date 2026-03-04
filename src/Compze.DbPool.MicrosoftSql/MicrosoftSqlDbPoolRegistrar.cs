@@ -1,6 +1,6 @@
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Utilities.Testing.DbPool.MicrosoftSql;
+namespace Compze.DbPool.MicrosoftSql;
 
 public static class MicrosoftSqlDbPoolRegistrar
 {

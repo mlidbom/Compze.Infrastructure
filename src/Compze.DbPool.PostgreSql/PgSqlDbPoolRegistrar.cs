@@ -1,6 +1,6 @@
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Utilities.Testing.DbPool.PostgreSql;
+namespace Compze.DbPool.PostgreSql;
 
 public static class PgSqlDbPoolRegistrar
 {

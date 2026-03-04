@@ -1,6 +1,6 @@
 using Compze.Utilities.DependencyInjection.Abstractions;
 
-namespace Compze.Utilities.Testing.DbPool.MySql;
+namespace Compze.DbPool.MySql;
 
 public static class MySqlDbPoolRegistrar
 {
