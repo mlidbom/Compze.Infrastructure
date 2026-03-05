@@ -1,8 +1,8 @@
 using System.Transactions;
-using Compze.SystemCE.ThreadingCE.TasksCE;
+using Compze.Internals.SystemCE.Core.ThreadingCE.TasksCE;
 using JetBrains.Annotations;
 
-namespace Compze.Utilities.SystemCE.TransactionsCE;
+namespace Compze.Internals.SystemCE.TransactionsCE;
 
 public static class TransactionScopeCe
 {

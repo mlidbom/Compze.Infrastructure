@@ -1,7 +1,7 @@
 using System.Transactions;
 using Compze.Contracts;
 
-namespace Compze.Utilities.SystemCE.TransactionsCE;
+namespace Compze.Internals.SystemCE.TransactionsCE;
 
 public class VolatileLambdaTransactionParticipant : VolatileTransactionParticipant
 {

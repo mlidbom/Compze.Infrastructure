@@ -1,6 +1,6 @@
 using System.Transactions;
 
-namespace Compze.Utilities.SystemCE.TransactionsCE.Testing;
+namespace Compze.Internals.SystemCE.TransactionsCE.Testing;
 
 public static class TransactionInterceptorExtensions
 {
