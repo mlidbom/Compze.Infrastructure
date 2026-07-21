@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Compze.Internals.Logging;
+namespace Compze.Internals.Logging.Private;
 
 ///<summary>
 /// One open timed span created by the <see cref="LevelLoggerExtensions"/> <c>Time</c>/<c>TimeAsync</c> family:

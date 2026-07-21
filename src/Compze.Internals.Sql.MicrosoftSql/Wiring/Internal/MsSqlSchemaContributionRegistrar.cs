@@ -1,7 +1,7 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 
-namespace Compze.Internals.Sql.MicrosoftSql.Wiring;
+namespace Compze.Internals.Sql.MicrosoftSql.Wiring.Internal;
 
 static class MsSqlSchemaContributionRegistrar
 {

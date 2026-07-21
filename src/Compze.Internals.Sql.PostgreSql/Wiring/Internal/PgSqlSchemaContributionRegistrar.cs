@@ -1,7 +1,7 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 
-namespace Compze.Internals.Sql.PostgreSql.Wiring;
+namespace Compze.Internals.Sql.PostgreSql.Wiring.Internal;
 
 static class PgSqlSchemaContributionRegistrar
 {

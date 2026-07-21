@@ -1,7 +1,7 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 
-namespace Compze.Internals.Sql.MySql.Wiring;
+namespace Compze.Internals.Sql.MySql.Wiring.Internal;
 
 static class MySqlSchemaContributionRegistrar
 {
