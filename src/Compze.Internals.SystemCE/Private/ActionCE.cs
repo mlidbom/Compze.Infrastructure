@@ -1,4 +1,4 @@
-namespace Compze.Internals.SystemCE;
+namespace Compze.Internals.SystemCE.Private;
 
 static class ActionCE
 {

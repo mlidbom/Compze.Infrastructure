@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace Compze.Internals.SystemCE;
+namespace Compze.Internals.SystemCE.Private;
 
 static class TryGetToTuple
 {

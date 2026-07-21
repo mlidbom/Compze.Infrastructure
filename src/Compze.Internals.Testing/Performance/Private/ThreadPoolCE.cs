@@ -1,6 +1,6 @@
 using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
 
-namespace Compze.Internals.Testing.Performance;
+namespace Compze.Internals.Testing.Performance.Private;
 
 static class ThreadPoolCE
 {

@@ -2,7 +2,7 @@ using System.Transactions;
 using Compze.Internals.SystemCE.CollectionsCE.GenericCE;
 using Compze.Threading.ResourceAccess;
 
-namespace Compze.Internals.SystemCE.TransactionsCE;
+namespace Compze.Internals.SystemCE.TransactionsCE.Private;
 
 static class VolatileLambdaTransactionParticipantExtensions
 {
