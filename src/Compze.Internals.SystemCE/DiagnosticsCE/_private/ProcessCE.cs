@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics;
 
-namespace Compze.Internals.SystemCE.DiagnosticsCE.Private;
+namespace Compze.Internals.SystemCE.DiagnosticsCE._private;
 
 static class ProcessCE
 {

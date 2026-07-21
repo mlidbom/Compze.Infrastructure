@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Serialization.Internal;
+namespace Compze.Abstractions.Serialization._internal;
 
 interface IJsonSerializer
 {

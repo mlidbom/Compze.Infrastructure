@@ -1,6 +1,6 @@
 using Compze.SystemCE;
 
-namespace Compze.Internals.SystemCE.ThreadingCE.TasksCE.Private;
+namespace Compze.Internals.SystemCE.ThreadingCE.TasksCE._private;
 
 static class TaskUnit
 {

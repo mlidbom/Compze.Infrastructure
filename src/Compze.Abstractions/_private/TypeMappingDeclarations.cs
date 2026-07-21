@@ -1,9 +1,9 @@
 using Compze.TypeIdentifiers;
-using Compze.Abstractions.Private;
+using Compze.Abstractions._private;
 
-[assembly: AssemblyTypeMapper(typeof(Compze.Abstractions.Private.AssemblyTypeMapper))]
+[assembly: AssemblyTypeMapper(typeof(Compze.Abstractions._private.AssemblyTypeMapper))]
 
-namespace Compze.Abstractions.Private;
+namespace Compze.Abstractions._private;
 
 class AssemblyTypeMapper : IAssemblyTypeMapper
 {
