@@ -1,8 +1,8 @@
 using Compze.TypeIdentifiers;
 
-[assembly: AssemblyTypeMapper(typeof(Compze.Internals.Serialization.Newtonsoft.InternalSpecifications.AssemblyTypeMapper))]
+[assembly: AssemblyTypeMapper(typeof(Compze.Serialization.Newtonsoft.InternalSpecifications.AssemblyTypeMapper))]
 
-namespace Compze.Internals.Serialization.Newtonsoft.InternalSpecifications;
+namespace Compze.Serialization.Newtonsoft.InternalSpecifications;
 
 #pragma warning disable CA1812 // Instantiated via reflection through the [assembly: AssemblyTypeMapper(typeof(...))] attribute.
 class AssemblyTypeMapper : IAssemblyTypeMapper
