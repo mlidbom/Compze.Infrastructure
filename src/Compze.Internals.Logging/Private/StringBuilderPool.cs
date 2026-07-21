@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Compze.Internals.Logging.Internal;
+namespace Compze.Internals.Logging.Private;
 
 static class StringBuilderPool
 {
