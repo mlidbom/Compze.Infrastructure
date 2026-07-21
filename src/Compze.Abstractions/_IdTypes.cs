@@ -1,8 +1,8 @@
-using Compze.Abstractions.Public.Infrastructure;
+using Compze.Abstractions.Infrastructure;
 using Compze.Contracts;
 using Compze.Internals.SystemCE.ReflectionCE;
 
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 public class EntityId<TPrimitive>(TPrimitive primitiveValue) : ValueWrapper<TPrimitive>(Argument.Assert(!Equals(primitiveValue, default(TPrimitive))).__(primitiveValue))
    where TPrimitive : IEquatable<TPrimitive>

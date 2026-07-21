@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 /// <summary>
 /// Should be implemented by all persistent entities in the Domain Driven Design sense of the word.

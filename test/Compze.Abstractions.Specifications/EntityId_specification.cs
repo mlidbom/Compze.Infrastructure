@@ -1,4 +1,4 @@
-using Compze.Abstractions.Public;
+using Compze.Abstractions;
 using Compze.Must;
 using Compze.Tessaging;
 using Compze.xUnitBDD;
@@ -8,7 +8,7 @@ using Compze.xUnitBDD;
 
 #pragma warning disable CA1052 //I should make an inherited class static? Really?
 
-namespace Compze.Abstractions.Specifications.Public;
+namespace Compze.Abstractions.Specifications;
 
 public class EntityId_specification
 {

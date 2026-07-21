@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 /// <summary>
 /// Simple base class for <see cref="IEntity"/>> that ensures a correct identity based <see cref="object.Equals(object)"/>, <see cref="object.GetHashCode"/>, and <see cref="IEquatable{T}"/>.

@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 /// <summary>Anything that can be uniquely identified using its id over any number of persist/load cycles.</summary>
 public interface IEntity<TKeyType> where TKeyType : IEquatable<TKeyType>

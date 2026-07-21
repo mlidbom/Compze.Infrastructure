@@ -1,10 +1,10 @@
-using Compze.Abstractions.Public;
+using Compze.Abstractions;
 using Compze.Tests.Infrastructure;
 using Compze.Must;
 
 using Compze.xUnitBDD;
 
-namespace Compze.Abstractions.Specifications.Public;
+namespace Compze.Abstractions.Specifications;
 
 #pragma warning disable CA1508 //Avoid dead conditional code
 

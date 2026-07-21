@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Time.Public;
+namespace Compze.Abstractions.Time;
 
 ///<summary>Simply returns DateTime.UtcNow</summary>
 public class DateTimeNowTimeSource : IUtcTimeTimeSource

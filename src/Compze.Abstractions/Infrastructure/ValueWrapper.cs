@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Public.Infrastructure;
+namespace Compze.Abstractions.Infrastructure;
 
 #pragma warning disable CA1033 //We are using explicit interface implementation to hide this from the public interface
 public class ValueWrapper<TValue>(TValue value) : IEquatable<ValueWrapper<TValue>>

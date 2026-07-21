@@ -1,6 +1,6 @@
-using Compze.Abstractions.Time.Testing.Public;
+using Compze.Abstractions.Time.Testing;
 
-namespace Compze.Abstractions.Time.Public;
+namespace Compze.Abstractions.Time;
 
 public static class UtcTimeSource
 {

@@ -1,11 +1,11 @@
 using System.Globalization;
-using Compze.Abstractions.Time.Public;
+using Compze.Abstractions.Time;
 using Compze.Internals.SystemCE.ThreadingCE;
 using Compze.Internals.SystemCE.ThreadingCE.TasksCE;
 
 // ReSharper disable MemberCanBeMadeStatic.Local
 
-namespace Compze.Abstractions.Time.Testing.Public;
+namespace Compze.Abstractions.Time.Testing;
 
 public class TestingTimeSourceAdapter
 {

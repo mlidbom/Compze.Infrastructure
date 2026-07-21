@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 public static class ObsoleteMessage
 {

@@ -1,4 +1,4 @@
-namespace Compze.Abstractions.Time.Public;
+namespace Compze.Abstractions.Time;
 
 ///<summary>
 /// Provides the service of telling what the current UTC time is.

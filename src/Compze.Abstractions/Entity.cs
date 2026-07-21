@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using Compze.Contracts;
 
-namespace Compze.Abstractions.Public;
+namespace Compze.Abstractions;
 
 /// <summary>
 /// Base class for any class that considers equality to be that the Ids for two instances are the same,
