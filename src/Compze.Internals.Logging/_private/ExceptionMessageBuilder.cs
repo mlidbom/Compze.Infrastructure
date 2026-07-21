@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 
-namespace Compze.Internals.Logging;
+namespace Compze.Internals.Logging._private;
 
 static class ExceptionTessageBuilder
 {

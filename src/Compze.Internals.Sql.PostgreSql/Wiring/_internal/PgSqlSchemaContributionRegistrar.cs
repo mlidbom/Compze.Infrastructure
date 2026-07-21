@@ -1,20 +1,21 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
+using Compze.Internals.Sql.PostgreSql._internal;
 
-namespace Compze.Internals.Sql.PostgreSql.Wiring;
+namespace Compze.Internals.Sql.PostgreSql.Wiring._internal;
 
 static class PgSqlSchemaContributionRegistrar
 {
    extension(IComponentRegistrar @this)
    {
-      ///<summary>Contributes <paramref name="schemaCreationSql"/> — one feature backend's <see cref="Private.PgSqlSchemaContribution"/> —<br/>
+      ///<summary>Contributes <paramref name="schemaCreationSql"/> — one feature backend's <see cref="_private.PgSqlSchemaContribution"/> —<br/>
       /// to the schema of the database behind the endpoint's <see cref="IPgSqlConnectionPool"/>, and on the first contribution registers the<br/>
-      /// <see cref="Private.PgSqlSqlLayerSchemaManager"/> that creates every contributed schema in a single batch before the database's first use.<br/>
+      /// <see cref="PgSqlSqlLayerSchemaManager"/> that creates every contributed schema in a single batch before the database's first use.<br/>
       /// Called by each PostgreSQL feature backend's registration — never by a composing layer, which stays ignorant of schemas entirely.</summary>
       internal IComponentRegistrar PgSqlSchemaContribution(string schemaCreationSql)
       {
-         @this.Register(Singleton.ForSet<Private.PgSqlSchemaContribution>()
-                                 .CreatedBy(() => new Private.PgSqlSchemaContribution(schemaCreationSql)));
+         @this.Register(Singleton.ForSet<_private.PgSqlSchemaContribution>()
+                                 .CreatedBy(() => new _private.PgSqlSchemaContribution(schemaCreationSql)));
 
          return @this.SchemaManagerOnTheFirstContribution();
       }
@@ -24,20 +25,20 @@ static class PgSqlSchemaContributionRegistrar
       /// with the container's <typeparamref name="TTableNames"/>.</summary>
       internal IComponentRegistrar PgSqlSchemaContribution<TTableNames>(Func<TTableNames, string> schemaCreationSql) where TTableNames : class
       {
-         @this.Register(Singleton.ForSet<Private.PgSqlSchemaContribution>()
-                                 .CreatedBy((TTableNames tableNames) => new Private.PgSqlSchemaContribution(schemaCreationSql(tableNames))));
+         @this.Register(Singleton.ForSet<_private.PgSqlSchemaContribution>()
+                                 .CreatedBy((TTableNames tableNames) => new _private.PgSqlSchemaContribution(schemaCreationSql(tableNames))));
 
          return @this.SchemaManagerOnTheFirstContribution();
       }
 
       IComponentRegistrar SchemaManagerOnTheFirstContribution()
       {
-         if(!@this.IsRegistered<Private.PgSqlSqlLayerSchemaManager>())
+         if(!@this.IsRegistered<PgSqlSqlLayerSchemaManager>())
          {
-            @this.Register(Singleton.For<Private.PgSqlSqlLayerSchemaManager>()
+            @this.Register(Singleton.For<PgSqlSqlLayerSchemaManager>()
                                     .DelegateToParentServiceLocatorWhenCloning()
-                                    .CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<Private.PgSqlSchemaContribution> contributions)
-                                                  => new Private.PgSqlSqlLayerSchemaManager(connectionPool, [..contributions.Select(it => it.SchemaCreationSql)])));
+                                    .CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<_private.PgSqlSchemaContribution> contributions)
+                                                  => new PgSqlSqlLayerSchemaManager(connectionPool, [..contributions.Select(it => it.SchemaCreationSql)])));
          }
 
          return @this;
