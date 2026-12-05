@@ -4,11 +4,11 @@ using Compze.Tests.Infrastructure.XUnit;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable MemberCanBePrivate.Global
 
-namespace Compze.Serialization.Newtonsoft.InternalSpecifications;
+namespace Compze.Serialization.SystemTextJson.InternalSpecifications;
 
 public class When_serializing_members_that_System_Text_Json_ignores : SerializerTest
 {
-   [PCTSerializer] public void they_are_left_out_as_System_Text_Json_leaves_them_out() =>
+   [XF] public void they_are_left_out_as_System_Text_Json_leaves_them_out() =>
       new Root("taberu", null, 0)
         ._(DocumentSerializer.Serialize)
         .Must()
@@ -18,7 +18,7 @@ public class When_serializing_members_that_System_Text_Json_ignores : Serializer
             }
             """);
 
-   [PCTSerializer] public void those_left_out_only_when_null_or_default_are_written_when_they_hold_something_else() =>
+   [XF] public void those_left_out_only_when_null_or_default_are_written_when_they_hold_something_else() =>
       new Root("taberu", "to eat", 3)
         ._(DocumentSerializer.Serialize)
         .Must()

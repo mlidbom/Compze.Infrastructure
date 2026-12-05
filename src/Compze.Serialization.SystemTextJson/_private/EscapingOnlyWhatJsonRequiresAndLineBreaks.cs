@@ -3,17 +3,17 @@ using System.Text.Encodings.Web;
 
 namespace Compze.Serialization.SystemTextJson._private;
 
-///<summary>Escapes in text only what Compze's Newtonsoft serializer escapes: what JSON requires, control characters, the quote and the<br/>
-/// backslash, and the three line separators Newtonsoft escapes, U+0085, U+2028 and U+2029. Everything else is written as it is, so<br/>
-/// that stored files read and diff as text, Japanese included.</summary>
+///<summary>Escapes in text only what JSON requires, control characters, the quote and the backslash, and the three line separators<br/>
+/// outside them, U+0085, U+2028 and U+2029, which would otherwise break a line unseen. Everything else is written as it is, so that<br/>
+/// stored files read and diff as text, Japanese included.</summary>
 ///<remarks>System.Text.Json's most lenient encoder, <see cref="JavaScriptEncoder.UnsafeRelaxedJsonEscaping"/>, still escapes every space<br/>
 /// separator, such as U+3000 IDEOGRAPHIC SPACE and U+00A0 NO-BREAK SPACE, and every character outside the Basic Multilingual Plane,<br/>
 /// such as the rarer kanji.</remarks>
-sealed unsafe class EscapingOnlyWhatNewtonsoftEscapes : JavaScriptEncoder
+sealed unsafe class EscapingOnlyWhatJsonRequiresAndLineBreaks : JavaScriptEncoder
 {
-   internal static readonly EscapingOnlyWhatNewtonsoftEscapes Instance = new();
+   internal static readonly EscapingOnlyWhatJsonRequiresAndLineBreaks Instance = new();
 
-   EscapingOnlyWhatNewtonsoftEscapes() {}
+   EscapingOnlyWhatJsonRequiresAndLineBreaks() {}
 
    ///<summary>The longest escape, <c>\uXXXX</c>.</summary>
    public override int MaxOutputCharactersPerInputCharacter => 6;

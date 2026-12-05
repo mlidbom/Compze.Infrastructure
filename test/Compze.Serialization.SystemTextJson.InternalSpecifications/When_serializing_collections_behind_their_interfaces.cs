@@ -3,7 +3,7 @@ using Compze.Tests.Infrastructure.XUnit;
 // ReSharper disable UnusedAutoPropertyAccessor.Global
 // ReSharper disable MemberCanBePrivate.Global
 
-namespace Compze.Serialization.Newtonsoft.InternalSpecifications;
+namespace Compze.Serialization.SystemTextJson.InternalSpecifications;
 
 public class When_serializing_collections_behind_their_interfaces : SerializerTest
 {
@@ -58,13 +58,13 @@ public class When_serializing_collections_behind_their_interfaces : SerializerTe
                                          }
                                          """;
 
-   [PCTSerializer] public void each_collection_is_written_with_its_type_id_and_its_items_with_theirs() =>
+   [XF] public void each_collection_is_written_with_its_type_id_and_its_items_with_theirs() =>
       Root.Create()
           ._(DocumentSerializer.Serialize)
           .Must()
           .Be(ExpectedSerializedData);
 
-   [PCTSerializer] public void serializing_what_was_read_back_gives_the_same_text() =>
+   [XF] public void serializing_what_was_read_back_gives_the_same_text() =>
       Root.Create()
           ._(DocumentSerializer.Serialize)
           ._(DocumentSerializer.Deserialize<Root>)
@@ -72,7 +72,7 @@ public class When_serializing_collections_behind_their_interfaces : SerializerTe
           .Must()
           .Be(ExpectedSerializedData);
 
-   [PCTSerializer] public void what_was_read_back_holds_what_was_written()
+   [XF] public void what_was_read_back_holds_what_was_written()
    {
       var roundTripped = DocumentSerializer.Deserialize<Root>(DocumentSerializer.Serialize(Root.Create()));
 

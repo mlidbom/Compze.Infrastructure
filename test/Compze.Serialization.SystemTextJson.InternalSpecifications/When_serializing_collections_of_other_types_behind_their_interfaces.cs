@@ -1,9 +1,9 @@
 using Compze.Tests.Infrastructure.XUnit;
 using JetBrains.Annotations;
-using Pack = Compze.Serialization.Newtonsoft.InternalSpecifications.When_serializing_values_behind_an_interface_that_arent_written_as_objects.Pack;
-using Dog = Compze.Serialization.Newtonsoft.InternalSpecifications.When_serializing_collections_behind_their_interfaces.Dog;
+using Pack = Compze.Serialization.SystemTextJson.InternalSpecifications.When_serializing_values_behind_an_interface_that_arent_written_as_objects.Pack;
+using Dog = Compze.Serialization.SystemTextJson.InternalSpecifications.When_serializing_collections_behind_their_interfaces.Dog;
 
-namespace Compze.Serialization.Newtonsoft.InternalSpecifications;
+namespace Compze.Serialization.SystemTextJson.InternalSpecifications;
 
 ///<summary>A collection behind one of the BCL's collection interfaces, of whatever type, is written with its <c>$type</c>, and read back as its<br/>
 /// own type: nothing about its type is lost.</summary>
@@ -40,10 +40,10 @@ public class When_serializing_collections_of_other_types_behind_their_interfaces
                                          }
                                          """;
 
-   [PCTSerializer] public void each_is_written_with_its_type_id_beside_its_items() =>
+   [XF] public void each_is_written_with_its_type_id_beside_its_items() =>
       DocumentSerializer.Serialize(Root.Create()).Must().Be(ExpectedSerializedData);
 
-   [PCTSerializer] public void each_reads_back_as_its_own_type() =>
+   [XF] public void each_reads_back_as_its_own_type() =>
       DocumentSerializer.Deserialize<Root>(DocumentSerializer.Serialize(Root.Create()))
                         .Must()
                         .Satisfy(it => it.AnArray is int[] and [1, 2]
