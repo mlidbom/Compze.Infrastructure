@@ -2,11 +2,11 @@ using System.Transactions;
 using Compze.Threading.ResourceAccess;
 using Compze.Threading.Tasks;
 
-namespace Compze.Internals.SystemCE.TransactionsCE;
+namespace Compze.Internals.SystemBX.TransactionsBX;
 
 ///<summary>Work that a transaction's participants register to do asynchronously just before it commits: after the asynchronous unit<br/>
 /// of work that began the transaction has done its own work, and before it commits, holding no thread while it waits, as<br/>
-/// <see cref="Transaction"/> lets nothing do as it commits. <see cref="TransactionScopeCe.ExecuteAsync(Func{Task},TransactionScopeOption)"/><br/>
+/// <see cref="Transaction"/> lets nothing do as it commits. <see cref="TransactionScopeBX.ExecuteAsync(Func{Task},TransactionScopeOption)"/><br/>
 /// and its other asynchronous forms do it, when their scope began the transaction rather than joined one.</summary>
 ///<remarks>A transaction that no such scope commits, such as one that a synchronous unit of work or a caller's own<br/>
 /// <see cref="TransactionScope"/> commits, never does the work. So a participant that registers work must do whatever of it is<br/>

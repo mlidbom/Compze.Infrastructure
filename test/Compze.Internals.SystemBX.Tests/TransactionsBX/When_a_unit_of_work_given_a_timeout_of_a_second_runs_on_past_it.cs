@@ -1,15 +1,15 @@
 using Compze.Threading.Tasks;
 using System.Diagnostics;
 using System.Transactions;
-using Compze.Internals.SystemCE.TransactionsCE;
+using Compze.Internals.SystemBX.TransactionsBX;
 using Compze.Must;
 using Compze.Tests.Infrastructure;
 using Compze.Threading;
 using Compze.Threading.Testing;
 
-namespace Compze.Internals.SystemCE.Tests.TransactionsCE;
+namespace Compze.Internals.SystemBX.Tests.TransactionsBX;
 
-///<summary>A unit of work of <see cref="TransactionScopeCe.ExecuteAsync(Func{Task},TimeSpan,TransactionScopeOption)"/>, given a<br/>
+///<summary>A unit of work of <see cref="TransactionScopeBX.ExecuteAsync(Func{Task},TimeSpan,TransactionScopeOption)"/>, given a<br/>
 /// timeout of a second, whose action waits, inside its transaction, until the transaction has ended or ten seconds have passed.</summary>
 public abstract class When_a_unit_of_work_given_a_timeout_of_a_second_runs_on_past_it : UniversalTestBase
 {
@@ -31,7 +31,7 @@ public abstract class When_a_unit_of_work_given_a_timeout_of_a_second_runs_on_pa
    {
       try
       {
-         await TransactionScopeCe.ExecuteAsync(async () =>
+         await TransactionScopeBX.ExecuteAsync(async () =>
          {
             var transaction = Transaction.Current!;
             var theTransactionHasEnded = IThreadGate.NewOpen(HowLongTheActionWaitsForItsTransactionToEnd, "TheTransactionHasEnded");

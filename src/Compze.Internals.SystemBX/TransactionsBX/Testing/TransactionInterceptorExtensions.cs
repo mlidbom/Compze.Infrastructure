@@ -1,7 +1,7 @@
 using System.Transactions;
-using Compze.Internals.SystemCE.TransactionsCE._private;
+using Compze.Internals.SystemBX.TransactionsBX._private;
 
-namespace Compze.Internals.SystemCE.TransactionsCE.Testing;
+namespace Compze.Internals.SystemBX.TransactionsBX.Testing;
 
 public static class TransactionInterceptorExtensions
 {

@@ -2,7 +2,7 @@ using System.Transactions;
 using Compze.SystemBX.CollectionsBX.GenericBX;
 using Compze.Threading.ResourceAccess;
 
-namespace Compze.Internals.SystemCE.TransactionsCE._private;
+namespace Compze.Internals.SystemBX.TransactionsBX._private;
 
 static class VolatileLambdaTransactionParticipantExtensions
 {

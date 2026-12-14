@@ -1,12 +1,12 @@
 using System.Transactions;
 using Compze.Contracts;
+using Compze.Internals.SystemBX.TransactionsBX._private;
 using Compze.Threading.Tasks;
-using Compze.Internals.SystemCE.TransactionsCE._private;
 using JetBrains.Annotations;
 
-namespace Compze.Internals.SystemCE.TransactionsCE;
+namespace Compze.Internals.SystemBX.TransactionsBX;
 
-public static class TransactionScopeCe
+public static class TransactionScopeBX
 {
    //review: DefaultTimeout, the backstop that every unit of work but those of ExecuteAsync(action, timeout) carries, is .NET's own
    //   timeout alone, which .NET 11.0.0 can lose (dotnet/runtime#136986): an abandoned unit of work it should end then holds its
