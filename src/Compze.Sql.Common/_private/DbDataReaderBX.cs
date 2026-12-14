@@ -2,7 +2,7 @@ using Compze.Threading.Tasks;
 
 namespace Compze.Sql.Common._private;
 
-static class DbDataReaderCE
+static class DbDataReaderBX
 {
    extension<TReader>(TReader @this) where TReader : DbDataReader
    {
@@ -14,7 +14,7 @@ static class DbDataReaderCE
          return rows;
       }
 
-      ///<summary><see cref="DbDataReaderCE.extension{TReader}(TReader).SelectEachRow{TRow}"/>, reading each row asynchronously.</summary>
+      ///<summary><see cref="DbDataReaderBX.extension{TReader}(TReader).SelectEachRow{TRow}"/>, reading each row asynchronously.</summary>
       internal async Task<IReadOnlyList<TRow>> SelectEachRowAsync<TRow>(Func<TReader, TRow> selectRow, CancellationToken cancellationToken)
       {
          var rows = new List<TRow>();

@@ -6,7 +6,7 @@ using Microsoft.Data.SqlClient;
 
 namespace Compze.Sql.MicrosoftSql._internal;
 
-static class SqlCommandCE
+static class SqlCommandBX
 {
    extension(SqlCommand @this)
    {

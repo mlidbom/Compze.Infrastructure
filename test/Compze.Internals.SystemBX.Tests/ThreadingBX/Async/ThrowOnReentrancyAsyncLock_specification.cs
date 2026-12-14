@@ -1,6 +1,6 @@
 using Compze.Threading.Tasks;
 using Compze.Contracts.Exceptions;
-using Compze.Internals.SystemCE.ThreadingCE.Async;
+using Compze.Internals.SystemBX.ThreadingBX.Async;
 using Compze.Must;
 using Compze.Tests.Infrastructure;
 using Compze.Threading;
@@ -9,7 +9,7 @@ using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;
 
-namespace Compze.Internals.SystemCE.Tests.ThreadingCE.Async;
+namespace Compze.Internals.SystemBX.Tests.ThreadingBX.Async;
 
 [Collection(nameof(NonParallelCollection))]
 public class ThrowOnReentrancyAsyncLock_specification : UniversalTestBase

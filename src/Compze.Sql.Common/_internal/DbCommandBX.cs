@@ -6,14 +6,14 @@ using Compze.Threading.Tasks;
 
 namespace Compze.Sql.Common._internal;
 
-static class DbCommandCE
+static class DbCommandBX
 {
    ///<summary>Lets specifications hold a selected SQL statement on the database server. The listener name, event name
    /// and <see cref="DbCommand"/> payload are internal to Compze's specifications and carry no compatibility guarantee.</summary>
    static readonly DiagnosticListener SpecificationCommands = new("Compze.Sql.Specifications");
    const string CommandTextAssigned = "CommandTextAssigned";
 
-   static readonly ILogger Log = CompzeLogger.For(typeof(DbCommandCE));
+   static readonly ILogger Log = CompzeLogger.For(typeof(DbCommandBX));
 
    internal static object? ExecuteScalar(this DbCommand @this, string commandText) =>
       @this.SetCommandText(commandText).ExecuteScalar();
