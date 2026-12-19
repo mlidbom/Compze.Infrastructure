@@ -24,11 +24,7 @@
       <PackageReference Include="Compze.DependencyInjection.Autofac" Version="$(CompzeDependencyInjectionVersion)" />
       <PackageReference Include="Compze.DependencyInjection.Microsoft" Version="$(CompzeDependencyInjectionVersion)" />
    </ItemGroup>
-   <!-- Compze.UnitOfWork — flex reference -->
-   <ItemGroup Condition="'$(UsePackageReference_Compze_UnitOfWork)' == 'true'">
-      <PackageReference Include="Compze.UnitOfWork" Version="*-*" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UsePackageReference_Compze_UnitOfWork)' != 'true'">
-      <ProjectReference Include="..\..\src\Compze.UnitOfWork\Compze.UnitOfWork.csproj" />
-   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.UnitOfWork\Compze.UnitOfWork.csproj" />
+  </ItemGroup>
 </Project>
