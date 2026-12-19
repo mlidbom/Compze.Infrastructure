@@ -14,11 +14,7 @@
    <ItemGroup>
       <PackageReference Include="Compze.DependencyInjection" Version="$(CompzeDependencyInjectionVersion)" />
    </ItemGroup>
-   <!-- Compze.Internals.Sql.Common — flex reference -->
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Sql_Common)' == 'true'">
-      <PackageReference Include="Compze.Internals.Sql.Common" Version="*-*" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Sql_Common)' != 'true'">
-      <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
-   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
+  </ItemGroup>
 </Project>

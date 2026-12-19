@@ -18,18 +18,8 @@
    <ItemGroup>
       <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
    </ItemGroup>
-   <!-- Compze.Internals.Logging — flex reference -->
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Logging)' == 'true'">
-      <PackageReference Include="Compze.Internals.Logging" Version="*-*" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Logging)' != 'true'">
-      <ProjectReference Include="..\..\src\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
-   </ItemGroup>
-   <!-- Compze.Internals.Logging.Serilog — flex reference -->
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Logging_Serilog)' == 'true'">
-      <PackageReference Include="Compze.Internals.Logging.Serilog" Version="*-*" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Logging_Serilog)' != 'true'">
-      <ProjectReference Include="..\..\src\Compze.Internals.Logging.Serilog\Compze.Internals.Logging.Serilog.csproj" />
-   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging.Serilog\Compze.Internals.Logging.Serilog.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
+  </ItemGroup>
 </Project>
