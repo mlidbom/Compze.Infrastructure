@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Enforces what lets a package require an exact version of each package whose internals it uses (the target
 /// <c>CompzeRequireExactVersionsOfTheDependenciesWhoseInternalsThisPackageUses</c> in <c>Directory.Build.targets</c>): a library that

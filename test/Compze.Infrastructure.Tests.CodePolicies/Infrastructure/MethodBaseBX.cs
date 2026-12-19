@@ -2,7 +2,7 @@ using System.Reflection;
 using System.Reflection.Emit;
 using System.Runtime.CompilerServices;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 ///<summary>What a method's compiled body calls, read from its IL, and where in the source that body was written: for the policies that<br/>
 /// judge what code calls. Only the compiled code shows that reliably: a call written in a comment or a string is no call, and the<br/>

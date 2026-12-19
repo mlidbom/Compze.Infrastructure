@@ -2,11 +2,11 @@ using System.Xml.Linq;
 using Compze.Contracts;
 using static Compze.Contracts.Contract;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 ///<summary>The repository the running tests were built from: which projects it contains, and whether each is a library or a test
 /// project — the facts the code policies judge the compiled assemblies against.</summary>
-///<remarks>Every one of those facts is read from <c>Compze.Internals.slnx</c>, never from the directories around the test
+///<remarks>Every one of those facts is read from <c>Compze.Infrastructure.slnx</c>, never from the directories around the test
 /// assembly. The distinction matters because the tests do not always run where the repository is. NCrunch builds and runs each
 /// project in a workspace holding compiled output and a short list of copied files, and it may ship that workspace to a grid node
 /// on another machine entirely, where no path into the developer's working tree exists at all. A policy that answered "is this a
@@ -15,7 +15,7 @@ namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
 /// the project's <c>.ncrunchproject</c> already copies it into the workspace, so it travels wherever the tests do.</remarks>
 static class ThisRepository
 {
-   const string SolutionFileName = "Compze.Internals.slnx";
+   const string SolutionFileName = "Compze.Infrastructure.slnx";
 
    ///<summary>Every project in the solution, by its name, with its path as the solution spells it, such as
    /// <c>src/Compze.Contracts/Compze.Contracts.csproj</c>. A project's name is the name of its project file, and of its assembly.</summary>

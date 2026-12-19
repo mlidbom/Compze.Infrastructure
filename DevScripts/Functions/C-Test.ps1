@@ -4,7 +4,7 @@ function C-Test {
     Builds the solution, then runs its specifications, and says which failed and why
 
     .DESCRIPTION
-    Builds as C-Build does, unless given -NoBuild, then runs every test assembly of Compze.Internals.slnx with dotnet test,
+    Builds as C-Build does, unless given -NoBuild, then runs every test assembly of Compze.Infrastructure.slnx with dotnet test,
     or with -Filter only the tests that match, -Iterations times. After each run it counts the tests that passed, failed
     and were skipped, and names each that failed.
 

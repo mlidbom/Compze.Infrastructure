@@ -1,7 +1,10 @@
-# Compze.Internals
+# Compze.Infrastructure
 
-Libraries for building [Compze](https://github.com/mlidbom/Compze) components: Compze's logging, Compze's serializer, and
-the SQL its components store their data in. "Internals" says what they are developed for, not that other use is forbidden.
+The infrastructure [Compze](https://github.com/mlidbom/Compze)'s frameworks run on: Compze's logging, Compze's serializer,
+and the SQL its components store their data in. What belongs here is what the frameworks run on, not the frameworks
+themselves. "Internals" in a package's id says what it is developed for, not that other use is forbidden.
+
+This repository was called Compze.Internals until December 2026; the packages kept their ids.
 
 | Package | What it is |
 |---|---|

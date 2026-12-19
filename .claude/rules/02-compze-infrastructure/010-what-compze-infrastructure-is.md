@@ -1,10 +1,16 @@
-# What Compze.Internals is, and how this repository is laid out
+# What Compze.Infrastructure is, and how this repository is laid out
 
-Libraries for building Compze components, of the Compze family: Compze's logging, Compze's serializer, and the SQL its
-components store their data in. "Internals" says what they are developed for, not that other use is forbidden: "It is a
-disclaimer, not a prohibition" (Magnus, 2026-12-19). They lived in Compze's repository and moved here with their history
-on 2026-12-19, at 0.75.0-alpha, and the serializer followed, at 0.76.0-alpha, so that they release on their own cadence,
-verified by their own specifications. Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
+The infrastructure Compze's frameworks run on, of the Compze family: Compze's logging, Compze's serializer, and the SQL its
+components store their data in. What belongs here is what the frameworks run on, not the frameworks themselves:
+Tessaging and Teventive stay in Compze.
+
+The fproj and its repository were called Compze.Internals until 2026-12-19, when they were renamed, since applications
+call some of its packages directly (Magnus). The packages kept their ids. "Internals" in a package's id says what it is
+developed for, not that other use is forbidden: "It is a disclaimer, not a prohibition" (Magnus, 2026-12-19).
+
+The packages lived in Compze's repository and moved here with their history on 2026-12-19, at 0.75.0-alpha, and the
+serializer followed, at 0.76.0-alpha, so that they release on their own cadence, verified by their own specifications.
+Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster
@@ -46,7 +52,7 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
 - `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications, on each sql layer and container that
   `TestUsingSqlLayersAndContainers` lists, with databases a DbPool service lends.
-- `test/Compze.Internals.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
+- `test/Compze.Infrastructure.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore and Compze.SystemBX of Compze.Utilities,
@@ -61,4 +67,4 @@ Compze's specifications follow its commands through the `DiagnosticListener` nam
 
 ## Who owns it
 
-`internals-head`, since 2026-12-19: the fproj, its main branch, and every release's go.
+`infra-head`, since 2026-12-19: the fproj, its main branch, and every release's go.

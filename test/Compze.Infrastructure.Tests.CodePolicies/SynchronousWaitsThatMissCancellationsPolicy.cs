@@ -1,9 +1,9 @@
 using System.Reflection;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Keeps this repository's libraries off the synchronous waits that, on .NET 11, now and then miss a cancellation: the waits that wait<br/>
 /// on a <see cref="ManualResetEventSlim"/> while they observe a <see cref="CancellationToken"/>. Such a wait checks the token before it takes<br/>

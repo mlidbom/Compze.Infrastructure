@@ -1,10 +1,10 @@
 using System.Data.Common;
 using System.Reflection;
 using Compze.Must;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Holds this repository's libraries to executing a query's reader in one place: the reading operation of<br/>
 /// Compze.Internals.Sql.Common's connections, <c>ICompzeDbConnection.UseReader</c> and <c>UseReaderAsync</c>, which the pools and every<br/>

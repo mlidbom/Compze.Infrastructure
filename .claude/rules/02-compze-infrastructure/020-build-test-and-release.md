@@ -46,9 +46,9 @@ at the version in `src/Directory.Build.props`, under `CompzeInternalsLoggingVers
 `CompzeInternalsSerializationVersion` or `CompzeInternalsSqlVersion`. Compze released Compze.Internals.Serialization at
 0.76.0-alpha before it moved here, and its tag came with its history: this repository's first release of it is above the
 last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
-release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `internals-head`
+release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `infra-head`
 decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
-waits until Compze is ready to upgrade. Once the shared feed serves the release, `internals-head` tells those heads it
+waits until Compze is ready to upgrade. Once the shared feed serves the release, `infra-head` tells those heads it
 is available. Its memory keeps track of which fprojs use each package.
 
 1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line Logging`,
@@ -60,12 +60,12 @@ is available. Its memory keeps track of which fprojs use each package.
    `.github/scripts/check_the_release.py` on them. It shows which packages the release publishes, and their notes.
 3. **Verify:** push the branch, then `C-Verify-ReleaseCommit`, which runs CI on the pushed commit and requires it to pass
    with no warnings.
-4. **The go:** send `internals-head` the SHA, each line and version, and the evidence. On its go, internals-head
+4. **The go:** send `infra-head` the SHA, each line and version, and the evidence. On its go, infra-head
    fast-forwards main to the SHA and pushes it, and the release runs with `C-Release -Commit <SHA>`. It runs
    `.github/workflows/publish.yml` on main, which requires main at the SHA and a passed CI run of it, packs and checks the
    release, and publishes it to the shared feed with this repository's deploy key, the Actions secret
    `NUGET_FEED_DEPLOY_KEY`. Once the shared feed serves the release, it creates each package's GitHub release and tag.
-5. **Follow it:** `C-Release` returns once the shared feed serves the release; then tell `internals-head`. When following
+5. **Follow it:** `C-Release` returns once the shared feed serves the release; then tell `infra-head`. When following
    is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 

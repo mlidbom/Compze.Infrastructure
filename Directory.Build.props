@@ -51,8 +51,8 @@
     <EnablePackageValidation>true</EnablePackageValidation>
     <Authors>Lidbom Solutions AB</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/mlidbom/Compze.Internals</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/mlidbom/Compze.Internals.git</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/mlidbom/Compze.Infrastructure</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mlidbom/Compze.Infrastructure.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <Copyright>Copyright (c) Lidbom Solutions AB. All rights reserved.</Copyright>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>

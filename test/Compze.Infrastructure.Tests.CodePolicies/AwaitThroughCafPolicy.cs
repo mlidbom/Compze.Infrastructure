@@ -1,11 +1,11 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.Must;
 using Compze.Threading.Tasks;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Enforces that this repository's libraries await through Compze.Threading's <c>caf()</c>, never through the BCL's<br/>
 /// ConfigureAwait methods that caf replaces, as <c>.claude/rules/path-scoped/csharp-code.md</c> asks of every await in library code<br/>

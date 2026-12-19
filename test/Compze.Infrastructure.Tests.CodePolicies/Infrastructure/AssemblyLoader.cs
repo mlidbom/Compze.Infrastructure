@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 ///<summary>Loads the assemblies of this repository's projects from the test assembly's output folder, where this test project's<br/>
 /// references to every other project of the solution put them. The code policies judge the loaded assemblies, and one that<br/>

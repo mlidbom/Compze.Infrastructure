@@ -1,10 +1,10 @@
-# Compze.Internals' development commands, the C-* commands: building, testing and releasing this repository.
+# Compze.Infrastructure's development commands, the C-* commands: building, testing and releasing this repository.
 # load-development-commands.ps1, at the repository's root, imports this checkout's copy. C-Get-Commands lists them.
 # Cut down from Compze's DevScripts/Compze.psm1, whose structure it keeps.
 
 $script:RepositoryRoot = Split-Path -Parent $PSScriptRoot
-$script:SolutionPath = Join-Path $script:RepositoryRoot 'Compze.Internals.slnx'
-$script:GitHubRepository = 'mlidbom/Compze.Internals'
+$script:SolutionPath = Join-Path $script:RepositoryRoot 'Compze.Infrastructure.slnx'
+$script:GitHubRepository = 'mlidbom/Compze.Infrastructure'
 
 # How many MSBuild nodes the commands' builds and cleans use unless given -MaxCpuCount: 8, or one for each logical processor
 # on a machine with fewer. dotnet's own default, one for each logical processor, builds no faster on a machine with more,

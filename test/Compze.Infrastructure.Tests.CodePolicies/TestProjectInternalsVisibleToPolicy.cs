@@ -1,10 +1,10 @@
 using System.Reflection;
 using System.Runtime.CompilerServices;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Enforces the white-box-isolation half of the black-box-testing strategy
 /// (<c>.claude/rules/03-compze-library-design/005-only-black-box-tests.md</c>): specifications that reach into internal

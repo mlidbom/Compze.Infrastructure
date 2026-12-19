@@ -1,11 +1,11 @@
 using System.Data;
 using System.Reflection;
 using Compze.Must;
-using Compze.Internals.Tests.CodePolicies.Infrastructure;
+using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.xUnitBDD;
 using Npgsql;
 
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Keeps every synchronous PostgreSQL command of this repository's libraries within reach of the check that refuses one of more<br/>
 /// than one statement: Compze.Internals.Sql.PostgreSql's command, which Compze's code policies held to this while it lived there.<br/>

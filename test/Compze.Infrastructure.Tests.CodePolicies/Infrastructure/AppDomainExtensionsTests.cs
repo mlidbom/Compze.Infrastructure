@@ -1,7 +1,7 @@
 using Compze.Must;
 using Compze.xUnitBDD;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 public static class AppDomainExtensionsTests
 {

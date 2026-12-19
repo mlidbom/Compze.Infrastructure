@@ -2,7 +2,7 @@ using System.Text.Json;
 using Compze.Contracts;
 using static Compze.Contracts.Contract;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 ///<summary>The dependency edges NuGet restored for the policy assembly's target frameworks. Its restore graph travels
 /// with the compiled tests, including into an NCrunch workspace. Project and package references appear under the same ids.</summary>

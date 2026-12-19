@@ -1,7 +1,7 @@
 function C-Get-Commands {
     <#
     .SYNOPSIS
-    Lists the C-* commands of Compze.Internals, with what each does
+    Lists the C-* commands of Compze.Infrastructure, with what each does
 
     .DESCRIPTION
     Lists every command load-development-commands.ps1 imports, with its synopsis. With -Syntax, each command's parameters

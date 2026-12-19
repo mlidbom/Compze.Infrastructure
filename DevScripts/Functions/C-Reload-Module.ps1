@@ -10,5 +10,5 @@ function C-Reload-Module {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
     param()
 
-    Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'Compze.Internals.psm1') -DisableNameChecking -Force -Global
+    Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'Compze.Infrastructure.psm1') -DisableNameChecking -Force -Global
 }

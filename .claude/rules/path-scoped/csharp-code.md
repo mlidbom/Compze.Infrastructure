@@ -3,7 +3,7 @@ paths:
   - "**/*.cs"
 ---
 
-# C# code conventions for Compze.Internals
+# C# code conventions for Compze.Infrastructure
 
 Compze's own conventions, as its packages keep them here. The design principles — OO, everything-in-its-place, naming, comments — live in the universal rules
 (`01-universal-shared`). Formatting and idiom-level style — indentation, braces, `var`, expression bodies,
@@ -50,7 +50,7 @@ and design rules no inspection covers.
   `await` in library code: every package here depends on Compze.Threading, where `caf()` lives. Besides not capturing the
   synchronization context, it resumes on the thread pool, so that the code after an await never runs on a thread outside
   the pool that completed the task (`ConfigureAwaitBX`'s documentation says why, and what it costs).
-  Compze.Internals.Tests.CodePolicies' AwaitThroughCafPolicy fails on each ConfigureAwait that caf replaces.
+  Compze.Infrastructure.Tests.CodePolicies' AwaitThroughCafPolicy fails on each ConfigureAwait that caf replaces.
 
 ## No records
 

@@ -4,7 +4,7 @@ function C-Clean {
     Cleans the whole solution deeply: dotnet clean, then every obj folder deleted
 
     .DESCRIPTION
-    Runs dotnet clean on Compze.Internals.slnx, which runs MSBuild on every project, with the MSBuild nodes and priority
+    Runs dotnet clean on Compze.Infrastructure.slnx, which runs MSBuild on every project, with the MSBuild nodes and priority
     C-Build builds with, and then deletes the obj folder of every project under src and test, so that the next build
     restores and compiles every project from scratch.
 

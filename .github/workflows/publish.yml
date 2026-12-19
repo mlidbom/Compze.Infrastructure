@@ -64,7 +64,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: Pack every package
-        run: dotnet pack Compze.Internals.slnx --configuration Release --output packed
+        run: dotnet pack Compze.Infrastructure.slnx --configuration Release --output packed
 
       # Only the lines with no release tag at their versions reach the upload steps, each whole.
       - name: Check the release, and lay it out
@@ -148,7 +148,7 @@ jobs:
           name: ${{ needs.pack.outputs.artifact }}-symbols-and-notes
           path: release
 
-      # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository mlidbom/Compze.Internals,
+      # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository mlidbom/Compze.Infrastructure,
       # workflow file publish.yml. Not yet: Magnus adds that policy once nuget.org unlocks his account, locked since
       # 2026-12-10. Until then this job is paused, and the shared feed serves the release regardless. Renaming this file or the
       # repository stops publishing until that policy is updated. The key expires after one hour, so this step stays

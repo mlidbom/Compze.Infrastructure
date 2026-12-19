@@ -35,6 +35,6 @@
     <Project Path="test/Compze.Sql.InternalSpecifications/Compze.Sql.InternalSpecifications.csproj" />
   </Folder>
   <Folder Name="/Code policies/">
-    <Project Path="test/Compze.Internals.Tests.CodePolicies/Compze.Internals.Tests.CodePolicies.csproj" />
+    <Project Path="test/Compze.Infrastructure.Tests.CodePolicies/Compze.Infrastructure.Tests.CodePolicies.csproj" />
   </Folder>
 </Solution>

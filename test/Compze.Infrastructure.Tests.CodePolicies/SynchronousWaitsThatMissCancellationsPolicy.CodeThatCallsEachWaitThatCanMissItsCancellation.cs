@@ -1,4 +1,4 @@
-namespace Compze.Internals.Tests.CodePolicies;
+namespace Compze.Infrastructure.Tests.CodePolicies;
 
 public static partial class SynchronousWaitsThatMissCancellationsPolicy
 {

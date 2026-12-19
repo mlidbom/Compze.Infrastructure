@@ -1,4 +1,4 @@
-# Builds Compze.Internals.slnx and runs every specification: on Linux in the Release configuration, and on Windows in Debug,
+# Builds Compze.Infrastructure.slnx and runs every specification: on Linux in the Release configuration, and on Windows in Debug,
 # as Compze.TypeIdentifiers' CI does. Runs on pushes to main and pull requests; a push to another branch starts none:
 # gh workflow run ci.yml --ref <branch> does. A push to main that changes only .aigents, the raigents' roles and memories, starts
 # none either.

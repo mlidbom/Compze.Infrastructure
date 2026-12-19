@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 static class AppDomainExtensions
 {

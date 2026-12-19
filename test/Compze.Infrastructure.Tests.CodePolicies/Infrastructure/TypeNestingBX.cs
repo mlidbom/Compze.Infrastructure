@@ -1,4 +1,4 @@
-namespace Compze.Internals.Tests.CodePolicies.Infrastructure;
+namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
 ///<summary>The types nested in a type, as compiled: for a policy's own test, which reads the code of a type written to break the policy.</summary>
 static class TypeNestingBX

@@ -1,10 +1,10 @@
 function C-Build {
     <#
     .SYNOPSIS
-    Builds the whole solution, Compze.Internals.slnx, and counts the warnings in every project
+    Builds the whole solution, Compze.Infrastructure.slnx, and counts the warnings in every project
 
     .DESCRIPTION
-    Builds Compze.Internals.slnx, every project, in Debug unless given -Configuration. With -Clean, C-Clean runs first.
+    Builds Compze.Infrastructure.slnx, every project, in Debug unless given -Configuration. With -Clean, C-Clean runs first.
 
     After the build it says how many projects it compiled, and counts the warnings in every project, compiled or not, in its
     last line: "Warnings in all 11 projects: 0, of which this build reported 0." MSBuild reports a project's warnings only
