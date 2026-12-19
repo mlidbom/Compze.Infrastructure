@@ -25,6 +25,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Logging.Serilog\Compze.Internals.Logging.Serilog.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MicrosoftSql\Compze.Internals.Sql.MicrosoftSql.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MySql\Compze.Internals.Sql.MySql.csproj" />
@@ -37,6 +38,7 @@
     <ProjectReference Include="..\..\src\Compze.Sql.MySql.Testing\Compze.Sql.MySql.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Sql.PostgreSql.Testing\Compze.Sql.PostgreSql.Testing.csproj" />
     <ProjectReference Include="..\Compze.Internals.Logging.Specifications\Compze.Internals.Logging.Specifications.csproj" />
+    <ProjectReference Include="..\Compze.Internals.Serialization.Specifications\Compze.Internals.Serialization.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Sql.InternalSpecifications\Compze.Sql.InternalSpecifications.csproj" />
   </ItemGroup>
 </Project>

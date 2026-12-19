@@ -4,11 +4,13 @@
        and check_the_release.py read the lines here. The packages of a line share a version and are released together. -->
   <PropertyGroup Label="VersionLines">
     <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
+    <CompzeInternalsSerializationVersion>0.76.0-alpha</CompzeInternalsSerializationVersion>
     <CompzeInternalsSqlVersion>0.75.0-alpha</CompzeInternalsSqlVersion>
   </PropertyGroup>
   <PropertyGroup>
     <CompzeVersionLine>$(MSBuildProjectName.Replace('Compze.Internals.', 'Compze.').Split('.')[1])</CompzeVersionLine>
     <Version Condition="'$(CompzeVersionLine)' == 'Logging'">$(CompzeInternalsLoggingVersion)</Version>
+    <Version Condition="'$(CompzeVersionLine)' == 'Serialization'">$(CompzeInternalsSerializationVersion)</Version>
     <Version Condition="'$(CompzeVersionLine)' == 'Sql'">$(CompzeInternalsSqlVersion)</Version>
   </PropertyGroup>
 </Project>

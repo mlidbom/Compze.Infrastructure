@@ -1,16 +1,16 @@
 # What Compze.Internals is, and how this repository is laid out
 
-Libraries for building Compze components, of the Compze family: Compze's logging, and the SQL its components store their
-data in. "Internals" says what they are developed for, not that other use is forbidden: "It is a disclaimer, not a
+Libraries for building Compze components, of the Compze family: Compze's logging, Compze's serializer, and the SQL its
+components store their data in. "Internals" says what they are developed for, not that other use is forbidden: "It is a disclaimer, not a
 prohibition" (Magnus, 2026-12-19). They lived in Compze's repository and moved here with their history on 2026-12-19, at
-0.75.0-alpha, so that they release on their own cadence, verified by their own specifications. Compze consumes them as
+0.75.0-alpha, and the serializer followed, at 0.76.0-alpha, so that they release on their own cadence, verified by their own specifications. Compze consumes them as
 packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster
 > than Compze's, but what they make public is designed to the library design rules all the same.
 
-## Packages, in two version lines
+## Packages, in three version lines
 
 Each line's packages share one version, in `src/Directory.Build.props`, and are released together (Magnus, 2026-12-19).
 
@@ -18,6 +18,15 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
   - **Compze.Internals.Logging:** `CompzeLogger`, the logging Compze's components write through, to the backend the host
     chooses. Used by Compze throughout, and by Cloyt, Deskmancer and JAStudio.
   - **Compze.Internals.Logging.Serilog:** a backend that writes Compze's log through Serilog. Used by Deskmancer.
+- **The Serialization line:**
+  - **Compze.Internals.Serialization:** Compze's serializer, on System.Text.Json, for what Compze's components keep or send
+    of a consumer's types: tevents, tessages, documents and taggregate snapshots. Each component builds its serializer of
+    its own on `ICompzeSerializer`, with rules of its own if it needs any, such as the tevent store leaving out what it keeps
+    in columns. A polymorphic value's `$type` is its id in the `ITypeMap` of Compze.TypeIdentifiers, so a consumer renames
+    its types freely. `IStoredJson` reads stored JSON for Compze.Serialization.Testing's samples, and
+    `RemovedMembersAttribute` names the members a type no longer has, which Cloyt uses. Compze's components, the tevent
+    store, the document db, the memory image state store and Tessaging's endpoints, use it; Cloyt, Deskmancer and JAStudio
+    get it through them.
 - **The Sql line:**
   - **Compze.Internals.Sql.Common**, **.MicrosoftSql**, **.MySql** and **.PostgreSql:** the building blocks of Compze's SQL
     backends: connection pools, commands, schema contributions, process locks and test pools. Used by Compze's backends
@@ -33,13 +42,14 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 
 - `src/<package>`: each package, with its README.md (the package's readme on nuget.org) and its CHANGELOG.md.
 - `test/Compze.Internals.Logging.Specifications`: Logging's specifications.
+- `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
 - `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications, on each sql layer and container that
   `TestUsingSqlLayersAndContainers` lists, with databases a DbPool service lends.
 - `test/Compze.Internals.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore and Compze.SystemBX of Compze.Utilities,
-  Compze.Threading, Compze.DependencyInjection and Compze.DbPool, in the libraries;
+  Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers (Serialization only) and Compze.DbPool in the libraries,
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
 

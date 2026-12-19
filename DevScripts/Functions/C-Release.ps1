@@ -5,7 +5,7 @@ function C-Release {
 
     .DESCRIPTION
     Run it on internals-head's go, once main on GitHub is at the approved commit. It starts the Publish workflow on
-    main, which requires main at the commit and a passed CI run of it. It publishes each version line, Logging or Sql,
+    main, which requires main at the commit and a passed CI run of it. It publishes each version line, Logging, Serialization or Sql,
     whose packages no release has tagged at the line's version in src/Directory.Build.props, every package of the line
     together. A line tagged only in part stops the release before upload. C-Wait-ForReleaseToFinishPublishing follows
     the run until the shared feed serves the release and its GitHub releases and tags exist.

@@ -40,16 +40,19 @@ build with `-p:CompzeDbPoolService=192.168.0.11:7531`.
 
 ## Releasing
 
-The packages are released in two version lines, each line's packages together at the line's version in
+The packages are released in three version lines, each line's packages together at the line's version in
 `src/Directory.Build.props`: **Logging**, `CompzeInternalsLoggingVersion`, for the packages named
-`Compze.Internals.Logging*`, and **Sql**, `CompzeInternalsSqlVersion`, for every other package. A release publishes each
+`Compze.Internals.Logging*`, **Serialization**, `CompzeInternalsSerializationVersion`, for the packages named
+`Compze.Internals.Serialization*`, and **Sql**, `CompzeInternalsSqlVersion`, for every other package. Compze released
+Compze.Internals.Serialization at 0.76.0-alpha before it moved here, and its tag came with its history: this repository's
+first release of it is 0.77.0-alpha or later. A release publishes each
 line whose packages no release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part.
 `internals-head` decides each release. Before it, it tells compze-head whether the release breaks anything for Compze or
 its consumers: a breaking release is published only with Compze ready to move onto it. After it, once the shared feed
 serves it, it tells compze-head and the heads of the consumers that use a released package: cloyt-head, deskmancer-head
 and jastudio-head.
 
-1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line Logging` or `-Line Sql` raises
+1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line Logging`, `-Line Serialization` or `-Line Sql` raises
    the line's version, minor by default, `-Patch` for fixes alone, and gives each of its packages' CHANGELOG.md a heading
    `## <version>`. A Sql release that needs something new in Logging releases Logging too: prepare both lines. Under each
    heading, write what changed for a consumer of that package, and review each "No code changes." Commit.
