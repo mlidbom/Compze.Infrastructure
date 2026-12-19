@@ -1,17 +1,14 @@
 <Project>
   <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
-  <!-- The two version lines (Magnus, 2026-12-19): the Logging line, the packages named Compze.Internals.Logging*, and the Sql
-       line, every other package. Each line's packages share one version, and are released together: Logging is used without
-       the SQL packages, by Deskmancer and JAStudio, while the SQL packages use each other's internals and move in lockstep.
-       C-Prepare-Release -Line raises one line, and .github/scripts/check_the_release.py tells the lines apart as this does. -->
-  <PropertyGroup>
+  <!-- Each package belongs to the line after Compze. or Compze.Internals. in its id. C-Pack, C-Prepare-Release
+       and check_the_release.py read the lines here. The packages of a line share a version and are released together. -->
+  <PropertyGroup Label="VersionLines">
     <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSqlVersion>0.75.0-alpha</CompzeInternalsSqlVersion>
   </PropertyGroup>
-  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Compze.Internals.Logging'))">
-    <Version>$(CompzeInternalsLoggingVersion)</Version>
-  </PropertyGroup>
-  <PropertyGroup Condition="!$(MSBuildProjectName.StartsWith('Compze.Internals.Logging'))">
-    <Version>$(CompzeInternalsSqlVersion)</Version>
+  <PropertyGroup>
+    <CompzeVersionLine>$(MSBuildProjectName.Replace('Compze.Internals.', 'Compze.').Split('.')[1])</CompzeVersionLine>
+    <Version Condition="'$(CompzeVersionLine)' == 'Logging'">$(CompzeInternalsLoggingVersion)</Version>
+    <Version Condition="'$(CompzeVersionLine)' == 'Sql'">$(CompzeInternalsSqlVersion)</Version>
   </PropertyGroup>
 </Project>

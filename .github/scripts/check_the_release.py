@@ -3,10 +3,8 @@
 Usage:
   python3 check_the_release.py <folder of every package, packed> <release folder to create>
 
-Compze.Internals has two version lines (Magnus, 2026-12-19): Logging, the packages named Compze.Internals.Logging*, and Sql,
-every other package. Each line's packages share one version, CompzeInternals<line>Version in src/Directory.Build.props, and
-are released together. A line whose packages are all tagged at that version is left out; one whose packages are tagged only
-in part is refused.
+Each version line in src/Directory.Build.props releases its packages together. A line whose packages are all tagged at
+that version is left out. A line tagged only in part is refused.
 
 Every package must match its line's version and have release notes, with no Unreleased sections left. Dependencies on
 packages granting access to their internals must use exact versions. Directory.Build.targets relies on undocumented NuGet
@@ -31,12 +29,6 @@ import xml.etree.ElementTree as ElementTree
 import zipfile
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[2]
-LINES = ("Logging", "Sql")
-
-
-def line_of(package_id: str) -> str:
-    """The version line of a package: as src/Directory.Build.props and C-Prepare-Release tell them apart."""
-    return "Logging" if package_id.startswith("Compze.Internals.Logging") else "Sql"
 
 
 def local_name(element: ElementTree.Element) -> str:
@@ -57,7 +49,7 @@ class Package:
         self.version = next(it.text or "" for it in metadata if local_name(it) == "version")
         self.dependencies = {it.get("id", ""): it.get("version", "") for it in metadata.iter() if local_name(it) == "dependency"}
         self.tag = f"{self.id}/v{self.version}"
-        self.line = line_of(self.id)
+        self.line = self.id.removeprefix("Compze.").removeprefix("Internals.").split(".")[0]
 
     def check_internal_dependencies(self, packages: dict[str, "Package"]) -> None:
         """Every package using this one's internals needs the exact version it was built against."""
@@ -88,11 +80,11 @@ def released_tags() -> set[str]:
 def line_versions() -> dict[str, str]:
     props = ElementTree.parse(REPOSITORY / "src" / "Directory.Build.props")
     versions = {}
-    for line in LINES:
-        found = props.findall(f"PropertyGroup/CompzeInternals{line}Version")
-        if len(found) != 1 or not found[0].text:
-            sys.exit(f"Expected one <CompzeInternals{line}Version> in src/Directory.Build.props.")
-        versions[line] = found[0].text
+    for element in props.findall("PropertyGroup[@Label='VersionLines']/*"):
+        match = re.fullmatch(r"CompzeInternals(\w+)Version", element.tag)
+        if not match or not element.text or match[1] in versions:
+            sys.exit(f"Invalid or duplicate version line <{element.tag}> in src/Directory.Build.props.")
+        versions[match[1]] = element.text
     return versions
 
 
@@ -105,6 +97,9 @@ def checked_packages(packed_folder: pathlib.Path) -> list[Package]:
                  f"Found {len(packages)}: {', '.join(it.id for it in packages)}.")
 
     versions = line_versions()
+    lines = {it.line for it in packages}
+    if lines != versions.keys():
+        sys.exit(f"Expected version lines {sorted(versions)} from src/Directory.Build.props. Found {sorted(lines)}.")
     mismatches = [f"{it.id} {it.version}, of the {it.line} line at {versions[it.line]}" for it in packages if it.version != versions[it.line]]
     if mismatches:
         sys.exit(f"Each package must match its line's version in src/Directory.Build.props. Different versions: {', '.join(mismatches)}.")
@@ -120,7 +115,7 @@ def packages_to_release(packages: list[Package]) -> list[Package]:
     """The packages of each line that no release has tagged at its version: a line is released whole, or not at all."""
     tags = released_tags()
     to_release = []
-    for line in LINES:
+    for line in sorted({it.line for it in packages}):
         of_the_line = [it for it in packages if it.line == line]
         existing = [it.tag for it in of_the_line if it.tag in tags]
         if len(existing) == len(of_the_line):

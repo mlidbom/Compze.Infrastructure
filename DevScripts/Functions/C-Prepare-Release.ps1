@@ -1,12 +1,13 @@
+using module ../CompzeVersionLines.psm1
+
 function C-Prepare-Release {
     <#
     .SYNOPSIS
     Raises one version line's version and prepares its packages' changelogs for release.
 
     .DESCRIPTION
-    Run on the work branch after its last merge of main. Compze.Internals has two version lines, in
-    src/Directory.Build.props: Logging, the packages named Compze.Internals.Logging*, and Sql, every other package. Each
-    line's packages share one version and are released together.
+    Run on the work branch after its last merge of main. Each line in src/Directory.Build.props has one version,
+    and its packages are released together.
 
     The line's new version must exceed main's version of the line and every release tag of its packages. The next minor
     and patch versions keep main's prerelease label.
@@ -22,7 +23,7 @@ function C-Prepare-Release {
     packages require Logging at a minimum, the version they were built against.
 
     .PARAMETER Line
-    The version line to raise: Logging or Sql.
+    The version line to raise, as listed in src/Directory.Build.props.
 
     .PARAMETER Patch
     Raise the patch version for fixes alone. By default the minor version rises and the patch resets to zero.
@@ -42,7 +43,7 @@ function C-Prepare-Release {
     [CmdletBinding(DefaultParameterSetName = 'Raise')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
     param(
-        [Parameter(Mandatory)][ValidateSet('Logging', 'Sql')][string]$Line,
+        [Parameter(Mandatory)][ValidateSet([CompzeVersionLines])][string]$Line,
         [Parameter(ParameterSetName = 'Raise')][switch]$Patch,
         [Parameter(ParameterSetName = 'Explicit', Mandatory)][semver]$Version
     )
@@ -50,12 +51,8 @@ function C-Prepare-Release {
     $ErrorActionPreference = 'Stop'
     $PSNativeCommandUseErrorActionPreference = $true
 
+    $Line = ([CompzeVersionLines]::new().GetValidValues() -eq $Line)[0]
     $versionProperty = "CompzeInternals${Line}Version"
-
-    # As src/Directory.Build.props and .github/scripts/check_the_release.py tell the lines apart.
-    function Test-InTheLine([string]$Package) {
-        $Package.StartsWith('Compze.Internals.Logging', [StringComparison]::Ordinal) -eq ($Line -eq 'Logging')
-    }
 
     function Get-MainVersion {
         $props = git -C $script:RepositoryRoot show origin/main:src/Directory.Build.props
@@ -117,7 +114,8 @@ function C-Prepare-Release {
     }
 
     $source = Join-Path $script:RepositoryRoot 'src'
-    $packages = @(Get-ChildItem -Path (Join-Path $source '*/*.csproj') -File | Where-Object { Test-InTheLine $_.BaseName })
+    $packages = @(Get-ChildItem -Path (Join-Path $source '*/*.csproj') -File |
+        Where-Object { $_.BaseName.Replace('Compze.Internals.', 'Compze.').Split('.')[1] -eq $Line })
     if (-not $packages) { throw "Found no package of the $Line line in $source." }
 
     $mainVersion = Get-MainVersion

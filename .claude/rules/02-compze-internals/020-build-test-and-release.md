@@ -66,4 +66,6 @@ and jastudio-head.
    is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
-`C-Pack` packs every package at a trial version, for a consumer to try a build before its release.
+`C-Pack` packs every package at a trial version for a consumer to try before release. `C-Pack -Line Sql` packs only
+the Sql line, keeping its dependency on Logging at the version in `src/Directory.Build.props`. The same line selection
+works as for `C-Prepare-Release`. Each run replaces the contents of `artifacts/packages`.
