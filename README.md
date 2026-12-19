@@ -20,8 +20,8 @@ This repository was called Compze.Internals until December 2026; the packages ke
 | Compze.Internals.UnitOfWork | What Compze's frameworks need of the unit of work to take part in units of work that they didn't begin. |
 
 Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
-Their releases up to 0.75.0-alpha, Compze.Internals.Serialization's up to 0.76.0-alpha and Compze.UnitOfWork's up to
-0.77.0-alpha, in December 2026, were made from Compze.
+Their releases up to 0.75.0-alpha, and Compze.Internals.Serialization's and Compze.UnitOfWork's up to 0.77.0-alpha, in
+December 2026, were made from Compze.
 
 ## Building
 

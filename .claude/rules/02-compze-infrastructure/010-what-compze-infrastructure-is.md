@@ -8,9 +8,9 @@ The fproj and its repository were called Compze.Internals until 2026-12-19, when
 call some of its packages directly (Magnus). The packages kept their ids. "Internals" in a package's id says what it is
 developed for, not that other use is forbidden: "It is a disclaimer, not a prohibition" (Magnus, 2026-12-19).
 
-The packages lived in Compze's repository and moved here with their history on 2026-12-19, at 0.75.0-alpha, and the
-serializer followed, at 0.76.0-alpha, and the unit of work with Compze's helpers for `System.Transactions`, at 0.77.0-alpha,
-so that they release on their own cadence, verified by their own specifications.
+The packages lived in Compze's repository and moved here with their history on 2026-12-19, at 0.75.0-alpha. The
+serializer followed, and the unit of work with Compze's helpers for `System.Transactions`, each after Compze released it
+at 0.77.0-alpha, so that they release on their own cadence, verified by their own specifications.
 Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
