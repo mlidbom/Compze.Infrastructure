@@ -22,11 +22,7 @@
    <ItemGroup>
       <PackageReference Include="Compze.TypeIdentifiers" Version="$(CompzeTypeIdentifiersVersion)" />
    </ItemGroup>
-   <!-- Compze.Internals.Serialization — flex reference -->
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Serialization)' == 'true'">
-      <PackageReference Include="Compze.Internals.Serialization" Version="*-*" />
-   </ItemGroup>
-   <ItemGroup Condition="'$(UsePackageReference_Compze_Internals_Serialization)' != 'true'">
-      <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
-   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
+  </ItemGroup>
 </Project>
