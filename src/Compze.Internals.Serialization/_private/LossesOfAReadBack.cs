@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
 
-namespace Compze.Internals.Serialization._internal;
+namespace Compze.Internals.Serialization._private;
 
 ///<summary>What JSON written again, from what was read of stored JSON, has lost of it: each member the stored JSON holds with a value that<br/>
 /// the rewritten JSON doesn't hold with an equal value, nested members and the items of arrays included.</summary>
