@@ -1,6 +1,6 @@
 ---
 name: who-is-told-of-an-internals-release
-description: "which heads use which Compze.Internals packages, and what each must hear before and after a release"
+description: "which heads use which Compze.Infrastructure packages, and what each must hear before and after a release"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-19T21:10:56.874Z
 ---
 
-Who uses Compze.Internals' packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
+Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
 2026-12-19):
 
 - **compze-head:** every package. Compze's 12 SQL backends are the only users of `Compze.Internals.Sql.*`; it uses
@@ -24,7 +24,7 @@ Who uses Compze.Internals' packages (compze-head's handover, read in each consum
 - **TypeIdentifiers' head, from its adopting-internals-sql pow (Magnus's go, 2026-12-19):** its three interning
   backends build on `Compze.Internals.Sql.*`, in place of its own copies. Since Compze.Internals.Sql no longer
   references its interning, the dependency at the fproj level runs both ways: the Sql line is upstream of TypeIdentifiers,
-  and Serialization downstream. A breaking Sql release goes in this order: Compze.Internals, then TypeIdentifiers, then
+  and Serialization downstream. A breaking Sql release goes in this order: Compze.Infrastructure, then TypeIdentifiers, then
   Compze.
 - **None:** DbPool, Utilities, Threading, DI, Loynks.
 

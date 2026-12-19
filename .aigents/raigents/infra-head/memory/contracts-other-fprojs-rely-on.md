@@ -1,6 +1,6 @@
 ---
 name: contracts-other-fprojs-rely-on
-description: what in Compze.Internals another fproj silently relies on, and whom to tell before changing it
+description: what in Compze.Infrastructure another fproj silently relies on, and whom to tell before changing it
 metadata:
   type: project
 ---
