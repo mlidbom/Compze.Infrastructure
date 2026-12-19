@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-19T19:54:50.944Z
+  modified: 2026-12-19T21:01:23.853Z
 ---
 
 Who uses Compze.Internals' packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -27,8 +27,8 @@ Who uses Compze.Internals' packages (compze-head's handover, read in each consum
   Compze.
 - **None:** DbPool, Utilities, Threading, DI, Loynks.
 
-**Compze.Internals.Serialization**, coming from Compze in a third version line, Serialization, after Compze releases it
-as 0.76.0-alpha (haigent serialization-goes-to-internals, 2026-12-19):
+**Compze.Internals.Serialization**, in a third version line, Serialization. Compze published it last at 0.77.0-alpha,
+which this repository's line and tag record, so my first release of it is 0.78.0-alpha (2026-12-19):
 
 - **compze-head:** its components build their serializers on it, and Compze.Serialization.Testing, the samples
   package that stays in Compze, depends on it.
