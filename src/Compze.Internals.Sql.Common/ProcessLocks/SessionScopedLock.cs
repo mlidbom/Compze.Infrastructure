@@ -1,4 +1,4 @@
-using Compze.Internals.Sql.Common._private.SystemBX.TransactionsBX;
+using Compze.Internals.TransactionsBX;
 using Compze.Internals.Sql.Common.Connections;
 using Compze.Threading;
 

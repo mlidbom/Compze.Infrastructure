@@ -28,5 +28,6 @@
    </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
+    <ProjectReference Include="..\Compze.Internals.TransactionsBX\Compze.Internals.TransactionsBX.csproj" />
   </ItemGroup>
 </Project>

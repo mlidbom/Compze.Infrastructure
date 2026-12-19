@@ -5,7 +5,7 @@ using Compze.Internals.Sql.Common._internal;
 using static Compze.Must.MustActions;
 using System.Diagnostics;
 using Compze.Sql.InternalSpecifications.TestInfrastructure;
-using Compze.Internals.Sql.Common._private.SystemBX.TransactionsBX;
+using Compze.Internals.TransactionsBX;
 
 #pragma warning disable IDE1006 //Reviewed OK: Test Naming Styles
 

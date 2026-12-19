@@ -42,19 +42,20 @@ build with `-p:CompzeDbPoolService=192.168.0.11:7531`.
 
 Each package belongs to the version line immediately after `Compze.` or `Compze.Internals.` in its package id. For
 example, both Compze.Sql.Testing and Compze.Internals.Sql.Common belong to Sql. The packages of a line release together
-at the version in `src/Directory.Build.props`, under `CompzeInternalsLoggingVersion`,
-`CompzeInternalsSerializationVersion` or `CompzeInternalsSqlVersion`. Compze released Compze.Internals.Serialization at
-0.76.0-alpha before it moved here, and its tag came with its history: this repository's first release of it is above the
+at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Logging, Serialization, Sql,
+TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization at 0.76.0-alpha and Compze.UnitOfWork at
+0.77.0-alpha before they moved here, and their tags came with their history: this repository's first release of each is above the
 last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
 release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `infra-head`
 decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
 waits until Compze is ready to upgrade. Once the shared feed serves the release, `infra-head` tells those heads it
 is available. Its memory keeps track of which fprojs use each package.
 
-1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line Logging`,
-   `-Line Serialization` or `-Line Sql` raises the line's version, minor by default, `-Patch` for fixes alone, and gives
+1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as
+   `-Line Sql`, raises the line's version, minor by default, `-Patch` for fixes alone, and gives
    each of its packages' CHANGELOG.md a heading `## <version>`. A Sql release that needs something new in Logging
-   releases Logging too: prepare both lines. Under each heading, write what changed for a consumer of that package, and
+   or TransactionsBX releases that line too, and so does a UnitOfWork release that needs something new in
+   TransactionsBX: prepare both lines. Under each heading, write what changed for a consumer of that package, and
    review each "No code changes." Commit.
 2. **Check it as publishing will:** `C-SimulateRelease` packs every package and runs
    `.github/scripts/check_the_release.py` on them. It shows which packages the release publishes, and their notes.

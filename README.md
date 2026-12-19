@@ -1,7 +1,7 @@
 # Compze.Infrastructure
 
 The infrastructure [Compze](https://github.com/mlidbom/Compze)'s frameworks run on: Compze's logging, Compze's serializer,
-and the SQL its components store their data in. What belongs here is what the frameworks run on, not the frameworks
+the SQL its components store their data in, and the unit of work they run in. What belongs here is what the frameworks run on, not the frameworks
 themselves. "Internals" in a package's id says what it is developed for, not that other use is forbidden.
 
 This repository was called Compze.Internals until December 2026; the packages kept their ids.
@@ -15,10 +15,13 @@ This repository was called Compze.Internals until December 2026; the packages ke
 | Compze.Internals.Sql.MicrosoftSql, .MySql and .PostgreSql | Those building blocks on SQL Server, MySQL and PostgreSQL. |
 | Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |
 | Compze.Sql.Testing, Compze.Sql.MicrosoftSql.Testing, .MySql.Testing and .PostgreSql.Testing | Test databases for an application's tests, lent by a [DbPool](https://github.com/mlidbom/Compze.DbPool), such as `PgSqlTestDatabases()`. |
+| Compze.Internals.TransactionsBX | Compze's helpers for `System.Transactions`: transaction scopes that flow across awaits with Compze's timeout, participants in a transaction, and work done just before a commit. |
+| Compze.UnitOfWork | The unit of work: one dependency injection scope paired with one transaction, begun and committed together, through `ExecuteUnitOfWork`, which hands the work its `IUnitOfWorkResolver`. |
+| Compze.Internals.UnitOfWork | What Compze's frameworks need of the unit of work to take part in units of work that they didn't begin. |
 
 Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
-Their releases up to 0.75.0-alpha, and Compze.Internals.Serialization's up to 0.76.0-alpha, in December 2026, were made
-from Compze.
+Their releases up to 0.75.0-alpha, Compze.Internals.Serialization's up to 0.76.0-alpha and Compze.UnitOfWork's up to
+0.77.0-alpha, in December 2026, were made from Compze.
 
 ## Building
 

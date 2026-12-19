@@ -4,7 +4,8 @@ using Compze.SystemBX.CollectionsBX.GenericBX;
 using Compze.Threading.Tasks;
 using Compze.Threading;
 using Compze.Threading.ResourceAccess;
-using Compze.Internals.Sql.Common._private.SystemBX.TransactionsBX;
+using Compze.Internals.Sql.Common._private.Transactions;
+using Compze.Internals.TransactionsBX;
 using Compze.Internals.Sql.Common.Connections;
 
 // ReSharper disable StaticMemberInGenericType
@@ -76,7 +77,7 @@ partial class DbConnectionPool<TConnection, TCommand, TReader> : IDbConnectionPo
 
    TConnection OpenConnection()
    {
-      using var escalationForbidden = TransactionBX.NoTransactionEscalationScope($"Opening {typeof(TConnection)}");
+      using var escalationForbidden = NoTransactionEscalation.Scope($"Opening {typeof(TConnection)}");
       var connection = _newConnection();
       try
       {
@@ -102,7 +103,7 @@ partial class DbConnectionPool<TConnection, TCommand, TReader> : IDbConnectionPo
 
    async Task<TConnection> OpenConnectionAsync(CancellationToken cancellationToken)
    {
-      using var escalationForbidden = TransactionBX.NoTransactionEscalationScope($"Opening {typeof(TConnection)}");
+      using var escalationForbidden = NoTransactionEscalation.Scope($"Opening {typeof(TConnection)}");
       var connection = _newConnection();
       try
       {

@@ -1,5 +1,5 @@
 using System.Globalization;
-using Compze.Internals.Sql.Common._private.SystemBX.TransactionsBX;
+using Compze.Internals.TransactionsBX;
 using Compze.Threading.Tasks;
 using Compze.Internals.Sql.Common._private.ProcessLocks;
 using Compze.Internals.Sql.Common.Commands;

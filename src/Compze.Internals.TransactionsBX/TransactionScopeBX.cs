@@ -30,6 +30,9 @@ public static class TransactionScopeBX
 
    public static void SuppressAmbient(Action action) => Execute(action, TransactionScopeOption.Suppress);
 
+   ///<summary>Runs <paramref name="action"/> outside any ambient transaction, and returns what it returns.</summary>
+   public static TResult SuppressAmbient<TResult>([InstantHandle] Func<TResult> action) => Execute(action, TransactionScopeOption.Suppress);
+
    public static TResult Execute<TResult>([InstantHandle] Func<TResult> action, TransactionScopeOption option = TransactionScopeOption.Required)
    {
       using var transactionScope = NewTransactionScope(option, UnitOfWorkTransactionOptions);

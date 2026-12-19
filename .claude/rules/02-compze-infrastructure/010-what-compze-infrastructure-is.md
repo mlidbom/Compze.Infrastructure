@@ -1,7 +1,7 @@
 # What Compze.Infrastructure is, and how this repository is laid out
 
-The infrastructure Compze's frameworks run on, of the Compze family: Compze's logging, Compze's serializer, and the SQL its
-components store their data in. What belongs here is what the frameworks run on, not the frameworks themselves:
+The infrastructure Compze's frameworks run on, of the Compze family: Compze's logging, Compze's serializer, the SQL its
+components store their data in, and the unit of work they run in. What belongs here is what the frameworks run on, not the frameworks themselves:
 Tessaging and Teventive stay in Compze.
 
 The fproj and its repository were called Compze.Internals until 2026-12-19, when they were renamed, since applications
@@ -9,14 +9,15 @@ call some of its packages directly (Magnus). The packages kept their ids. "Inter
 developed for, not that other use is forbidden: "It is a disclaimer, not a prohibition" (Magnus, 2026-12-19).
 
 The packages lived in Compze's repository and moved here with their history on 2026-12-19, at 0.75.0-alpha, and the
-serializer followed, at 0.76.0-alpha, so that they release on their own cadence, verified by their own specifications.
+serializer followed, at 0.76.0-alpha, and the unit of work with Compze's helpers for `System.Transactions`, at 0.77.0-alpha,
+so that they release on their own cadence, verified by their own specifications.
 Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster
 > than Compze's, but what they make public is designed to the library design rules all the same.
 
-## Packages, in three version lines
+## Packages, in five version lines
 
 Each line's packages share one version, in `src/Directory.Build.props`, and are released together (Magnus, 2026-12-19).
 
@@ -44,18 +45,34 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     databases for an application's tests, lent by a DbPool, such as `PgSqlTestDatabases()`.
 
   The Sql packages use each other's internals, and each requires the exact version of those whose internals it uses.
+  Sql.Common runs its work outside a caller's transaction through Compze.Internals.TransactionsBX.
+- **The TransactionsBX line:**
+  - **Compze.Internals.TransactionsBX:** Compze's helpers for `System.Transactions`: `TransactionScopeBX`, whose scopes flow
+    across awaits at `ReadCommitted` with Compze's timeout, `TransactionBX`'s work on commit or completion, the participants
+    `VolatileTransactionParticipant` and `VolatileLambdaTransactionParticipant`, and `AsyncWorkBeforeCommit`. Used by
+    Compze.UnitOfWork, Sql.Common, Compze's frameworks and stores, and Cloyt.
+- **The UnitOfWork line:**
+  - **Compze.UnitOfWork:** the unit of work, one dependency injection scope paired with one transaction, begun and committed
+    together by `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` and its forms, which hand the work its
+    `IUnitOfWorkResolver`. Every Tessaging handler receives one. Used by Compze's frameworks, Cloyt and JAStudio.
+  - **Compze.Internals.UnitOfWork:** what Compze's frameworks need to take part in units of work that they didn't begin:
+    `IUnitOfWorkResolver.ThatBegan`, `IUnitOfWorkResolver.InTheAmbientTransaction`, `UnitOfWorkId.OfTheAmbientTransaction`
+    and `UnitOfWorkId.TryReportAfterCommit`. Used by Compze.Tessaging and Compze.Teventive. It is the only package that gets
+    Compze.UnitOfWork's internals, and requires its exact version.
 
 ## Layout
 
 - `src/<package>`: each package, with its README.md (the package's readme on nuget.org) and its CHANGELOG.md.
 - `test/Compze.Internals.Logging.Specifications`: Logging's specifications.
 - `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
+- `test/Compze.Internals.TransactionsBX.Specifications` and `test/Compze.UnitOfWork.Specifications`: their packages'
+  specifications, the unit of work's on both dependency injection containers.
 - `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications, on each sql layer and container that
   `TestUsingSqlLayersAndContainers` lists, with databases a DbPool service lends.
 - `test/Compze.Infrastructure.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
-  versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore and Compze.SystemBX of Compze.Utilities,
+  versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX of Compze.Utilities,
   Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers (Serialization only) and Compze.DbPool in the libraries,
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
