@@ -1,7 +1,9 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Transactions;
 using Compze.DependencyInjection;
+using Compze.Internals.Sql.Common.Connections;
 using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.MicrosoftSql.Connections;
 using Compze.Internals.Sql.MySql.Connections;
@@ -26,6 +28,40 @@ public class A_session_scoped_lock : IAsyncDisposable
    enum Operation { Take, Work, Release }
 
    public ValueTask DisposeAsync() => _database.DisposeAsync();
+
+   [EachSqlLayerTheory] public void threads_sharing_an_instance_take_turns_even_without_a_server_lock()
+   {
+      var calls = new ConcurrentQueue<string>();
+      switch(EachSqlLayerTheoryAttribute.SqlLayer)
+      {
+         case SqlLayer.MsSql: Check(_database.Container.Resolve<IMsSqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         case SqlLayer.MySql: Check(_database.Container.Resolve<IMySqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         case SqlLayer.PgSql: Check(_database.Container.Resolve<IPgSqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         default: throw new UnreachableException();
+      }
+
+      string.Join(" ", calls).Must().Be("take first release take second release");
+
+      // No server lock here. Only the shared instance can keep the callbacks from overlapping.
+      void OnTake(Session _) => calls.Enqueue("take");
+      void OnRelease(Session _) => calls.Enqueue("release");
+
+      void Check<TConnection>(SessionScopedLock<TConnection> shared) where TConnection : IPoolableConnection
+      {
+         var second = shared.Holding(_ =>
+         {
+            calls.Enqueue("first");
+            var caller = new CallOnAThreadOfItsOwn<int>(() => shared.Holding(_ =>
+            {
+               calls.Enqueue("second");
+               return 2;
+            }));
+            SpinWait.SpinUntil(() => caller.IsBlocked, TimeSpan.FromSeconds(5)).Must().BeTrue();
+            return caller;
+         });
+         second.AwaitOutcome().Must().Be(2);
+      }
+   }
 
    [EachSqlLayerTheory] public void can_run_while_the_pool_that_created_it_has_lent_out_its_only_connection()
    {

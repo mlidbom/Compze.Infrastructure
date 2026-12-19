@@ -7,10 +7,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## 0.76.0-alpha
 
-- **Breaking.** This package no longer registers the type-id interner or depends on
+- **Breaking for applications. Do not upgrade this package to 0.76.0-alpha on its own.** Compze through
+  0.76.0-alpha calls a removed method when registering SQL storage for DocumentDb, Tessaging or the tevent store.
+  Registration can throw `System.MissingMethodException` even if your application never calls the interner.
+  Wait for the next Compze release that takes this SQL line together with the upcoming
+  `Compze.Internals.TypeIdentifiers.Interning` 0.71.0-alpha packages. Upgrade them together.
+- This package no longer registers the type-id interner or depends on
   Compze.TypeIdentifiers.Interning.PostgreSql. If you called
   `PgSqlTypeIdInternerOnTheDomainDatabaseRegistrar.PgSqlTypeIdInternerOnTheDomainDatabase()`,
-  reference `Compze.Internals.TypeIdentifiers.Interning.PostgreSql` from 0.71.0-alpha,
+  switch to the upcoming `Compze.Internals.TypeIdentifiers.Interning.PostgreSql` 0.71.0-alpha,
   import `Compze.Internals.TypeIdentifiers.Interning.PostgreSql.Wiring` and call
   `PgSqlTypeIdInternerRegistrar.PgSqlTypeIdInterner()` instead.
 - `IPgSqlConnectionPool.ASessionScopedLock` runs synchronous work on the session holding a lock.

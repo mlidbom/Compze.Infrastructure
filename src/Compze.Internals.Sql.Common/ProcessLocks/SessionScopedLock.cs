@@ -4,11 +4,13 @@ using Compze.Threading;
 
 namespace Compze.Internals.Sql.Common.ProcessLocks;
 
-///<summary>A database lock held by a session until it releases the lock or ends. Create it through the SQL layer's connection pool,<br/>
-/// supplying the commands that take and release the lock. <see cref="Holding{TResult}"/> runs the work on the session holding it.</summary>
-///<remarks>Threads sharing this instance take turns before opening a session. The database server coordinates separate instances.<br/>
+///<summary>A database lock held by a session until it releases the lock or ends. Supply the take and release commands to<br/>
+/// <c>IMsSqlConnectionPool.ASessionScopedLock</c>, <c>IMySqlConnectionPool.ASessionScopedLock</c> or<br/>
+/// <c>IPgSqlConnectionPool.ASessionScopedLock</c>. <see cref="Holding{TResult}"/> runs the work on the session holding the lock.</summary>
+///<remarks>Threads sharing this instance take turns before opening a session. Waiting for a turn times out after<br/>
+/// <see cref="LockTimeout.Default"/> (two minutes). The take command determines how long to wait for the lock on the server.<br/>
 /// A successful call releases the lock before returning the session to the driver's pool. If taking the lock, doing the work or<br/>
-/// releasing the lock throws, the session is discarded. When the work fails, no release command can replace its exception.<br/>
+/// releasing the lock throws, the session is discarded. If the work throws, the caller gets its exception and the release command is skipped.<br/>
 /// The server releases any remaining lock when it notices the disconnect. Allow for that delay when taking the lock.</remarks>
 public sealed class SessionScopedLock<TConnection> where TConnection : IPoolableConnection
 {

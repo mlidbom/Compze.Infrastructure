@@ -29,8 +29,9 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     get it through them.
 - **The Sql line:**
   - **Compze.Internals.Sql.Common**, **.MicrosoftSql**, **.MySql** and **.PostgreSql:** the building blocks of Compze's SQL
-    backends: connection pools, commands, schema contributions, process locks and test pools. Used by Compze's backends
-    alone. Sql.Common writes its warnings through Compze.Internals.Logging, which the line requires at a minimum.
+    backends and the interning backends of Compze.TypeIdentifiers. They share connection pools, commands, schema
+    contributions, process locks and test pools. Sql.Common writes its warnings through Compze.Internals.Logging,
+    which the line requires at a minimum.
   - **Compze.Sql.MicrosoftSql**, **.MySql** and **.PostgreSql:** the domain database that a container's Compze components
     store their data in, such as `PgSqlDomainDatabase("Accounts")`. Called by applications, Cloyt among them.
   - **Compze.Sql.Testing** and **Compze.Sql.MicrosoftSql.Testing**, **.MySql.Testing** and **.PostgreSql.Testing:** test
