@@ -1,0 +1,12 @@
+# The combinations the Sql specifications run on, read by EachSqlLayerTheoryAttribute: each fact runs once for each line.
+# A line is SqlLayer:Container. SqlLayer: MsSql, MySql or PgSql, over a database the DbPool service lends. Container: Microsoft or Autofac.
+# The first build copies this example to TestUsingSqlLayersAndContainers beside it, which git ignores: change that copy to run fewer.
+# Lines starting with # and blank lines are ignored.
+
+MsSql:Microsoft
+MySql:Microsoft
+PgSql:Microsoft
+
+MsSql:Autofac
+MySql:Autofac
+PgSql:Autofac

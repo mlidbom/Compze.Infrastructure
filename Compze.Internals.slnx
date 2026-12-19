@@ -1,0 +1,35 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="README.md" />
+  </Folder>
+  <Folder Name="/Logging/">
+    <Project Path="src/Compze.Internals.Logging/Compze.Internals.Logging.csproj" />
+    <Project Path="src/Compze.Internals.Logging.Serilog/Compze.Internals.Logging.Serilog.csproj" />
+  </Folder>
+  <Folder Name="/Sql/">
+    <Project Path="src/Compze.Internals.Sql.Common/Compze.Internals.Sql.Common.csproj" />
+    <Project Path="src/Compze.Internals.Sql.MicrosoftSql/Compze.Internals.Sql.MicrosoftSql.csproj" />
+    <Project Path="src/Compze.Internals.Sql.MySql/Compze.Internals.Sql.MySql.csproj" />
+    <Project Path="src/Compze.Internals.Sql.PostgreSql/Compze.Internals.Sql.PostgreSql.csproj" />
+  </Folder>
+  <Folder Name="/Sql/Domain databases/">
+    <Project Path="src/Compze.Sql.MicrosoftSql/Compze.Sql.MicrosoftSql.csproj" />
+    <Project Path="src/Compze.Sql.MySql/Compze.Sql.MySql.csproj" />
+    <Project Path="src/Compze.Sql.PostgreSql/Compze.Sql.PostgreSql.csproj" />
+  </Folder>
+  <Folder Name="/Sql/Test databases/">
+    <Project Path="src/Compze.Sql.Testing/Compze.Sql.Testing.csproj" />
+    <Project Path="src/Compze.Sql.MicrosoftSql.Testing/Compze.Sql.MicrosoftSql.Testing.csproj" />
+    <Project Path="src/Compze.Sql.MySql.Testing/Compze.Sql.MySql.Testing.csproj" />
+    <Project Path="src/Compze.Sql.PostgreSql.Testing/Compze.Sql.PostgreSql.Testing.csproj" />
+  </Folder>
+  <Folder Name="/Specifications/">
+    <Project Path="test/Compze.Internals.Logging.Specifications/Compze.Internals.Logging.Specifications.csproj" />
+    <Project Path="test/Compze.Sql.InternalSpecifications/Compze.Sql.InternalSpecifications.csproj" />
+  </Folder>
+  <Folder Name="/Code policies/">
+    <Project Path="test/Compze.Internals.Tests.CodePolicies/Compze.Internals.Tests.CodePolicies.csproj" />
+  </Folder>
+</Solution>

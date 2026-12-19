@@ -1,0 +1,7 @@
+<Project>
+  <!-- Every project under test/ is a test project. Set before the root file is imported, since it depends on it. -->
+  <PropertyGroup>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+</Project>

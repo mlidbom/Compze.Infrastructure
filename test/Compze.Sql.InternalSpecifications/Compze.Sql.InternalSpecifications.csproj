@@ -3,6 +3,17 @@
       <Nullable>enable</Nullable>
       <IsPackable>false</IsPackable>
    </PropertyGroup>
+   <!-- The combinations the specifications run on, which EachSqlLayerTheoryAttribute reads in the output folder: TestUsingSqlLayersAndContainers,
+        beside this file. Git ignores it, so that each checkout chooses its own, as CI does; a build makes it from its example when it is
+        missing, before PrepareForBuild, since the copy to the output folder runs in CoreBuild. A Content item of its own rather than the
+        default None item, which a file missing as the project is evaluated wouldn't have. -->
+   <Target Name="MakeTheCombinationsFileFromItsExample" BeforeTargets="PrepareForBuild" Condition="!Exists('$(MSBuildProjectDirectory)/TestUsingSqlLayersAndContainers')">
+      <Copy SourceFiles="$(MSBuildProjectDirectory)/TestUsingSqlLayersAndContainers.example" DestinationFiles="$(MSBuildProjectDirectory)/TestUsingSqlLayersAndContainers" />
+   </Target>
+   <ItemGroup>
+      <None Remove="TestUsingSqlLayersAndContainers" />
+      <Content Include="TestUsingSqlLayersAndContainers" CopyToOutputDirectory="PreserveNewest" />
+   </ItemGroup>
    <ItemGroup>
       <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
       <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">

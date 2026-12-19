@@ -1,0 +1,58 @@
+<Project>
+  <!-- Runtime async: since .NET 11 the runtime, instead of state machines the compiler generates, can suspend and resume async
+       methods, and live stack traces then show the real call chain. Here, where the project's target framework is known:
+       netstandard2.0 has no runtime async. -->
+  <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETCoreApp'">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
+  <!-- Each compile of a project writes the warnings it reported to a file beside the assembly it compiled: X.sarif beside
+       obj\Debug\net11.0\X.dll. MSBuild reports a project's warnings only in a build that compiles it, so a build in which a
+       project is up to date says nothing of the warnings its code holds: C-Build reads these files for the projects it
+       didn't compile. Every build writes them, Rider's too, so each tells of the last compile, whoever ran it. In SARIF 1.0,
+       which describes only the rules a compile reported: 2.1 describes every rule of every analyzer, half a megabyte for
+       each project. This runs in .targets, where the intermediate output path is known. As in Compze. -->
+  <PropertyGroup Condition="'$(ErrorLog)' == ''">
+    <ErrorLog>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', '$(TargetName).sarif')),version=1</ErrorLog>
+  </PropertyGroup>
+  <!-- A local trial build: dotnet pack -p:CompzeLocalPackSuffix=trial.1 appends the suffix to each package's version, and so to
+       the versions its packages of this repository depend on, as Compze's C-Pack does, so that a consumer can try a build
+       before its release without a version that the release would take. Here, where each project's version is known. -->
+  <PropertyGroup Condition="'$(CompzeLocalPackSuffix)' != ''">
+    <Version Condition="$(Version.Contains('-'))">$(Version).$(CompzeLocalPackSuffix)</Version>
+    <Version Condition="!$(Version.Contains('-'))">$(Version)-$(CompzeLocalPackSuffix)</Version>
+  </PropertyGroup>
+  <!-- Exact versions of the packages whose internals a package uses. Internals carry no compatibility promise, so a package that
+       uses another's internals requires the exact version it was built against, [x.y.z], and NuGet warns (NU1608) or refuses
+       (NU1107) a pairing that no commit built. Its other dependencies keep their minimum versions. A package uses the internals
+       of a project it references directly that grants it InternalsVisibleTo.
+       hack: pack asks each referenced project for its version through NuGet's _GetProjectReferenceVersions target, and its pack
+       task parses each item's ProjectVersion metadata as a version range. This target, after that one, puts each version of a
+       project that grants this package InternalsVisibleTo in brackets. Neither the target, the item nor the range parsing is
+       documented NuGet behavior: were they renamed, the dependencies would be minimums again, silently.
+       .github/scripts/check_the_release.py stops a release whose packages depend on a grantor at anything but its exact
+       version. It runs only in pack. The same target as Compze's, where it came from. -->
+  <Target Name="CompzeRequireExactVersionsOfTheDependenciesWhoseInternalsThisPackageUses"
+          AfterTargets="_GetProjectReferenceVersions"
+          Condition="'@(_ProjectReferencesWithVersions)' != ''">
+    <MSBuild Projects="@(_ProjectReferencesWithVersions)" Targets="CompzeInternalsVisibleToGrantees">
+      <Output TaskParameter="TargetOutputs" ItemName="_CompzeReferencedProjectGrantees" />
+    </MSBuild>
+    <ItemGroup>
+      <_CompzeReferencedProjectsNotGrantingThisPackage Include="@(_CompzeReferencedProjectGrantees)"
+                                                       Condition="!$([System.String]::Copy('%(Grantees)').Contains(';$(AssemblyName);'))" />
+      <_CompzeReferencedProjectsGrantingThisPackage Include="@(_ProjectReferencesWithVersions)"
+                                                    Exclude="@(_CompzeReferencedProjectsNotGrantingThisPackage)" />
+      <_ProjectReferencesWithVersions Remove="@(_CompzeReferencedProjectsGrantingThisPackage)" />
+      <_ProjectReferencesWithVersions Include="@(_CompzeReferencedProjectsGrantingThisPackage)"
+                                      ProjectVersion="[%(_CompzeReferencedProjectsGrantingThisPackage.ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+  <!-- The assemblies this project grants InternalsVisibleTo, as ;-separated names in the Grantees metadata of one item, the
+       project itself: for CompzeRequireExactVersionsOfTheDependenciesWhoseInternalsThisPackageUses, which a packed project runs
+       on each project it references. -->
+  <Target Name="CompzeInternalsVisibleToGrantees" Returns="@(_CompzeInternalsVisibleToGrantees)">
+    <ItemGroup>
+      <_CompzeInternalsVisibleToGrantees Include="$(MSBuildProjectFullPath)" Grantees=";@(InternalsVisibleTo);" />
+    </ItemGroup>
+  </Target>
+</Project>

@@ -5,5 +5,6 @@
    </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Sql.MySql\Compze.Internals.Sql.MySql.csproj" />
+    <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
   </ItemGroup>
 </Project>

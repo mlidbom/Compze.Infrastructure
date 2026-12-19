@@ -1,0 +1,68 @@
+<Project>
+  <!-- Every project targets .NET 11, unless its own project file says otherwise. And every project compiles with the newest C#
+       its compiler has, which is the same everywhere because global.json pins the SDK. -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <!-- The versions this repository takes of the other Compze fprojs' packages: the versions Compze released these packages with
+       last, 0.75.0-alpha. A package requires each at a minimum, the version named here. Each project's PackageReference names
+       its version by one of these properties, so that a new release is taken in one place. -->
+  <PropertyGroup>
+    <!-- mlidbom/Compze.Utilities -->
+    <CompzeContractsVersion>0.8.0</CompzeContractsVersion>
+    <CompzeUnderscoreVersion>0.8.0</CompzeUnderscoreVersion>
+    <CompzeSystemBXVersion>0.7.0-beta</CompzeSystemBXVersion>
+    <CompzeMustVersion>0.20.0</CompzeMustVersion>
+    <CompzeXUnitVersion>0.17.0-beta</CompzeXUnitVersion>
+    <!-- mlidbom/Compze.Threading -->
+    <CompzeThreadingVersion>0.30.0</CompzeThreadingVersion>
+    <CompzeThreadingTestingVersion>0.29.0-alpha</CompzeThreadingTestingVersion>
+    <!-- mlidbom/Compze.DependencyInjection: one version for all its packages. -->
+    <CompzeDependencyInjectionVersion>0.69.2-alpha</CompzeDependencyInjectionVersion>
+    <!-- mlidbom/Compze.TypeIdentifiers: one version for all its packages. -->
+    <CompzeTypeIdentifiersVersion>0.70.1-alpha</CompzeTypeIdentifiersVersion>
+    <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->
+    <CompzeDbPoolVersion>0.37.0-alpha</CompzeDbPoolVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <AnalysisLevel>latest-all</AnalysisLevel>
+    <RunAnalyzersDuringLiveAnalysis>False</RunAnalyzersDuringLiveAnalysis>
+    <NuGetAuditMode>all</NuGetAuditMode>
+  </PropertyGroup>
+  <!-- The threading analyzers, in every project. Among them, VSTHRD002 flags a synchronous wait on a task (.Wait(), .Result,
+       GetAwaiter().GetResult()) wherever it is: no rule of AnalysisLevel latest-all does, as CA1849 flags one only inside a
+       method that returns a task. Such a wait needs a free thread-pool thread, and stalls while the pool is busy. Private
+       assets, so that no package depends on it. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+  <!-- Local builds don't write the source-root maps that Microsoft.CodeCoverage puts beside each test assembly,
+       .msCoverageSourceRootsMapping_<assembly>, which only a coverage report reads. Set here, before the package's targets are
+       imported: they read it as they are imported. -->
+  <PropertyGroup Condition="'$(CI)' != 'true' And '$(DisableMsCoverageReferencedPathMaps)' == ''">
+    <DisableMsCoverageReferencedPathMaps>true</DisableMsCoverageReferencedPathMaps>
+  </PropertyGroup>
+  <!-- NuGet package metadata for the packages. -->
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true' AND '$(IsPackable)' != 'false'">
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <Authors>Lidbom Solutions AB</Authors>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/mlidbom/Compze.Internals</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mlidbom/Compze.Internals.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Copyright>Copyright (c) Lidbom Solutions AB. All rights reserved.</Copyright>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>compze-icon.png</PackageIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsTestProject)' != 'true' AND '$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildProjectDirectory)/README.md" Pack="true" PackagePath="" />
+    <None Include="$(MSBuildThisFileDirectory)compze-icon.png" Pack="true" PackagePath="" />
+  </ItemGroup>
+</Project>

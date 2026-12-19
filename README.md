@@ -1,0 +1,38 @@
+# Compze.Internals
+
+Libraries for building [Compze](https://github.com/mlidbom/Compze) components: Compze's logging, and the SQL its components
+store their data in. "Internals" says what they are developed for, not that other use is forbidden.
+
+| Package | What it is |
+|---|---|
+| Compze.Internals.Logging | `CompzeLogger`, the logging Compze's components write through, to the backend the host chooses. |
+| Compze.Internals.Logging.Serilog | A backend that writes Compze's log through Serilog. |
+| Compze.Internals.Sql.Common | The building blocks of Compze's SQL backends: connection pools, commands, schema contributions, process locks and test pools. |
+| Compze.Internals.Sql.MicrosoftSql, .MySql and .PostgreSql | Those building blocks on SQL Server, MySQL and PostgreSQL. |
+| Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |
+| Compze.Sql.Testing, Compze.Sql.MicrosoftSql.Testing, .MySql.Testing and .PostgreSql.Testing | Test databases for an application's tests, lent by a [DbPool](https://github.com/mlidbom/Compze.DbPool), such as `PgSqlTestDatabases()`. |
+
+Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
+Their releases up to 0.75.0-alpha, in December 2026, were made from Compze.
+
+## Building
+
+The development commands, the C-* commands, build and test the repository. In PowerShell 7, at the root of a checkout:
+
+```powershell
+. ./load-development-commands.ps1   # imports this checkout's C-* commands
+C-Build                             # builds, and counts the warnings in every project
+C-Test                              # builds, runs every specification, and names each that failed
+C-Get-Commands                      # lists the commands; Get-Help <command> -Full says all of each
+```
+
+They are in `DevScripts/`. The .NET SDK that `global.json` names is required.
+
+The Sql specifications run on SQL Server, MySQL and PostgreSQL databases that a DbPool service lends, at 127.0.0.1:7531
+unless the build sets `CompzeDbPoolService`. Which sql layers and containers they run on,
+`test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers` says, which the first build makes from the example
+beside it.
+
+## License
+
+Apache-2.0: see LICENSE.txt.

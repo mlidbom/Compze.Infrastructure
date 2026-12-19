@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Judge the actual NuGet dependency graph, including framework references omitted from the runtime deps file. -->
+    <None Include="$(MSBuildProjectExtensionsPath)/project.assets.json" Link="CodePolicyRestoreGraph.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
+    <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
+    <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />
+  </ItemGroup>
+  <!-- Every other project of the solution, so that the build puts its assembly beside this one, where the code policies load
+       and judge it. AssemblyScanCoveragePolicy fails on a project of the solution that is missing here. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging.Serilog\Compze.Internals.Logging.Serilog.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Sql.MicrosoftSql\Compze.Internals.Sql.MicrosoftSql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Sql.MySql\Compze.Internals.Sql.MySql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Sql.PostgreSql\Compze.Internals.Sql.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.MicrosoftSql\Compze.Sql.MicrosoftSql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.MySql\Compze.Sql.MySql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.PostgreSql\Compze.Sql.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.Testing\Compze.Sql.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.MicrosoftSql.Testing\Compze.Sql.MicrosoftSql.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.MySql.Testing\Compze.Sql.MySql.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Sql.PostgreSql.Testing\Compze.Sql.PostgreSql.Testing.csproj" />
+    <ProjectReference Include="..\Compze.Internals.Logging.Specifications\Compze.Internals.Logging.Specifications.csproj" />
+    <ProjectReference Include="..\Compze.Sql.InternalSpecifications\Compze.Sql.InternalSpecifications.csproj" />
+  </ItemGroup>
+</Project>
