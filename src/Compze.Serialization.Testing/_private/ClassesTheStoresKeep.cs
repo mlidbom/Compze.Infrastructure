@@ -4,7 +4,7 @@ using Compze.Tessaging.TessageTypes;
 using Compze.Teventive.Taggregates;
 using Compze.Teventive.Taggregates.Tevents;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 ///<summary>The classes of the assemblies a consumer declares whose instances Compze's stores keep: the taggregates that are<br/>
 /// <see cref="ISnapshotable{TSelf,TSnapshot}"/>, the <see cref="IExactlyOnceTessage"/>s and the <see cref="ITaggregateTeventWithIdentity"/>s,<br/>

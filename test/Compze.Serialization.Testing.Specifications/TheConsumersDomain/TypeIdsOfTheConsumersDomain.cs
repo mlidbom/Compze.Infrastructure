@@ -1,8 +1,8 @@
 using Compze.TypeIdentifiers;
 
-[assembly: AssemblyTypeMapper(typeof(Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain.TypeIdsOfTheConsumersDomain))]
+[assembly: AssemblyTypeMapper(typeof(Compze.Serialization.Testing.Specifications.TheConsumersDomain.TypeIdsOfTheConsumersDomain))]
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+namespace Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
 #pragma warning disable CA1812 //Built through the [assembly: AssemblyTypeMapper(typeof(...))] attribute.
 sealed class TypeIdsOfTheConsumersDomain : IAssemblyTypeMapper

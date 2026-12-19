@@ -1,4 +1,4 @@
-# Compze.Serialization.SystemTextJson.Testing
+# Compze.Serialization.Testing
 
 Serialization samples for your specifications: the JSON Compze's stores wrote of your types, each kept in a file checked
 in with your code, and read back by every later build. A change that would keep a new build from reading what an

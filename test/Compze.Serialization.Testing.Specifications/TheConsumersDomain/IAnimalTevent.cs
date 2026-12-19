@@ -2,7 +2,7 @@ using Compze.Abstractions;
 using Compze.Teventive.Taggregates.BaseClasses;
 using Compze.Teventive.Taggregates.Tevents;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+namespace Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
 #pragma warning disable CA1812 //Built by Compze, through reflection, never by the specifications.
 

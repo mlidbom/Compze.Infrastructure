@@ -1,7 +1,7 @@
 using Compze.Abstractions;
-using Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications;
+namespace Compze.Serialization.Testing.Specifications;
 
 public class When_a_stored_member_holds_no_value_in_any_sample : Given_the_serialization_samples_of_a_consumers_stores
 {

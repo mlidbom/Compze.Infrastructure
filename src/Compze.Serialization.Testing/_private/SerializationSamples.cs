@@ -1,7 +1,7 @@
 using Compze.Contracts;
 using System.Text.Json;
 using System.Reflection;
-using Compze.Internals.Serialization._internal;
+using Compze.Internals.Serialization;
 using Compze.Tessaging.TessageTypes;
 using Compze.Teventive;
 using Compze.Teventive.Taggregates;
@@ -10,7 +10,7 @@ using Compze.TypeIdentifiers;
 
 using static Compze.Contracts.Contract;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 sealed class SerializationSamples : ISerializationSamples
 {

@@ -1,6 +1,6 @@
 using Compze.Abstractions;
 using Compze.DocumentDb._internal;
-using Compze.Internals.Serialization._internal;
+using Compze.Internals.Serialization;
 using Compze.Tessaging.TessageBus._internal;
 using Compze.Tessaging.TessageTypes;
 using Compze.Teventive._internal;
@@ -9,7 +9,7 @@ using Compze.Teventive.Taggregates.Tevents;
 using Compze.Teventive.TeventStore._internal;
 using Compze.TypeIdentifiers;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 ///<summary>Values of a type map's types as Compze's stores keep them: written as the store of each <see cref="StoredValueKind"/> writes<br/>
 /// them, and read back as it reads them. For checking that what an earlier build stored still reads, with nothing lost.</summary>
@@ -19,8 +19,7 @@ sealed class StoredValues
    readonly TeventStoreSerializer _tevents;
    readonly TessagingSerializer _tessages;
    readonly DocumentDbSerializer _documents;
-   readonly LossesOfAReadBack _losses;
-   readonly MembersOfStoredJson _members;
+   readonly IStoredJson _storedJson;
 
    ///<summary>The values of the types <paramref name="typeMap"/> maps, which must map what the stores' serializers require mapped.</summary>
    internal StoredValues(ITypeMap typeMap)
@@ -29,9 +28,7 @@ sealed class StoredValues
       _tevents = new TeventStoreSerializer(typeMap);
       _tessages = new TessagingSerializer(typeMap);
       _documents = new DocumentDbSerializer(typeMap);
-      var types = new TypesInStoredJson(typeMap);
-      _losses = new LossesOfAReadBack(types);
-      _members = new MembersOfStoredJson(types);
+      _storedJson = IStoredJson.Of(typeMap, IsAnOptionNone);
    }
 
    ///<summary>The assemblies whose types the stores' serializers require mapped, as their registrars require them.</summary>
@@ -68,11 +65,11 @@ sealed class StoredValues
    ///<remarks>A snapshot is kept as the snapshot type of its taggregate's class, a tevent as its wrapper, and a tessage and a document as<br/>
    /// their own types.</remarks>
    internal IReadOnlyList<string> WhatReadingBackLoses(StoredValueKind kind, Type type, string json) =>
-      _losses.Between(type, stored: json, rewritten: ReadAndWriteAgain(kind, type, json));
+      _storedJson.WhatTheRewriteLost(type, stored: json, rewritten: ReadAndWriteAgain(kind, type, json));
 
    ///<summary>Each member <paramref name="json"/>, kept as a <paramref name="type"/>, holds, of the type it is a member of, wherever that type<br/>
    /// sits in it, and whether it holds a value there.</summary>
-   internal IReadOnlyList<StoredMember> MembersIn(Type type, string json) => _members.In(type, json);
+   internal IReadOnlyList<StoredMember> MembersIn(Type type, string json) => _storedJson.MembersIn(type, json);
 
    string ReadAndWriteAgain(StoredValueKind kind, Type type, string json) =>
       kind switch
@@ -83,4 +80,7 @@ sealed class StoredValues
          StoredValueKind.Document => _documents.Serialize(_documents.Deserialize(type, json)!),
          _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null)
       };
+
+   ///<summary>Whether a value of <paramref name="type"/> is <see cref="Option{T}.None"/>, Compze's absence of a value.</summary>
+   static bool IsAnOptionNone(Type type) => type.IsGenericType && type.GetGenericTypeDefinition() == typeof(Option<>.None);
 }

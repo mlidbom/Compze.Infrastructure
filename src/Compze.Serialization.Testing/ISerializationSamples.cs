@@ -6,7 +6,7 @@ using Compze.Teventive.Taggregates;
 using Compze.Teventive.Taggregates.Tevents;
 using Compze.TypeIdentifiers;
 
-namespace Compze.Serialization.SystemTextJson.Testing;
+namespace Compze.Serialization.Testing;
 
 ///<summary>The serialization samples of a specification: what Compze's stores wrote of values of your types, each sample kept in a file<br/>
 /// of its own, checked in with your code, and read back by every later build. A change that would keep a new build from reading what an<br/>

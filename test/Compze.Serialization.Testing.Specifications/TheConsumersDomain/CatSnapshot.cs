@@ -3,7 +3,7 @@ using Compze.Abstractions;
 using Compze.Internals.Serialization;
 using JetBrains.Annotations;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+namespace Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
 ///<summary>A <see cref="Cat"/>'s whole state, as a memory image state store keeps it. It no longer has the colour it once stored, keeps<br/>
 /// <see cref="LivesLeft"/> under the name it had when it was stored, and computes <see cref="NameLength"/>, which it once stored.</summary>

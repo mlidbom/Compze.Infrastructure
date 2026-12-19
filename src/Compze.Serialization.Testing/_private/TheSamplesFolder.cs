@@ -1,7 +1,7 @@
 using Compze.Contracts;
 using static Compze.Contracts.Contract;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 ///<summary>Finds the folder of the samples, beside the specification's source file in the checkout, where new samples are committed from.</summary>
 static class TheSamplesFolder

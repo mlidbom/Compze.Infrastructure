@@ -1,6 +1,6 @@
-using Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications;
+namespace Compze.Serialization.Testing.Specifications;
 
 public class When_the_stored_classes_are_named_by_their_assembly_and_no_type_ids_are_declared : Given_the_serialization_samples_of_a_consumers_stores
 {

@@ -1,7 +1,7 @@
-using Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 using Compze.TypeIdentifiers;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications;
+namespace Compze.Serialization.Testing.Specifications;
 
 public class When_no_sample_is_kept_yet : Given_the_serialization_samples_of_a_consumers_stores
 {

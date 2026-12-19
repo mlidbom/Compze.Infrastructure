@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Compze.Serialization.SystemTextJson.Testing will be documented in this file.
+All notable changes to Compze.Serialization.Testing, named Compze.Serialization.SystemTextJson.Testing until 0.75.0-alpha, will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 

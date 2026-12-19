@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
-using Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications;
+namespace Compze.Serialization.Testing.Specifications;
 
 public class When_the_samples_are_kept : Given_the_serialization_samples_of_a_consumers_stores
 {

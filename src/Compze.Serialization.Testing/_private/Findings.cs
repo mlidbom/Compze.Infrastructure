@@ -1,7 +1,7 @@
 using System.Text;
-using Compze.Internals.Serialization._internal;
+using Compze.Internals.Serialization;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 ///<summary>What checking the samples of a folder found: samples that don't read back as they were stored, classes the stores keep with no<br/>
 /// value listed, members no sample holds a value in, and the samples kept new. Any of them fails the check, with a message listing them all.</summary>

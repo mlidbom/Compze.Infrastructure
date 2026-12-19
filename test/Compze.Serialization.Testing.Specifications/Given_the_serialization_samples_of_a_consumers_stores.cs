@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Compze.Abstractions;
-using Compze.Serialization.SystemTextJson.Testing.Specifications.TheConsumersDomain;
+using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 using Compze.Tests.Infrastructure.FileSystem;
 
-namespace Compze.Serialization.SystemTextJson.Testing.Specifications;
+namespace Compze.Serialization.Testing.Specifications;
 
 ///<summary>A consumer's serialization samples, in a folder of their own, of a value of each class its stores keep: a <see cref="Cat"/>'s<br/>
 /// snapshot, the tevents a cat publishes, a tommand an endpoint keeps until it is handled, and a document.</summary>

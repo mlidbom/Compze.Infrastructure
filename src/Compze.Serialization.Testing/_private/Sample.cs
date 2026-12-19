@@ -2,9 +2,9 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
-using Compze.Internals.Serialization._internal;
+using Compze.Internals.Serialization;
 
-namespace Compze.Serialization.SystemTextJson.Testing._private;
+namespace Compze.Serialization.Testing._private;
 
 ///<summary>A serialization sample: the JSON a store kept of a value, with the <see cref="StoredValueKind"/> of the value and what the<br/>
 /// store knows it as: a snapshot by the name its taggregate's class is stored under, and any other value by its type id.</summary>
