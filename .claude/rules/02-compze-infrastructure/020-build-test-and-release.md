@@ -53,7 +53,8 @@ is available. Its memory keeps track of which fprojs use each package.
 
 1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as
    `-Line Sql`, raises the line's version, minor by default, `-Patch` for fixes alone, and gives
-   each of its packages' CHANGELOG.md a heading `## <version>`. A Sql release that needs something new in Logging
+   each of its packages' CHANGELOG.md a heading `## <version>`. A line that main doesn't have yet keeps the version the
+   branch gives it, as its first release. A Sql release that needs something new in Logging
    or TransactionsBX releases that line too, and so does a UnitOfWork release that needs something new in
    TransactionsBX: prepare both lines. Under each heading, write what changed for a consumer of that package, and
    review each "No code changes." Commit.

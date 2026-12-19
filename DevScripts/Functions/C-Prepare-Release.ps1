@@ -12,6 +12,10 @@ function C-Prepare-Release {
     The line's new version must exceed main's version of the line and every release tag of its packages. The next minor
     and patch versions keep main's prerelease label.
 
+    A line that main doesn't have yet gets its first release at the version the branch's src/Directory.Build.props
+    declares, not raised, unless given -Version. Its changelog sections above its packages' newest release tag, if any,
+    belong to that release.
+
     In each of the line's CHANGELOG.md, the top "## Unreleased" section becomes "## <version>", keeping its notes. Where
     there are no notes the command writes "No code changes." Review that wording for each package before committing.
     The release check refuses any remaining "## Unreleased" section or empty release notes.
@@ -43,7 +47,9 @@ function C-Prepare-Release {
     [CmdletBinding(DefaultParameterSetName = 'Raise')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
     param(
-        [Parameter(Mandatory)][ValidateSet([CompzeVersionLines])][string]$Line,
+        [Parameter(Mandatory)]
+        [ValidateSet([CompzeVersionLines], ErrorMessage = 'src/Directory.Build.props has no {0} line, only {1}. For a new line, add CompzeInternals{0}Version to its VersionLines, and a <Version Condition="''$(CompzeVersionLine)'' == ''{0}''"> line for it, first.')]
+        [string]$Line,
         [Parameter(ParameterSetName = 'Raise')][switch]$Patch,
         [Parameter(ParameterSetName = 'Explicit', Mandatory)][semver]$Version
     )
@@ -57,8 +63,14 @@ function C-Prepare-Release {
     function Get-MainVersion {
         $props = git -C $script:RepositoryRoot show origin/main:src/Directory.Build.props
         $versions = @([regex]::Matches(($props -join "`n"), "<$versionProperty>([^<]*)</$versionProperty>") | ForEach-Object { $_.Groups[1].Value })
-        if ($versions.Count -ne 1) { throw "Expected one <$versionProperty> in src/Directory.Build.props on main. Found $($versions.Count)." }
-        [semver]$versions[0]
+        if ($versions.Count -gt 1) { throw "Expected at most one <$versionProperty> in src/Directory.Build.props on main. Found $($versions.Count)." }
+        if ($versions.Count -eq 1) { [semver]$versions[0] }
+    }
+
+    function Get-DeclaredVersion {
+        $declarations = $versionElement.Matches($propsText)
+        if ($declarations.Count -ne 1) { throw "Expected one <$versionProperty> in $props." }
+        [semver]$declarations[0].Groups['version'].Value
     }
 
     function Get-RaisedVersion([semver]$From) {
@@ -81,7 +93,8 @@ function C-Prepare-Release {
     function Test-PendingSection([string]$Heading) {
         if ($Heading -eq 'Unreleased') { return $true }
         $preparedVersion = $null
-        [semver]::TryParse($Heading, [ref]$preparedVersion) -and $preparedVersion -gt $mainVersion
+        if (-not [semver]::TryParse($Heading, [ref]$preparedVersion)) { return $false }
+        $null -eq $versionBeforeThisRelease -or $preparedVersion -gt $versionBeforeThisRelease
     }
 
     function Get-PreparedChangelog([string]$Path) {
@@ -93,7 +106,7 @@ function C-Prepare-Release {
 
         $first = $sections[0]
         if ($sections | Select-Object -Skip 1 | Where-Object { Test-PendingSection $_.Groups['heading'].Value }) {
-            throw "Combine all notes since $mainVersion in one ## Unreleased section at the top of $Path."
+            throw "Combine all notes for $Version in one ## Unreleased section at the top of $Path."
         }
 
         if (-not (Test-PendingSection $first.Groups['heading'].Value)) {
@@ -118,23 +131,27 @@ function C-Prepare-Release {
         Where-Object { $_.BaseName.Replace('Compze.Internals.', 'Compze.').Split('.')[1] -eq $Line })
     if (-not $packages) { throw "Found no package of the $Line line in $source." }
 
-    $mainVersion = Get-MainVersion
-    if (-not $Version) { $Version = Get-RaisedVersion $mainVersion }
-    if ($Version.BuildLabel) { throw "NuGet drops build metadata. Choose a version without +$($Version.BuildLabel)." }
-    if ($Version -le $mainVersion) { throw "$Version must be above main's version of the $Line line, $mainVersion." }
-    $newestReleased = Get-NewestReleasedVersion
-    if ($newestReleased -and $Version -le $newestReleased) { throw "$Version must be above the $Line line's latest release, $newestReleased." }
-
-    # Prepare every edit before writing anything so a refusal leaves the checkout unchanged.
     $props = Join-Path $source 'Directory.Build.props'
     $propsText = Get-TextFileContent -Path $props
-    $versionElement = [regex]"<$versionProperty>[^<]+</$versionProperty>"
-    if ($versionElement.Matches($propsText).Count -ne 1) { throw "Expected one <$versionProperty> in $props." }
+    $versionElement = [regex]"<$versionProperty>(?<version>[^<]+)</$versionProperty>"
+    $declaredVersion = Get-DeclaredVersion
+
+    $mainVersion = Get-MainVersion
+    $isFirstRelease = $null -eq $mainVersion
+    if ($isFirstRelease -and $Patch) { throw "Main has no $Line line to raise. Its first release is at the version src/Directory.Build.props declares, $declaredVersion, or at -Version." }
+    if (-not $Version) { $Version = if ($isFirstRelease) { $declaredVersion } else { Get-RaisedVersion $mainVersion } }
+    if ($Version.BuildLabel) { throw "NuGet drops build metadata. Choose a version without +$($Version.BuildLabel)." }
+    if (-not $isFirstRelease -and $Version -le $mainVersion) { throw "$Version must be above main's version of the $Line line, $mainVersion." }
+    $newestReleased = Get-NewestReleasedVersion
+    if ($newestReleased -and $Version -le $newestReleased) { throw "$Version must be above the $Line line's latest release, $newestReleased." }
+    $versionBeforeThisRelease = if ($isFirstRelease) { $newestReleased } else { $mainVersion }
+
+    # Prepare every edit before writing anything so a refusal leaves the checkout unchanged.
     $preparations = foreach ($package in $packages) {
         $changelog = Join-Path $package.DirectoryName 'CHANGELOG.md'
         [pscustomobject]@{
             Package   = $package.BaseName
-            From      = $mainVersion.ToString()
+            From      = "$mainVersion"
             To        = $Version.ToString()
             Changelog = $changelog
             Text      = Get-PreparedChangelog $changelog
@@ -146,6 +163,7 @@ function C-Prepare-Release {
         Set-TextFileContent -Path $preparation.Changelog -Text $preparation.Text
     }
 
+    if ($isFirstRelease) { Write-Host "Main has no $Line line, so this is the line's first release, at $Version." }
     Write-Host "Review the $Line line's $($preparations.Count) changelogs, including each 'No code changes.' entry, before committing."
     $preparations | Select-Object Package, From, To, Changelog
 }
