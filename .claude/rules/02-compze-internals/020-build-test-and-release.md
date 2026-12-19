@@ -40,17 +40,16 @@ build with `-p:CompzeDbPoolService=192.168.0.11:7531`.
 
 ## Releasing
 
-The packages are released in three version lines, each line's packages together at the line's version in
-`src/Directory.Build.props`: **Logging**, `CompzeInternalsLoggingVersion`, for the packages named
-`Compze.Internals.Logging*`, **Serialization**, `CompzeInternalsSerializationVersion`, for the packages named
-`Compze.Internals.Serialization*`, and **Sql**, `CompzeInternalsSqlVersion`, for every other package. Compze released
-Compze.Internals.Serialization at 0.76.0-alpha before it moved here, and its tag came with its history: this
-repository's first release of it is above the last version Compze published of it, which the shared feed shows. A
-release publishes each line whose packages no release has tagged at its version, `<package>/v<version>`, and refuses a
-line tagged only in part. `internals-head` decides each release. Before it, it tells compze-head whether the release
-breaks anything for Compze or its consumers: a breaking release is published only with Compze ready to move onto it.
-After it, once the shared feed serves it, it tells compze-head and the heads of the consumers that use a released
-package: cloyt-head, deskmancer-head and jastudio-head.
+Each package belongs to the version line immediately after `Compze.` or `Compze.Internals.` in its package id. For
+example, both Compze.Sql.Testing and Compze.Internals.Sql.Common belong to Sql. The packages of a line release together
+at the version in `src/Directory.Build.props`, under `CompzeInternalsLoggingVersion`,
+`CompzeInternalsSerializationVersion` or `CompzeInternalsSqlVersion`. Compze released Compze.Internals.Serialization at
+0.76.0-alpha before it moved here, and its tag came with its history: this repository's first release of it is above the
+last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
+release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `internals-head`
+decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
+waits until Compze is ready to upgrade. Once the shared feed serves the release, `internals-head` tells those heads it
+is available. Its memory keeps track of which fprojs use each package.
 
 1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line Logging`,
    `-Line Serialization` or `-Line Sql` raises the line's version, minor by default, `-Patch` for fixes alone, and gives
@@ -70,4 +69,6 @@ package: cloyt-head, deskmancer-head and jastudio-head.
    is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
-`C-Pack` packs every package at a trial version, for a consumer to try a build before its release.
+`C-Pack` packs every package at a trial version for a consumer to try before release. `C-Pack -Line Sql` packs only
+the Sql line, keeping its dependency on Logging at the version in `src/Directory.Build.props`. The same line selection
+works as for `C-Prepare-Release`. Each run replaces the contents of `artifacts/packages`.

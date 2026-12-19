@@ -4,6 +4,16 @@ All notable changes to Compze.Sql.PostgreSql.Testing will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+- **Breaking for applications. Do not upgrade this package to 0.76.0-alpha on its own.** Compze through
+  0.76.0-alpha calls a removed method when registering SQL storage for DocumentDb, Tessaging or the tevent store.
+  Registration can throw `System.MissingMethodException` even if your application never calls the interner.
+  Wait for the next Compze release that takes this SQL line together with the upcoming
+  `Compze.Internals.TypeIdentifiers.Interning` 0.71.0-alpha packages. Upgrade them together.
+- The test database API is unchanged. If your specifications also use the interner directly, switch to the upcoming
+  `Compze.Internals.TypeIdentifiers.Interning.PostgreSql` 0.71.0-alpha.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

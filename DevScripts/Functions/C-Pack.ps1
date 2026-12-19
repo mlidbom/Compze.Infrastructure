@@ -1,12 +1,14 @@
+using module ../CompzeVersionLines.psm1
+
 function C-Pack {
     <#
     .SYNOPSIS
-    Packs every package at a trial version, for a consumer to try a build before its release
+    Packs one version line or all lines at trial versions, for a consumer to try a build before its release
 
     .DESCRIPTION
-    Builds in Release, unless given -NoBuild, and packs every package into artifacts/packages, which it empties first.
-    Directory.Build.targets appends a trial suffix to each line's version in src/Directory.Build.props,
-    dev.<yyyyMMddHHmmss> by default. Dependencies between the packages use that trial version too.
+    Builds in Release, unless given -NoBuild, and packs into artifacts/packages, which it empties first.
+    Directory.Build.targets appends a trial suffix to each selected line's version in src/Directory.Build.props,
+    dev.<yyyyMMddHHmmss> by default. Dependencies between the selected packages use their trial versions too.
 
     A consumer restores them from a local NuGet source that names the folder.
 
@@ -20,11 +22,18 @@ function C-Pack {
     How many MSBuild nodes dotnet pack uses, as C-Build's -MaxCpuCount: by default 8, or one for each logical processor on
     a machine with fewer.
 
+    .PARAMETER Line
+    Pack only this version line, keeping dependencies on the other lines at the versions in src/Directory.Build.props.
+    Omit this to pack all lines.
+
     .EXAMPLE
     C-Pack
 
     .EXAMPLE
     C-Pack -Suffix trial.1
+
+    .EXAMPLE
+    C-Pack -Line Sql
     #>
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
@@ -32,13 +41,16 @@ function C-Pack {
     param(
         [string]$Suffix = "dev.$(Get-Date -Format 'yyyyMMddHHmmss')",
         [switch]$NoBuild,
-        [ValidateRange(1, [int]::MaxValue)][int]$MaxCpuCount = $script:DefaultMaxCpuCount
+        [ValidateRange(1, [int]::MaxValue)][int]$MaxCpuCount = $script:DefaultMaxCpuCount,
+        [ValidateSet([CompzeVersionLines])][string]$Line
     )
 
     $packagesFolder = Join-Path (Join-Path $script:RepositoryRoot 'artifacts') 'packages'
     if (Test-Path -LiteralPath $packagesFolder) { Remove-Item -LiteralPath $packagesFolder -Recurse -Force }
 
-    dotnet pack $script:SolutionPath --configuration Release --output $packagesFolder "-p:CompzeLocalPackSuffix=$Suffix" (Get-ArgumentsThatKeepABuildToItsShareOfTheMachine -MaxCpuCount $MaxCpuCount) @(if ($NoBuild) { '--no-build' })
+    $buildArguments = Get-ArgumentsThatKeepABuildToItsShareOfTheMachine -MaxCpuCount $MaxCpuCount
+    dotnet pack @buildArguments $script:SolutionPath --configuration Release --output $packagesFolder `
+        "-p:CompzeLocalPackSuffix=$Suffix" "-p:CompzeLocalPackLine=$Line" @(if ($NoBuild) { '--no-build' })
     if ($LASTEXITCODE -ne 0) {
         Write-CommandFailure -Command $PSCmdlet -Message 'Packing failed.'
         return

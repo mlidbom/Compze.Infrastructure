@@ -14,6 +14,8 @@ What the SQL Server, MySQL and PostgreSQL packages share:
 - **Command helpers** in `Compze.Internals.Sql.Common.Commands`.
 - **Database process locks:** locks a process holds in the domain database, with their holders, in
   `Compze.Internals.Sql.Common.ProcessLocks`.
+- **Session-scoped locks** for synchronous work on the connection holding the lock. Get a
+  `ProcessLocks.SessionScopedLock<TConnection>` from the SQL layer's pool and supply the take and release commands.
 - **Test database pools:** what a component needs to know of a domain database a test pool lends, in
   `Compze.Internals.Sql.Common.TestPools`.
 - **Its warnings,** such as of a database call that took two seconds or more, go to Compze.Internals.Logging's `CompzeLogger`.

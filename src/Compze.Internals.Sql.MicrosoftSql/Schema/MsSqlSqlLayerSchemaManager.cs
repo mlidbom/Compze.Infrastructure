@@ -1,5 +1,5 @@
 using Compze.Threading;
-using Compze.Internals.Sql.Common._internal;
+using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.MicrosoftSql._private;
 using Compze.Internals.Sql.MicrosoftSql.Connections;
 
@@ -15,7 +15,7 @@ public class MsSqlSqlLayerSchemaManager
    //Several endpoints joining one domain database create their schemas concurrently - from one process or many - and the
    //scripts' IF-NOT-EXISTS guards are not concurrency-safe DDL. The engine's application lock serializes schema creation
    //across connections and processes. The lock is session-scoped, so a session of the creation's own holds it until it releases
-   //it: see SessionScopedLock.
+   //it. See ProcessLocks.SessionScopedLock.
    const string AcquireSchemaCreationLockSql =
       """
       DECLARE @lockResult int;

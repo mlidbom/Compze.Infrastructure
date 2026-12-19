@@ -14,10 +14,12 @@
   <PropertyGroup Condition="'$(ErrorLog)' == ''">
     <ErrorLog>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', '$(TargetName).sarif')),version=1</ErrorLog>
   </PropertyGroup>
-  <!-- A local trial build: dotnet pack -p:CompzeLocalPackSuffix=trial.1 appends the suffix to each package's version, and so to
-       the versions its packages of this repository depend on, as C-Pack does, so that a consumer can try a build before its
-       release without a version that the release would take. Here, where each project's version is known. -->
-  <PropertyGroup Condition="'$(CompzeLocalPackSuffix)' != ''">
+  <!-- C-Pack gives only the selected lines trial versions. References to other lines retain their release versions,
+       even when the pack builds those dependencies from source. An empty selection means all lines. -->
+  <PropertyGroup Condition="'$(CompzeLocalPackLine)' != '' And '$(CompzeLocalPackLine)' != '$(CompzeVersionLine)'">
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(CompzeLocalPackSuffix)' != '' And '$(IsPackable)' != 'false'">
     <Version Condition="$(Version.Contains('-'))">$(Version).$(CompzeLocalPackSuffix)</Version>
     <Version Condition="!$(Version.Contains('-'))">$(Version)-$(CompzeLocalPackSuffix)</Version>
   </PropertyGroup>

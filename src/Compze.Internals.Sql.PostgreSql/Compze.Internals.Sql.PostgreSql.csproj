@@ -13,9 +13,6 @@
    <ItemGroup>
       <PackageReference Include="Npgsql" Version="9.0.4" />
    </ItemGroup>
-   <ItemGroup>
-      <PackageReference Include="Compze.TypeIdentifiers.Interning.PostgreSql" Version="$(CompzeTypeIdentifiersVersion)" />
-   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
   </ItemGroup>

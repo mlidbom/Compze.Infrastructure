@@ -13,9 +13,6 @@
    <ItemGroup>
       <PackageReference Include="MySqlConnector" Version="2.6.1" />
    </ItemGroup>
-   <ItemGroup>
-      <PackageReference Include="Compze.TypeIdentifiers.Interning.MySql" Version="$(CompzeTypeIdentifiersVersion)" />
-   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
   </ItemGroup>

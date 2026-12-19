@@ -5,6 +5,12 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+- Each SQL layer's connection pool now offers `ProcessLocks.SessionScopedLock<TConnection>`.
+  `SessionScopedLock.Holding` runs synchronous work outside the ambient transaction on the session holding the lock.
+  If taking the lock, doing the work or releasing the lock fails, the session is discarded.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.
