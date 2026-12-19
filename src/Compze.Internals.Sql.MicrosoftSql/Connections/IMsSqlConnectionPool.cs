@@ -1,5 +1,6 @@
 using Compze.Internals.Sql.Common._internal;
 using Compze.Internals.Sql.Common.Connections;
+using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.MicrosoftSql.Commands;
 using Microsoft.Data.SqlClient;
 using Compze.Threading.Tasks;
@@ -45,10 +46,10 @@ public interface IMsSqlConnectionPool : IDbConnectionPool<ICompzeMsSqlConnection
          it.Enlist = false;
       });
 
-   ///<summary>A lock that a session on this pool's database holds, which <paramref name="takeTheLock"/> takes and <paramref name="releaseTheLock"/><br/>
-   /// releases, on sessions from a driver pool of their own, which the server shows as <paramref name="applicationName"/>'s: see<br/>
-   /// <see cref="SessionScopedLock{TConnection}"/>.</summary>
-   internal SessionScopedLock<ICompzeMsSqlConnection> ASessionScopedLock(string applicationName, Action<ICompzeMsSqlConnection> takeTheLock, Action<ICompzeMsSqlConnection> releaseTheLock)
+   ///<summary>A <see cref="SessionScopedLock{TConnection}"/> on this database. Use a distinct <paramref name="applicationName"/> for<br/>
+   /// the sessions' own driver pool. Supply synchronous commands that throw if <paramref name="takeTheLock"/> cannot acquire the lock<br/>
+   /// or <paramref name="releaseTheLock"/> cannot release it. Both run on the same open session as the work.</summary>
+   SessionScopedLock<ICompzeMsSqlConnection> ASessionScopedLock(string applicationName, Action<ICompzeMsSqlConnection> takeTheLock, Action<ICompzeMsSqlConnection> releaseTheLock)
    {
       var sessionsOfTheLock = SessionsThatHoldLocks(applicationName);
       return new(() => ICompzeMsSqlConnection.Create(sessionsOfTheLock), takeTheLock, releaseTheLock);

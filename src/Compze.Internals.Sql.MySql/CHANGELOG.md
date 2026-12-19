@@ -12,6 +12,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `MySqlTypeIdInternerOnTheDomainDatabaseRegistrar.MySqlTypeIdInternerOnTheDomainDatabase()`,
   reference the interning package that supports the domain database directly and call
   `MySqlTypeIdInternerRegistrar.MySqlTypeIdInterner()` instead.
+- `IMySqlConnectionPool.ASessionScopedLock` runs synchronous work on the session holding a lock.
+  Supply the commands that take and release the lock.
 
 ## 0.75.0-alpha
 

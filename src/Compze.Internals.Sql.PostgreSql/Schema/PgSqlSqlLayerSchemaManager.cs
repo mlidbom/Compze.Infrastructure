@@ -1,5 +1,5 @@
 using Compze.Threading;
-using Compze.Internals.Sql.Common._internal;
+using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.PostgreSql._private;
 using Compze.Internals.Sql.PostgreSql.Connections;
 
@@ -20,7 +20,7 @@ public class PgSqlSqlLayerSchemaManager
    //Several endpoints joining one domain database create their schemas concurrently - from one process or many - and the
    //scripts' IF-NOT-EXISTS guards are not concurrency-safe DDL. The engine's advisory lock serializes schema creation
    //across connections and processes. The lock is session-scoped, so a session of the creation's own holds it until it releases
-   //it: see SessionScopedLock.
+   //it. See ProcessLocks.SessionScopedLock.
    //PostgreSQL scopes an advisory lock to the database it is taken in: the same key taken in two databases of one cluster is
    //two locks. So this lock serializes only the endpoints that share one domain database, never unrelated databases in the
    //cluster (verified on PostgreSQL 18, 2026-11-12): a constant key is enough.

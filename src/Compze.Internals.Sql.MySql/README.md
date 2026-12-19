@@ -13,6 +13,8 @@ repository, but it is not a general-purpose SQL library, and its API changes wit
 - **The schema:** each component contributes its tables to the database's one schema-creation batch, with
   `MySqlSchemaContribution(...)`, and `MySqlSqlLayerSchemaManager` creates them before the database's first use.
 - **Database process locks** in the domain database, with `MySqlDatabaseProcessLocks()`.
+- **Session-scoped locks** through `IMySqlConnectionPool.ASessionScopedLock`. Supply the commands that take and release
+  the lock. `SessionScopedLock.Holding` runs your work on the same session.
 
 Applications declare the domain database with Compze.Sql.MySql, `MySqlDomainDatabase(...)`, and take test databases from a
 DbPool with Compze.Sql.MySql.Testing.

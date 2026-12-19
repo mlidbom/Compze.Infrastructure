@@ -1,6 +1,6 @@
 using System.Globalization;
 using Compze.Threading;
-using Compze.Internals.Sql.Common._internal;
+using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.MySql._private;
 using Compze.Internals.Sql.MySql.Connections;
 
@@ -16,7 +16,7 @@ public class MySqlSqlLayerSchemaManager
    //Several endpoints joining one domain database create their schemas concurrently - from one process or many - and the
    //scripts' IF-NOT-EXISTS guards are not concurrency-safe DDL. The engine's named lock serializes schema creation across
    //connections and processes. The lock is session-scoped, so a session of the creation's own holds it until it releases it:
-   //see SessionScopedLock.
+   //see ProcessLocks.SessionScopedLock.
    //The name is scoped to the CURRENT database (DATABASE()): a MySQL GET_LOCK is SERVER-GLOBAL by name, so a constant name
    //would serialize schema creation across every unrelated database on the same server - a needless cross-database bottleneck
    //and a latent deadlock risk. Per-database scoping serializes only the endpoints that actually share one domain database.
