@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-19T21:01:23.853Z
+  modified: 2026-12-19T21:10:56.874Z
 ---
 
 Who uses Compze.Internals' packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -15,7 +15,8 @@ Who uses Compze.Internals' packages (compze-head's handover, read in each consum
   Logging throughout and `Compze.Sql.*.Testing` in its tests. It takes them at one property, `CompzeInternalsVersion`
   in `CompzePackagesFromOtherRepositories.props`, as a minimum. Compze's release that takes the Sql line's breaking
   release for TypeIdentifiers splits it into `CompzeInternalsSqlVersion` and `CompzeInternalsLoggingVersion`
-  (compze-head, 2026-12-19); Serialization will need a third.
+  (compze-head, 2026-12-19). Serialization has a third, `CompzeInternalsSerializationVersion`: Compze's main took the
+  package at 0.77.0-alpha on 2026-12-19 (9e1c5bcf0), and the serializer's source left Compze then.
 - **cloyt-head:** Compze.Sql.MicrosoftSql and .PostgreSql, Compze.Sql.Testing with .MicrosoftSql.Testing and
   .PostgreSql.Testing, and Compze.Internals.Logging.
 - **jastudio-head:** Compze.Internals.Logging.
