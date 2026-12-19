@@ -1,0 +1,180 @@
+# Builds Compze.Internals.slnx and runs every specification: on Linux in the Release configuration, and on Windows in Debug,
+# as Compze.TypeIdentifiers' CI does. Runs on pushes to main and pull requests; a push to another branch starts none:
+# gh workflow run ci.yml --ref <branch> does. A push to main that changes only .aigents, the raigents' roles and memories, starts
+# none either.
+#
+# The Sql specifications run on each database server the job has, with databases a DbPool service lends, which
+# .github/scripts/start-dbpool-service.sh starts: on Linux SQL Server, MySQL and PostgreSQL in service containers, on Windows
+# PostgreSQL and SQL Server LocalDB, which GitHub's image has installed. No MySQL on Windows, as in Compze's CI.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.aigents/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref == 'refs/heads/main' && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "true"
+
+jobs:
+  linux:
+    name: Release on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    # The images Compze's CI uses, from the registries it uses.
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:17
+        env:
+          POSTGRES_PASSWORD: "Development!1"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mysql:
+        image: public.ecr.aws/docker/library/mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: "Development!1"
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping -h localhost"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Development!1"
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Development!1' -C -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P 'Development!1' -Q 'SELECT 1'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Through the C-* commands, as a build and a test run on a developer's machine go: CI checks what they check.
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v7
+
+      # Each test process keeps its idle connections to the databases it returned last, as Compze.DbPool.PostgreSql's and
+      # Compze.DbPool.MySql's driver pools do: the servers' default limits, 100 and 151, leave no room for them. PostgreSQL takes a
+      # new max_connections at a restart, and a service container takes no command, so the setting goes in with ALTER SYSTEM, and
+      # the container restarts. MySQL takes it at once. As in DbPool's and Compze's CI.
+      - name: Raise PostgreSQL's and MySQL's limits of connections
+        shell: bash
+        run: |
+          docker exec "${{ job.services.postgres.id }}" psql -U postgres -c "ALTER SYSTEM SET max_connections = 2000"
+          docker restart "${{ job.services.postgres.id }}"
+          until docker exec "${{ job.services.postgres.id }}" pg_isready -U postgres; do sleep 1; done
+          docker exec "${{ job.services.mysql.id }}" mysql -uroot -p'Development!1' -e "SET PERSIST max_connections = 2000"
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Choose the Sql specifications' sql layers and containers
+        run: |
+          'MsSql:Microsoft', 'MySql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'MySql:Autofac', 'PgSql:Autofac' |
+            Set-Content test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers
+
+      - name: Build
+        run: |
+          ./load-development-commands.ps1
+          C-Build -Configuration Release
+
+      - name: Start the DbPool service
+        shell: bash
+        run: bash .github/scripts/start-dbpool-service.sh MsSql MySql PgSql
+
+      # A test hung for 10 minutes is dumped and ended, so that the run fails with a dump of where it hung.
+      - name: Test
+        run: |
+          ./load-development-commands.ps1
+          C-Test -NoBuild -Configuration Release -DumpHungTestsAfterMinutes 10 -KeepResultsIn TestResults
+
+      - name: The DbPool service's log
+        if: always()
+        shell: bash
+        run: if [ -f "$RUNNER_TEMP/dbpool-service.log" ]; then tail -n 200 "$RUNNER_TEMP/dbpool-service.log"; else echo "No DbPool service ran."; fi
+
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-linux-Release
+          path: TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
+
+  windows:
+    name: Debug on Windows
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '11.0.x'
+
+      - uses: ./.github/actions/postgresql-on-windows
+
+      - uses: ./.github/actions/sql-server-on-windows
+
+      - name: Choose the Sql specifications' sql layers and containers
+        run: |
+          'MsSql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'PgSql:Autofac' |
+            Set-Content test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers
+
+      - name: Build
+        run: |
+          ./load-development-commands.ps1
+          C-Build -Configuration Debug
+
+      - name: Start the DbPool service
+        shell: bash
+        run: bash .github/scripts/start-dbpool-service.sh MsSql PgSql
+
+      # A test hung for 10 minutes is dumped and ended, so that the run fails with a dump of where it hung.
+      - name: Test
+        run: |
+          ./load-development-commands.ps1
+          C-Test -NoBuild -Configuration Debug -DumpHungTestsAfterMinutes 10 -KeepResultsIn TestResults
+
+      - name: The DbPool service's log
+        if: always()
+        shell: bash
+        run: if [ -f "$RUNNER_TEMP/dbpool-service.log" ]; then tail -n 200 "$RUNNER_TEMP/dbpool-service.log"; else echo "No DbPool service ran."; fi
+
+      - name: Upload the test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-windows-Debug
+          path: TestResults/**
+          if-no-files-found: ignore
+          retention-days: 7
