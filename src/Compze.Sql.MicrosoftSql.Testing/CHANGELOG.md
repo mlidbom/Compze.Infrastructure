@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+- The test database API is unchanged. This package now uses the 0.76.0-alpha SQL packages, which no longer
+  bring in Compze.TypeIdentifiers.Interning.MicrosoftSql.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

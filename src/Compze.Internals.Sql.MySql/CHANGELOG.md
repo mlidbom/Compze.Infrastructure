@@ -5,7 +5,7 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.76.0-alpha
 
 - **Breaking.** This package no longer registers the type-id interner or depends on
   Compze.TypeIdentifiers.Interning.MySql. If you called

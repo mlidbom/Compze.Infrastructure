@@ -5,7 +5,7 @@
   <PropertyGroup Label="VersionLines">
     <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.76.0-alpha</CompzeInternalsSerializationVersion>
-    <CompzeInternalsSqlVersion>0.75.0-alpha</CompzeInternalsSqlVersion>
+    <CompzeInternalsSqlVersion>0.76.0-alpha</CompzeInternalsSqlVersion>
   </PropertyGroup>
   <PropertyGroup>
     <CompzeVersionLine>$(MSBuildProjectName.Replace('Compze.Internals.', 'Compze.').Split('.')[1])</CompzeVersionLine>

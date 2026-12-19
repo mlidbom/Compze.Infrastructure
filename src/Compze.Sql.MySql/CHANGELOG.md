@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+- The domain database declaration is unchanged. Compze.Internals.Sql.MySql no longer brings in
+  Compze.TypeIdentifiers.Interning.MySql. If you use the interner, upgrade its backend alongside the SQL packages.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.
