@@ -118,8 +118,7 @@ abstract class ConnectionSource<TConnection, TSettings> : ConnectionSource
    }
 
    ///<summary>The source of a pool of its own on this source's database, whose connections <paramref name="itsSettings"/> name and count, as<br/>
-   /// the server shows them: for operations that commit on their own, outside the ambient transaction, and that may run inside a unit of work,<br/>
-   /// such as the type-id interner's.</summary>
+   /// the server shows them. Operations within a unit of work can use this pool to commit independently of the ambient transaction.</summary>
    ///<remarks>Drawing from the units of work's pool, such an operation, in a unit of work that holds a lock, waits for a connection while units<br/>
    /// of work waiting for that lock hold every one, and all of them wait until the pool times out. A pool of its own holds no connection that a<br/>
    /// unit of work holds.</remarks>

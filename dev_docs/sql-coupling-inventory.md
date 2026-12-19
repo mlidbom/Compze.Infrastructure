@@ -1,5 +1,14 @@
 # Compze.Sql in an fproj of its own: what couples it to Compze
 
+**After the move, 2026-12-19.** The inventory below records the dependencies at extraction. The SQL packages have
+since dropped all three dependencies on Compze.TypeIdentifiers.Interning. Each interning backend now owns its
+registration on the domain database and can depend on the SQL packages without creating a cycle. Compze must
+upgrade both sets of packages together. See
+[Compze.Internals.Sql forgets the type identifiers](cloyt:topic?id=7caab45c47e84114bfabbb659c4b1d5c) and
+[Our interning backends build on Compze.Internals.Sql](cloyt:topic?id=20e7707542674aec86b6c1ebf3fd3f4f).
+
+## At extraction
+
 **What Compze.Sql uses of Compze is small; what Compze uses of Compze.Sql is the problem.** Compze.Sql needs 27 public
 members of three Compze sprojs, all of which copies or small moves can replace, except one process-wide registry it shares
 with the memory image state store. Compze's 12 SQL feature backends reach into Compze.Sql through InternalsVisibleTo
@@ -196,7 +205,7 @@ at exact versions. So the ways out are:
 
 - **The interner's database:** the three `…TypeIdInternerOnTheDomainDatabaseRegistrar` and `…DomainDatabaseOfTheTypeIdInterner`
   make Compze.Sql depend on the type identifiers' fproj. That is no cycle while the interner runs on its own copies; if it
-  is ever to run on Compze.Sql's packages, this wiring moves into Compze first.
+  is to run on Compze.Sql's packages, the wiring has to leave the SQL packages first.
 - **Endpoints:** `NumberOfAnEndpointJoining`, and the declarations' documentation, speak of Compze's endpoints.
 
 ## Specifications

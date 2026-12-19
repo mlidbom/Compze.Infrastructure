@@ -6,7 +6,7 @@ namespace Compze.Internals.Sql.Common._internal;
 
 ///<summary>A lock of the database server's that a database session holds until it releases it or ends, such as SQL Server's application<br/>
 /// lock owned by its session: <see cref="Holding{TResult}"/> runs work holding it, on a session from a driver pool of the lock's own, which it<br/>
-/// gives back once it has released the lock. Each SQL layer's connection pool makes them, such as the type-id interner's write lock.</summary>
+/// gives back once it has released the lock. Each SQL layer's connection pool makes the lock used during schema creation.</summary>
 ///<remarks>A pooled session outlives its connection's disposal, with whatever locks it holds, until the driver hands it out again. So the<br/>
 /// lock is released with a command before the session goes back to the pool, and a session that may still hold it is thrown away instead,<br/>
 /// ending it, which releases it: one whose take, work or release failed, as when the database server ended the session under it. The work's<br/>

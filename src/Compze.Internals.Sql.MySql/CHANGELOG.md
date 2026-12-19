@@ -5,6 +5,14 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Breaking.** This package no longer registers the type-id interner or depends on
+  Compze.TypeIdentifiers.Interning.MySql. If you called
+  `MySqlTypeIdInternerOnTheDomainDatabaseRegistrar.MySqlTypeIdInternerOnTheDomainDatabase()`,
+  reference the interning package that supports the domain database directly and call
+  `MySqlTypeIdInternerRegistrar.MySqlTypeIdInterner()` instead.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

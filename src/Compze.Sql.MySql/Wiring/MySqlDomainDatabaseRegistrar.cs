@@ -13,9 +13,8 @@ public static class MySqlDomainDatabaseRegistrar
 {
    ///<summary>Declares the domain database this endpoint joins: the MySQL database that the connection string named <paramref name="connectionStringName"/><br/>
    /// in the container's <see cref="IConfiguration"/> reaches, <c>ConnectionStrings:<paramref name="connectionStringName"/></c> —<br/>
-   /// the connection pool every sql layer the endpoint registers stores its data through. Each sql layer contributes<br/>
-   /// its own schema, created before the database's first use, and demands the type-id interner it shares with the others itself —<br/>
-   /// this one declaration is all the persistence wiring an endpoint needs before its sql layers register.</summary>
+   /// the connection pool shared by the endpoint's SQL layers. Each layer contributes its own schema.<br/>
+   /// The database creates them together before its first use.</summary>
    ///<remarks>A transaction takes the database's connection as its one durable resource, whose commit is the transaction's decision: the<br/>
    /// database commits once every other participant of the transaction has prepared, and before any is told the outcome. So a<br/>
    /// transaction can't also hold another durable resource, such as another database's connection or a resource manager of your own.<br/>

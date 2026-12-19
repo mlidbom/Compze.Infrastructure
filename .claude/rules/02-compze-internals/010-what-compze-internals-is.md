@@ -39,7 +39,7 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore and Compze.SystemBX of Compze.Utilities,
-  Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers' interning and Compze.DbPool, in the libraries;
+  Compze.Threading, Compze.DependencyInjection and Compze.DbPool, in the libraries;
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
 

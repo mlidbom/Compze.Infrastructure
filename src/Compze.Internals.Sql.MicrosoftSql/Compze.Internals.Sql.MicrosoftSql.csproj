@@ -17,9 +17,6 @@
            Remove it once SqlClient itself depends on a patched version. -->
       <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
    </ItemGroup>
-   <ItemGroup>
-      <PackageReference Include="Compze.TypeIdentifiers.Interning.MicrosoftSql" Version="$(CompzeTypeIdentifiersVersion)" />
-   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
   </ItemGroup>
