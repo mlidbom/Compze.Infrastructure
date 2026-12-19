@@ -1,8 +1,11 @@
 ---
 name: who-is-told-of-an-internals-release
-description: which heads use which Compze.Internals packages, and what each must hear before and after a release
+description: "which heads use which Compze.Internals packages, and what each must hear before and after a release"
 metadata:
+  node_type: memory
   type: project
+  originSessionId: 7002e048-37d4-4d18-8458-28babf192448
+  modified: 2026-12-19T19:40:57.207Z
 ---
 
 Who uses Compze.Internals' packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -16,6 +19,16 @@ Who uses Compze.Internals' packages (compze-head's handover, read in each consum
 - **jastudio-head:** Compze.Internals.Logging.
 - **deskmancer-head:** Compze.Internals.Logging and .Serilog.
 - **None:** DbPool, Utilities, Threading, DI, TypeIdentifiers, Loynks.
+
+**Compze.Internals.Serialization**, coming from Compze in a third version line, Serialization, after Compze releases it
+as 0.76.0-alpha (haigent serialization-goes-to-internals, 2026-12-19):
+
+- **compze-head:** its components build their serializers on it, and Compze.Serialization.Testing, the samples
+  package that stays in Compze, depends on it.
+- **cloyt-head:** directly: `[RemovedMembers]` in 4 files, and the samples package.
+- **jastudio-head:** through the samples package in its specifications.
+- **deskmancer-head:** none directly, once it deletes its 2 declarations.
+- All three also get it through Compze's Tessaging and Teventive packages.
 
 What each needs:
 
