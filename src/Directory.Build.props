@@ -1,0 +1,17 @@
+<Project>
+  <Import Project="$(MSBuildThisFileDirectory)../Directory.Build.props" />
+  <!-- The two version lines (Magnus, 2026-12-19): the Logging line, the packages named Compze.Internals.Logging*, and the Sql
+       line, every other package. Each line's packages share one version, and are released together: Logging is used without
+       the SQL packages, by Deskmancer and JAStudio, while the SQL packages use each other's internals and move in lockstep.
+       C-Prepare-Release -Line raises one line, and .github/scripts/check_the_release.py tells the lines apart as this does. -->
+  <PropertyGroup>
+    <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
+    <CompzeInternalsSqlVersion>0.75.0-alpha</CompzeInternalsSqlVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Compze.Internals.Logging'))">
+    <Version>$(CompzeInternalsLoggingVersion)</Version>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$(MSBuildProjectName.StartsWith('Compze.Internals.Logging'))">
+    <Version>$(CompzeInternalsSqlVersion)</Version>
+  </PropertyGroup>
+</Project>

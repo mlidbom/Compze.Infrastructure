@@ -15,8 +15,8 @@
     <ErrorLog>$([MSBuild]::NormalizePath('$(MSBuildProjectDirectory)', '$(IntermediateOutputPath)', '$(TargetName).sarif')),version=1</ErrorLog>
   </PropertyGroup>
   <!-- A local trial build: dotnet pack -p:CompzeLocalPackSuffix=trial.1 appends the suffix to each package's version, and so to
-       the versions its packages of this repository depend on, as Compze's C-Pack does, so that a consumer can try a build
-       before its release without a version that the release would take. Here, where each project's version is known. -->
+       the versions its packages of this repository depend on, as C-Pack does, so that a consumer can try a build before its
+       release without a version that the release would take. Here, where each project's version is known. -->
   <PropertyGroup Condition="'$(CompzeLocalPackSuffix)' != ''">
     <Version Condition="$(Version.Contains('-'))">$(Version).$(CompzeLocalPackSuffix)</Version>
     <Version Condition="!$(Version.Contains('-'))">$(Version)-$(CompzeLocalPackSuffix)</Version>
