@@ -5,6 +5,12 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.77.0-alpha
+
+- Takes Compze's helpers for `System.Transactions` from the new package Compze.Internals.TransactionsBX, in
+  place of a private copy of them.
+- Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha).
+
 ## 0.76.0-alpha
 
 - Each SQL layer's connection pool now offers `ProcessLocks.SessionScopedLock<TConnection>`.

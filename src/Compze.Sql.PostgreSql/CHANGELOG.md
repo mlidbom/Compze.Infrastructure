@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.PostgreSql now, are in Compze.Internals.Sql.Postgre
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.77.0-alpha
+
+- No code changes. Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha), through
+  Compze.Internals.Sql.Common.
+
 ## 0.76.0-alpha
 
 - **Breaking for applications. Do not upgrade this package to 0.76.0-alpha on its own.** Compze through

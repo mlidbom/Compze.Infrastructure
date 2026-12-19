@@ -5,9 +5,9 @@
   <PropertyGroup Label="VersionLines">
     <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.77.0-alpha</CompzeInternalsSerializationVersion>
-    <CompzeInternalsSqlVersion>0.76.0-alpha</CompzeInternalsSqlVersion>
-    <CompzeInternalsTransactionsBXVersion>0.77.0-alpha</CompzeInternalsTransactionsBXVersion>
-    <CompzeInternalsUnitOfWorkVersion>0.77.0-alpha</CompzeInternalsUnitOfWorkVersion>
+    <CompzeInternalsSqlVersion>0.77.0-alpha</CompzeInternalsSqlVersion>
+    <CompzeInternalsTransactionsBXVersion>0.78.0-alpha</CompzeInternalsTransactionsBXVersion>
+    <CompzeInternalsUnitOfWorkVersion>0.78.0-alpha</CompzeInternalsUnitOfWorkVersion>
   </PropertyGroup>
   <PropertyGroup>
     <!-- refactor: C-Prepare-Release.ps1 and check_the_release.py repeat this rule for finding a package's version line.

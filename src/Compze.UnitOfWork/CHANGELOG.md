@@ -4,6 +4,14 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.78.0-alpha
+
+- **Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure)** from this version on, with no
+  change to its package id. Compze released it up to 0.77.0-alpha.
+- **A unit of work can have a transaction timeout of its own:** `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWorkAsync(action,
+  transactionTimeout)`, for work that runs longer by design, or must end sooner.
+- Requires Compze.Internals.TransactionsBX in place of Compze.Internals.SystemBX.
+
 ## 0.77.0-alpha
 
 - Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha). Upgrade any DI adapters to the same version.
