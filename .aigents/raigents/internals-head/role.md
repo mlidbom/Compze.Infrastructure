@@ -30,7 +30,7 @@ moved out of Compze at 0.75.0-alpha: your first release of each package is above
 
 ## With the other fprojs
 
-- **What Compze.Internals uses:** Utilities, Threading, DependencyInjection, TypeIdentifiers' interning and DbPool;
+- **What Compze.Internals uses:** Utilities, Threading, DependencyInjection, TypeIdentifiers' type map and DbPool;
   their heads tell you before a breaking release of those.
 - **Who uses Compze.Internals:** Compze above all, and applications such as Cloyt. Before each release, tell the heads
   of the fprojs that use a package it releases. A breaking release waits until those it breaks have prepared their
