@@ -38,6 +38,17 @@ which this repository's line and tag record, so my first release of it is 0.78.0
 - **deskmancer-head:** none directly, once it deletes its 2 declarations.
 - All three also get it through Compze's Tessaging and Teventive packages.
 
+**The UnitOfWork line** (Compze.UnitOfWork, and Compze.Internals.UnitOfWork pinned exact to it) and **the TransactionsBX
+line** (Compze.Internals.TransactionsBX) came from Compze; my first release of each is 0.78.0-alpha (2026-12-19).
+Compze.Internals.Sql.Common depends on TransactionsBX from Sql 0.77.0-alpha:
+
+- **compze-head:** all three. Tessaging and Teventive run on the unit of work and its internals' package; Compze uses
+  the transaction helpers throughout.
+- **cloyt-head:** Compze.UnitOfWork, and the transaction helpers directly in 4 files.
+- **jastudio-head, deskmancer-head:** Compze.UnitOfWork.
+- A mix of Compze.UnitOfWork from this repository with an older Compze's Tessaging fails at run time, so its breaking
+  releases go with Compze's release, which the others follow.
+
 What each needs:
 
 - **compze-head, before every release:** whether it breaks anything for Compze or its consumers. A breaking release is
