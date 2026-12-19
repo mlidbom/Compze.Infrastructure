@@ -3,8 +3,8 @@
 Usage:
   python3 check_the_release.py <folder of every package, packed> <release folder to create>
 
-Compze.Internals has two version lines (Magnus, 2026-12-19): Logging, the packages named Compze.Internals.Logging*, and Sql,
-every other package. Each line's packages share one version, CompzeInternals<line>Version in src/Directory.Build.props, and
+Compze.Internals has three version lines (Magnus, 2026-12-19): Logging, the packages named Compze.Internals.Logging*,
+Serialization, the packages named Compze.Internals.Serialization*, and Sql, every other package. Each line's packages share one version, CompzeInternals<line>Version in src/Directory.Build.props, and
 are released together. A line whose packages are all tagged at that version is left out; one whose packages are tagged only
 in part is refused.
 
@@ -31,12 +31,16 @@ import xml.etree.ElementTree as ElementTree
 import zipfile
 
 REPOSITORY = pathlib.Path(__file__).resolve().parents[2]
-LINES = ("Logging", "Sql")
+LINES = ("Logging", "Serialization", "Sql")
 
 
 def line_of(package_id: str) -> str:
     """The version line of a package: as src/Directory.Build.props and C-Prepare-Release tell them apart."""
-    return "Logging" if package_id.startswith("Compze.Internals.Logging") else "Sql"
+    if package_id.startswith("Compze.Internals.Logging"):
+        return "Logging"
+    if package_id.startswith("Compze.Internals.Serialization"):
+        return "Serialization"
+    return "Sql"
 
 
 def local_name(element: ElementTree.Element) -> str:

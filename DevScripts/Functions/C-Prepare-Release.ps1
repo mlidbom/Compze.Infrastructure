@@ -4,8 +4,9 @@ function C-Prepare-Release {
     Raises one version line's version and prepares its packages' changelogs for release.
 
     .DESCRIPTION
-    Run on the work branch after its last merge of main. Compze.Internals has two version lines, in
-    src/Directory.Build.props: Logging, the packages named Compze.Internals.Logging*, and Sql, every other package. Each
+    Run on the work branch after its last merge of main. Compze.Internals has three version lines, in
+    src/Directory.Build.props: Logging, the packages named Compze.Internals.Logging*, Serialization, the packages named
+    Compze.Internals.Serialization*, and Sql, every other package. Each
     line's packages share one version and are released together.
 
     The line's new version must exceed main's version of the line and every release tag of its packages. The next minor
@@ -22,7 +23,7 @@ function C-Prepare-Release {
     packages require Logging at a minimum, the version they were built against.
 
     .PARAMETER Line
-    The version line to raise: Logging or Sql.
+    The version line to raise: Logging, Serialization or Sql.
 
     .PARAMETER Patch
     Raise the patch version for fixes alone. By default the minor version rises and the patch resets to zero.
@@ -42,7 +43,7 @@ function C-Prepare-Release {
     [CmdletBinding(DefaultParameterSetName = 'Raise')]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
     param(
-        [Parameter(Mandatory)][ValidateSet('Logging', 'Sql')][string]$Line,
+        [Parameter(Mandatory)][ValidateSet('Logging', 'Serialization', 'Sql')][string]$Line,
         [Parameter(ParameterSetName = 'Raise')][switch]$Patch,
         [Parameter(ParameterSetName = 'Explicit', Mandatory)][semver]$Version
     )
@@ -54,7 +55,10 @@ function C-Prepare-Release {
 
     # As src/Directory.Build.props and .github/scripts/check_the_release.py tell the lines apart.
     function Test-InTheLine([string]$Package) {
-        $Package.StartsWith('Compze.Internals.Logging', [StringComparison]::Ordinal) -eq ($Line -eq 'Logging')
+        $lineOfThePackage = if ($Package.StartsWith('Compze.Internals.Logging', [StringComparison]::Ordinal)) { 'Logging' }
+                            elseif ($Package.StartsWith('Compze.Internals.Serialization', [StringComparison]::Ordinal)) { 'Serialization' }
+                            else { 'Sql' }
+        $lineOfThePackage -eq $Line
     }
 
     function Get-MainVersion {

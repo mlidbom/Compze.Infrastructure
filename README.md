@@ -1,19 +1,21 @@
 # Compze.Internals
 
-Libraries for building [Compze](https://github.com/mlidbom/Compze) components: Compze's logging, and the SQL its components
-store their data in. "Internals" says what they are developed for, not that other use is forbidden.
+Libraries for building [Compze](https://github.com/mlidbom/Compze) components: Compze's logging, Compze's serializer, and
+the SQL its components store their data in. "Internals" says what they are developed for, not that other use is forbidden.
 
 | Package | What it is |
 |---|---|
 | Compze.Internals.Logging | `CompzeLogger`, the logging Compze's components write through, to the backend the host chooses. |
 | Compze.Internals.Logging.Serilog | A backend that writes Compze's log through Serilog. |
+| Compze.Internals.Serialization | Compze's serializer, on System.Text.Json, which each Compze component that keeps or sends a consumer's types builds its own serializer on: polymorphism through the type map, so renaming a type is free, and domain types as they are. |
 | Compze.Internals.Sql.Common | The building blocks of Compze's SQL backends: connection pools, commands, schema contributions, process locks and test pools. |
 | Compze.Internals.Sql.MicrosoftSql, .MySql and .PostgreSql | Those building blocks on SQL Server, MySQL and PostgreSQL. |
 | Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |
 | Compze.Sql.Testing, Compze.Sql.MicrosoftSql.Testing, .MySql.Testing and .PostgreSql.Testing | Test databases for an application's tests, lent by a [DbPool](https://github.com/mlidbom/Compze.DbPool), such as `PgSqlTestDatabases()`. |
 
 Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
-Their releases up to 0.75.0-alpha, in December 2026, were made from Compze.
+Their releases up to 0.75.0-alpha, and Compze.Internals.Serialization's up to 0.76.0-alpha, in December 2026, were made
+from Compze.
 
 ## Building
 
