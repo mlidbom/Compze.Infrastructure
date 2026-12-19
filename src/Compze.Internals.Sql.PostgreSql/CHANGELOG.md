@@ -10,7 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **Breaking.** This package no longer registers the type-id interner or depends on
   Compze.TypeIdentifiers.Interning.PostgreSql. If you called
   `PgSqlTypeIdInternerOnTheDomainDatabaseRegistrar.PgSqlTypeIdInternerOnTheDomainDatabase()`,
-  reference the interning package that supports the domain database directly and call
+  reference `Compze.Internals.TypeIdentifiers.Interning.PostgreSql` from 0.71.0-alpha,
+  import `Compze.Internals.TypeIdentifiers.Interning.PostgreSql.Wiring` and call
   `PgSqlTypeIdInternerRegistrar.PgSqlTypeIdInterner()` instead.
 - `IPgSqlConnectionPool.ASessionScopedLock` runs synchronous work on the session holding a lock.
   Supply the commands that take and release the lock.

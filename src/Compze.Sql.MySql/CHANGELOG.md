@@ -8,7 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ## 0.76.0-alpha
 
 - The domain database declaration is unchanged. Compze.Internals.Sql.MySql no longer brings in
-  Compze.TypeIdentifiers.Interning.MySql. If you use the interner, upgrade its backend alongside the SQL packages.
+  Compze.TypeIdentifiers.Interning.MySql. If you use the interner, switch to
+  `Compze.Internals.TypeIdentifiers.Interning.MySql` from 0.71.0-alpha alongside this upgrade.
 
 ## 0.75.0-alpha
 

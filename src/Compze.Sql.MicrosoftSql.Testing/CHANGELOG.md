@@ -7,7 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ## 0.76.0-alpha
 
 - The test database API is unchanged. This package now uses the 0.76.0-alpha SQL packages, which no longer
-  bring in Compze.TypeIdentifiers.Interning.MicrosoftSql.
+  bring in Compze.TypeIdentifiers.Interning.MicrosoftSql. If your specifications use the interner directly,
+  reference `Compze.Internals.TypeIdentifiers.Interning.MicrosoftSql` from 0.71.0-alpha.
 
 ## 0.75.0-alpha
 
