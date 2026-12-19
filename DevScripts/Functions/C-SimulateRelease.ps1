@@ -8,7 +8,7 @@ function C-SimulateRelease {
     .github/scripts/check_the_release.py on them. Each must match its version line's version in src/Directory.Build.props,
     and a package to release must have release notes. Any remaining "## Unreleased" section, incorrect dependency on a
     package granting access to its internals or line tagged only in part stops the release. A line whose packages are all
-    tagged at its version is left out, and with both left out there is nothing to release.
+    tagged at its version is left out, and with every line left out there is nothing to release.
 
     The packed packages are left in artifacts/packed. A new release goes in artifacts/release.
 

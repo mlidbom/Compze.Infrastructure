@@ -6,8 +6,8 @@ function C-Prepare-Release {
     .DESCRIPTION
     Run on the work branch after its last merge of main. Compze.Internals has three version lines, in
     src/Directory.Build.props: Logging, the packages named Compze.Internals.Logging*, Serialization, the packages named
-    Compze.Internals.Serialization*, and Sql, every other package. Each
-    line's packages share one version and are released together.
+    Compze.Internals.Serialization*, and Sql, every other package. Each line's packages share one version and are
+    released together.
 
     The line's new version must exceed main's version of the line and every release tag of its packages. The next minor
     and patch versions keep main's prerelease label.

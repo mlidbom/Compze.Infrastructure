@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 
 namespace Compze.Internals.Serialization._private;
@@ -28,4 +29,24 @@ static class CollectionExpressionLists
    /// collection expression, which it is written as where it is written with a <c>$type</c>.</summary>
    internal static IList TheListOfItsItems(object collectionExpressionList) =>
       (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(collectionExpressionList.GetType().GetGenericArguments()), collectionExpressionList)!;
+
+   ///<summary>The lists the compiler makes for a collection expression of one item type, the empty one included: for an empty collection<br/>
+   /// expression targeting a read-only sequence interface, the compiler uses <see cref="Array.Empty{T}"/>.</summary>
+   internal sealed class OfItemType
+   {
+      static readonly MethodInfo ArrayEmpty = typeof(Array).GetMethod(nameof(Array.Empty))!;
+
+      readonly Type _itemType;
+      readonly Array _theEmptyOne;
+
+      internal OfItemType(Type itemType)
+      {
+         _itemType = itemType;
+         _theEmptyOne = (Array)ArrayEmpty.MakeGenericMethod(itemType).Invoke(null, null)!;
+      }
+
+      ///<summary>Whether <paramref name="value"/> is one of the lists the compiler makes for a collection expression of this item type.</summary>
+      internal bool Include(object value) =>
+         ReferenceEquals(value, _theEmptyOne) || CollectionExpressionLists.Include(value.GetType()) && value.GetType().GetGenericArguments()[0] == _itemType;
+   }
 }

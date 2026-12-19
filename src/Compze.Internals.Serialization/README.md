@@ -36,7 +36,7 @@ newer version of another process may have written, such as a received tevent, sk
 
 ## C# union members
 
-Declare a member or collection item as its C# union type. Compze's serializer writes the active value's canonical `TypeId` in `$type` and serialize the value itself in `$value`. For example, a `Destination(StreetAddress, CollectAtDepot)` has these representations.
+Declare a member or collection item as its C# union type. Compze's serializer writes the active value's canonical `TypeId` in `$type` and serializes the value itself in `$value`. For example, a `Destination(StreetAddress, CollectAtDepot)` has these representations.
 
 ```json
 {"$type":"61757900-fd80-45c1-8c31-e33e1db5ab01, 0","$value":{"Street":"High Street"}}

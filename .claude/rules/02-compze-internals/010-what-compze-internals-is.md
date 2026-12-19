@@ -1,10 +1,10 @@
 # What Compze.Internals is, and how this repository is laid out
 
 Libraries for building Compze components, of the Compze family: Compze's logging, Compze's serializer, and the SQL its
-components store their data in. "Internals" says what they are developed for, not that other use is forbidden: "It is a disclaimer, not a
-prohibition" (Magnus, 2026-12-19). They lived in Compze's repository and moved here with their history on 2026-12-19, at
-0.75.0-alpha, and the serializer followed, at 0.76.0-alpha, so that they release on their own cadence, verified by their own specifications. Compze consumes them as
-packages, and so do Cloyt, Deskmancer and JAStudio.
+components store their data in. "Internals" says what they are developed for, not that other use is forbidden: "It is a
+disclaimer, not a prohibition" (Magnus, 2026-12-19). They lived in Compze's repository and moved here with their history
+on 2026-12-19, at 0.75.0-alpha, and the serializer followed, at 0.76.0-alpha, so that they release on their own cadence,
+verified by their own specifications. Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster

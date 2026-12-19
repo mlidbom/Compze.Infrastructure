@@ -4,9 +4,9 @@ Usage:
   python3 check_the_release.py <folder of every package, packed> <release folder to create>
 
 Compze.Internals has three version lines (Magnus, 2026-12-19): Logging, the packages named Compze.Internals.Logging*,
-Serialization, the packages named Compze.Internals.Serialization*, and Sql, every other package. Each line's packages share one version, CompzeInternals<line>Version in src/Directory.Build.props, and
-are released together. A line whose packages are all tagged at that version is left out; one whose packages are tagged only
-in part is refused.
+Serialization, the packages named Compze.Internals.Serialization*, and Sql, every other package. Each line's packages
+share one version, CompzeInternals<line>Version in src/Directory.Build.props, and are released together. A line whose
+packages are all tagged at that version is left out; one whose packages are tagged only in part is refused.
 
 Every package must match its line's version and have release notes, with no Unreleased sections left. Dependencies on
 packages granting access to their internals must use exact versions. Directory.Build.targets relies on undocumented NuGet
