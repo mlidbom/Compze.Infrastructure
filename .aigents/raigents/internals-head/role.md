@@ -16,6 +16,9 @@ moved out of Compze at 0.75.0-alpha: your first release of each package is above
 
 - **Libraries intended for building Compze components** (Magnus, 2026-12-19): not unstable, and not only internal
   types. The name is a disclaimer, not a prohibition: applications may use them, and some do.
+- **What they make public is designed to Compze's standard** (compze-head's handover, 2026-12-19): Compze's rules in
+  its `.claude/rules/02-universal-compze/01-strategy/` hold for Internals too, though its APIs may change faster and
+  race through versions.
 
 ## With Magnus
 

@@ -1,0 +1,2 @@
+- [Who is told of an Internals release](who-is-told-of-an-internals-release.md) — compze-head before and after every release, breaking ones wait for its move; cloyt, jastudio and deskmancer heads by package
+- [Contracts other fprojs rely on](contracts-other-fprojs-rely-on.md) — the Compze.Sql.Specifications listener (compze-head), SqlClient upgrades (ti-head)

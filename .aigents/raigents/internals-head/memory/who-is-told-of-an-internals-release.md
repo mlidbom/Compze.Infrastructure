@@ -1,0 +1,32 @@
+---
+name: who-is-told-of-an-internals-release
+description: which heads use which Compze.Internals packages, and what each must hear before and after a release
+metadata:
+  type: project
+---
+
+Who uses Compze.Internals' packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
+2026-12-19):
+
+- **compze-head:** every package. Compze's 12 SQL backends are the only users of `Compze.Internals.Sql.*`; it uses
+  Logging throughout and `Compze.Sql.*.Testing` in its tests. It takes them at one property, `CompzeInternalsVersion`
+  in `CompzePackagesFromOtherRepositories.props`, as a minimum.
+- **cloyt-head:** Compze.Sql.MicrosoftSql and .PostgreSql, Compze.Sql.Testing with .MicrosoftSql.Testing and
+  .PostgreSql.Testing, and Compze.Internals.Logging.
+- **jastudio-head:** Compze.Internals.Logging.
+- **deskmancer-head:** Compze.Internals.Logging and .Serilog.
+- **None:** DbPool, Utilities, Threading, DI, TypeIdentifiers, Loynks.
+
+What each needs:
+
+- **compze-head, before every release:** whether it breaks anything for Compze or its consumers. A breaking release is
+  published only once compze-head has Compze's move prepared, and Compze releases right after it; the other heads hold
+  in between, since NuGet's 0.x ranges let a consumer mix versions and fail at run time (the BX rename, 2026-12-14).
+  My releases go before Compze's in the release order: agree the details with compze-head.
+- **compze-head, after:** when the shared feed serves it. Compze's next release raises `CompzeInternalsVersion` and its
+  notice names it.
+- **cloyt-head, jastudio-head, deskmancer-head:** told by me before and after, only those that use a released package.
+  They raise their pins together with Compze, to the version Compze's notice names.
+
+Read the consumers' package files again before telling anyone, since this list changes. See also
+[[contracts-other-fprojs-rely-on]].
