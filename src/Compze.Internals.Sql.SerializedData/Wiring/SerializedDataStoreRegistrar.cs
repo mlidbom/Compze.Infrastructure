@@ -19,8 +19,8 @@ public static class SerializedDataStoreRegistrar
       /// that the database's serialized data is at the versions the container's build declares, and registers the<br/>
       /// <see cref="ISerializedDataMigrator"/> that migrates the data of every registered store.</summary>
       ///<remarks>Every SQL layer of a Compze store that serializes a consumer's types calls it, where it contributes its tables to the<br/>
-      /// database's schema, also before its migrator can migrate anything, in which case the migrator refuses every migration. A<br/>
-      /// container none of whose stores calls it is not checked, and has no <see cref="ISerializedDataMigrator"/>.</remarks>
+      /// database's schema. A store that can't be migrated yet registers a migrator that refuses every migration. A container none of<br/>
+      /// whose stores calls it is not checked, and has no <see cref="ISerializedDataMigrator"/>.</remarks>
       ///<remarks>The container must declare its domain database first, such as with <c>PgSqlDomainDatabase(...)</c>, and have an<br/>
       /// <see cref="ITypeMap"/>: the assemblies it maps types of are those whose versions it checks.</remarks>
       ///<param name="migrator">The store's migrator, registered as a member of a set: <c>Singleton.ForSet&lt;ISerializedDataStoreMigrator&gt;().CreatedBy(...)</c>.</param>
