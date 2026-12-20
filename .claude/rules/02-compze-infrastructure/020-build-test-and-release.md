@@ -54,13 +54,13 @@ is available. Its memory keeps track of which fprojs use each package.
 Between releases, a change writes what it changes for a consumer under `## Unreleased`, at the top of each changed
 package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version, keeping the notes.
 
-1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as
-   `-Line Sql`, raises the line's version, minor by default, `-Patch` for fixes alone, and gives
-   each of its packages' CHANGELOG.md a heading `## <version>`. A line that main doesn't have yet keeps the version the
-   branch gives it, as its first release. A Sql release that needs something new in Logging or TransactionsBX releases
-   that line too, and so does a UnitOfWork release that needs something new in TransactionsBX, and a Serialization
-   release that needs something new in SerializedData: prepare both lines. Under each heading, write what changed for a
-   consumer of that package, and review each "No code changes." Commit.
+1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as `-Line Sql`,
+   raises the line's version, minor by default, `-Patch` for fixes alone, and gives each of its packages' CHANGELOG.md a
+   heading `## <version>`. A line that main doesn't have yet, or none of whose packages has a release tag, keeps the
+   version the branch gives it, as its first release. A Sql release that needs something new in Logging or
+   TransactionsBX releases that line too, and so does a UnitOfWork release that needs something new in TransactionsBX,
+   and a Serialization release that needs something new in SerializedData: prepare both lines. Under each heading, write
+   what changed for a consumer of that package, and review each "No code changes." Commit.
 2. **Check it as publishing will:** `C-SimulateRelease` packs every package and runs
    `.github/scripts/check_the_release.py` on them. It shows which packages the release publishes, and their notes.
 3. **Verify:** push the branch, then `C-Verify-ReleaseCommit`, which runs CI on the pushed commit and requires it to pass
