@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 - **Reading data stored at earlier serialized data versions:** `ICompzeSerializer.At(versions, typeMap, rules)` and
   `ICompzeSerializer.SkippingUnknownMembersAt(versions, typeMap)` read and write each type as it was serialized at
