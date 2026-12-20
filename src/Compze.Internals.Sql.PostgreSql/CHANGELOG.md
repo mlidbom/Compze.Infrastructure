@@ -5,6 +5,11 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Cancelling a connection during the TLS handshake now gives you `System.OperationCanceledException` with your token.
+  The original `Npgsql.NpgsqlException` is its inner exception. A failed handshake still reports the driver failure.
+
 ## 0.80.0-alpha
 
 - No code changes.

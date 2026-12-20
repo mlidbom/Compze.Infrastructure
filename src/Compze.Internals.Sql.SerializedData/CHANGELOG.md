@@ -4,6 +4,12 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- If you cancel the opening of a migration connection, `ISerializedDataMigrator.GetDatabaseVersionsAsync` and
+  `ISerializedDataMigrator.MigrateAsync` report `System.OperationCanceledException` with your token, including during
+  a PostgreSQL TLS handshake.
+
 ## 0.80.0-alpha
 
 - Requires Compze.Internals.Serialization 0.79.0-alpha or later and Compze.TypeIdentifiers 0.72.0-alpha or later,

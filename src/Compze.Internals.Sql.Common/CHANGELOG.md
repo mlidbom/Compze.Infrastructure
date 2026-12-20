@@ -5,6 +5,12 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- An asynchronous connection open cancelled by the caller now throws `System.OperationCanceledException` with the caller's
+  token even when the driver wraps the cancellation or omits the token. This covers ordinary connections, process locks
+  and migrations. An unrelated connection failure still reaches the caller unchanged.
+
 ## 0.80.0-alpha
 
 - No code changes.

@@ -74,28 +74,39 @@ abstract class ConnectionSource<TConnection, TSettings> : ConnectionSource
 
    ///<summary><see cref="Open"/>, for a caller that awaits it: a test database pool's reservation, a call across the network, holds no thread of<br/>
    /// the caller's.</summary>
-   ///<remarks>A lookup of the server's host name that <paramref name="cancellationToken"/> cancels throws an <see cref="OperationCanceledException"/><br/>
-   /// for it, also where .NET reports the cancelled lookup as a <see cref="SocketException"/>: see <see cref="IsACancelledNameLookup"/>.</remarks>
+   ///<remarks>When <paramref name="cancellationToken"/> cancels the open, the caller gets an <see cref="OperationCanceledException"/><br/>
+   /// carrying that token, even when the driver wraps the cancellation or omits the token.</remarks>
    internal async Task<TConnection> OpenAsync(CancellationToken cancellationToken)
    {
+      var startedAt = Stopwatch.GetTimestamp();
+      TConnection connection;
       try
       {
-         var startedAt = Stopwatch.GetTimestamp();
-         var connection = await OpenCoreAsync(cancellationToken).caf();
-         LongDatabaseWaits.SayIfTheOpenTookLong(startedAt, connection);
-         return connection;
+         connection = await OpenCoreAsync(cancellationToken).caf();
       }
-      //hack: .NET on Windows can report a name lookup that a cancellation ended as a SocketException rather than as a cancellation. See
-      //   windows-cancelled-name-lookup-is-a-socket-exception in dev_docs/hacks-and-fragile-ways.md.
-      catch(SocketException failure) when(cancellationToken.IsCancellationRequested && IsACancelledNameLookup(failure))
+      catch(Exception failure) when(cancellationToken.IsCancellationRequested && NeedsCancellationTranslation(failure, cancellationToken))
       {
          throw new OperationCanceledException(failure.Message, failure, cancellationToken);
       }
+
+      LongDatabaseWaits.SayIfTheOpenTookLong(startedAt, connection);
+      return connection;
    }
 
-   ///<summary>Opens a connection the way this source does, for <see cref="OpenAsync"/>, which reports a cancelled name lookup as a cancellation,<br/>
-   /// and says so when the open takes long.</summary>
+   ///<summary>Opens a connection the way this source does. <see cref="OpenAsync"/> reports cancellations and logs long waits.</summary>
    protected abstract Task<TConnection> OpenCoreAsync(CancellationToken cancellationToken);
+
+   ///<summary>SqlClient can cancel the task without the caller's token. Npgsql wraps a cancelled TLS handshake in a<br/>
+   /// <see cref="DbException"/>. A concurrent cancellation alone says nothing about why a connection failed.</summary>
+   static bool NeedsCancellationTranslation(Exception failure, CancellationToken cancellationToken) =>
+      failure switch
+      {
+         OperationCanceledException cancelled => cancelled.CancellationToken != cancellationToken,
+         DbException driver                   => DriverFailures.In<OperationCanceledException>(driver).Any(),
+         //hack: Windows can report a cancelled host name lookup as a Sockets.SocketException with WSA_E_CANCELLED.
+         SocketException socket               => IsACancelledNameLookup(socket),
+         _                                    => false
+      };
 
    ///<summary>Whether <paramref name="failure"/> is Windows' WSA_E_CANCELLED, 10111: how Windows ends a name lookup that a cancellation ended.</summary>
    ///<remarks>.NET reports it as a cancellation, unless the cancellation came just as the lookup started: then .NET ends the lookup before it<br/>
