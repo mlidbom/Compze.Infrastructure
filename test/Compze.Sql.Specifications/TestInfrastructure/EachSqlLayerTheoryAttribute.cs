@@ -3,6 +3,10 @@ using Compze.xUnitMatrix;
 
 // ReSharper disable ExplicitCallerInfoArgument
 
+//refactor: This attribute, SqlLayer, Container, the combinations file's example and the target that makes it from the example are
+//   copies of Compze.Sql.InternalSpecifications' own. A test-infrastructure sproj that both specification projects reference would hold
+//   them once.
+
 namespace Compze.Sql.Specifications.TestInfrastructure;
 
 ///<summary>Runs a fact once for each combination that the combinations file lists: the sql layer it runs on, and the dependency injection<br/>
