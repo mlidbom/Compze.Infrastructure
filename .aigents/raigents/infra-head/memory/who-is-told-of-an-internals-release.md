@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-20T10:44:27.512Z
+  modified: 2026-12-20T14:06:01.295Z
 ---
 
 Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -39,7 +39,7 @@ which this repository's line and tag record, so my first release of it is 0.78.0
   package that stays in Compze, depends on it.
 - **cloyt-head:** directly: `[RemovedMembers]` in 4 files, and the samples package.
 - **jastudio-head:** through the samples package in its specifications.
-- **deskmancer-head:** none directly, once it deletes its 2 declarations.
+- **deskmancer-head:** directly: its `Directory.Packages.props` references the package (seen 2026-12-20).
 - All three also get it through Compze's Tessaging and Teventive packages.
 
 **The SerializedData line** (Compze.SerializedData), new on 2026-12-20, first released at 0.1.0-alpha with
