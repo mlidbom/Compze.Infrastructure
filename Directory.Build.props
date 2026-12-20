@@ -15,14 +15,14 @@
     <CompzeUnitVersion>0.8.0</CompzeUnitVersion>
     <CompzeSystemBXVersion>0.7.0-beta</CompzeSystemBXVersion>
     <CompzeMustVersion>0.20.0</CompzeMustVersion>
-    <CompzeXUnitVersion>0.17.0-beta</CompzeXUnitVersion>
+    <CompzeXUnitVersion>0.18.0-beta</CompzeXUnitVersion>
     <!-- mlidbom/Compze.Threading -->
     <CompzeThreadingVersion>0.30.0</CompzeThreadingVersion>
     <CompzeThreadingTestingVersion>0.29.0-alpha</CompzeThreadingTestingVersion>
     <!-- mlidbom/Compze.DependencyInjection: one version for all its packages. -->
     <CompzeDependencyInjectionVersion>0.71.0-alpha</CompzeDependencyInjectionVersion>
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->
-    <CompzeTypeIdentifiersVersion>0.72.0-alpha</CompzeTypeIdentifiersVersion>
+    <CompzeTypeIdentifiersVersion>0.73.0-alpha</CompzeTypeIdentifiersVersion>
     <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->
     <CompzeDbPoolVersion>0.41.0-alpha</CompzeDbPoolVersion>
   </PropertyGroup>

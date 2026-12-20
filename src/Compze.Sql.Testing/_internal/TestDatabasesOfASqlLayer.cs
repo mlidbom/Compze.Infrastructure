@@ -8,7 +8,7 @@ namespace Compze.Sql.Testing._internal;
 
 ///<summary>How a SQL layer's testing package installs a root container's test databases from a DbPool, which supply the root's named domain<br/>
 /// databases and those of its clones: through the SQL layer's pool, which <paramref name="createPool"/> creates for a reservation length and a<br/>
-/// <see cref="CommitDurability"/>, such as <c>IDbPool.MsSql()</c>,<br/>
+/// <see cref="CommitDurability"/>, such as <c>IDbPool.NewMsSql()</c>,<br/>
 /// the connection settings its package gives a database, with <paramref name="withConnectionSettings"/>, its <c>WithConnectionSettings</c>,<br/>
 /// and the driver's clearing of its pool of a connection's connection string, <paramref name="clearTheDriversPoolOf"/>, such as<br/>
 /// <c>SqlConnection.ClearPool</c>.</summary>
@@ -27,7 +27,7 @@ sealed class TestDatabasesOfASqlLayer<TConnection, TSettings>(Func<TimeSpan?, Co
    /// for the disk as <paramref name="durability"/> says, and its connections opened with <paramref name="connectionSettings"/>, if any.</summary>
    internal IComponentRegistrar RegisterReservingEachDatabase(IComponentRegistrar registrar, TimeSpan? reservationLength, TestDatabaseSchemas schemas, Action<TSettings>? connectionSettings,
                                                               CommitDurability durability) =>
-      Register(registrar, reservationLength, durability, (pool, reservationName) => pool.DatabaseFor(reservationName),
+      Register(registrar, reservationLength, durability, (pool, reservationName) => pool.GetDatabase(reservationName),
                declareSchemas: schemas == TestDatabaseSchemas.CreatedByPool ? pool => pool.DeclareSchema : null,
                connectionSettings);
 
@@ -38,20 +38,20 @@ sealed class TestDatabasesOfASqlLayer<TConnection, TSettings>(Func<TimeSpan?, Co
    internal IComponentRegistrar RegisterJoiningTheDatabaseOfAnotherProcess(IComponentRegistrar registrar, string databaseName, SharedReservation sharedReservation, Action<TSettings>? connectionSettings,
                                                                           CommitDurability durability) =>
       Register(registrar, reservationLength: null, durability,
-               (pool, reservationName) => reservationName == databaseName ? pool.DatabaseFor(sharedReservation) : pool.DatabaseFor(reservationName),
+               (pool, reservationName) => reservationName == databaseName ? pool.GetDatabase(sharedReservation) : pool.GetDatabase(reservationName),
                declareSchemas: null,
                connectionSettings);
 
    IComponentRegistrar Register(IComponentRegistrar registrar,
                                 TimeSpan? reservationLength,
                                 CommitDurability durability,
-                                Func<IDbPool<TConnection>, string, IReservedDatabase<TConnection>> databaseFor,
+                                Func<IDbPool<TConnection>, string, IReservedDatabase<TConnection>> getDatabase,
                                 Func<IDbPool<TConnection>, Action<string, IReadOnlyList<string>>>? declareSchemas,
                                 Action<TSettings>? connectionSettings)
    {
       return PooledDatabases.Register<TConnection, IDbPool<TConnection>, IDbPool>(registrar,
                                                                                  () => _createPool(reservationLength, durability),
-                                                                                 pool => reservationName => SourceOf(databaseFor(pool, reservationName)),
+                                                                                 pool => reservationName => SourceOf(getDatabase(pool, reservationName)),
                                                                                  declareSchemas);
 
       ConnectionSource SourceOf(IReservedDatabase<TConnection> database)

@@ -73,7 +73,7 @@ sealed class DomainDatabaseOnTheCurrentSqlLayer : IAsyncDisposable
    internal IDependencyInjectionContainer Container { get; }
 
    ///<summary>The database the container's test database pool holds for it, as the pool gives it.</summary>
-   internal IReservedDatabase ReservedDatabase => Container.RootResolver.Resolve<IDbPool>().DatabaseFor(_databaseName);
+   internal IReservedDatabase ReservedDatabase => Container.RootResolver.Resolve<IDbPool>().GetDatabase(_databaseName);
 
    ///<summary>The name the database server knows the database by: the name of the database that the test database pool holds for it.</summary>
    internal async Task<string> NameOnTheServerAsync()

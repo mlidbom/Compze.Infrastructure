@@ -14,7 +14,7 @@ public class A_throw_on_reentrancy_async_lock
 {
    [XF] public void Locked_enters_once_the_other_flow_releases_the_lock() => EveryThreadPoolThreadHeld.Run(() =>
    {
-      var asyncLock = IThrowOnReentrancyAsyncLock.WithDefaultTimeout();
+      var asyncLock = IThrowOnReentrancyAsyncLock.New();
       var inside = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
       var holder = new CallOnAThreadOfItsOwn<bool>(() =>
       {

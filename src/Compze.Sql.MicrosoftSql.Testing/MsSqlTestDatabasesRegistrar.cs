@@ -15,7 +15,7 @@ public static class MsSqlTestDatabasesRegistrar
    {
       ///<summary>Reserves SQL Server databases for named domain database declarations in this root and its clones, from the DbPool service<br/>
       /// the test project's build property <c>CompzeDbPoolService</c> names, else the one on this machine. Uses the default reservation length<br/>
-      /// of <c>IDbPool.MsSql()</c>.</summary>
+      /// of <c>IDbPool.NewMsSql()</c>.</summary>
       ///<remarks>Call on the root before any named domain database declaration, such as <see cref="Compze.Sql.MicrosoftSql.Wiring.MsSqlDomainDatabaseRegistrar.MsSqlDomainDatabase(IComponentRegistrar, string)"/>.
       /// A later selection throws during registration. Dispose the root after its clones.</remarks>
       ///<param name="schemas">Whether the pool sets the databases' schemas up, or leaves them to their users, as production does.</param>
@@ -46,7 +46,7 @@ public static class MsSqlTestDatabasesRegistrar
       /// their schemas, as production does. Dispose the root before the other process's pool.</summary>
       ///<remarks>Call on the root before the named domain database's declaration, <see cref="Compze.Sql.MicrosoftSql.Wiring.MsSqlDomainDatabaseRegistrar.MsSqlDomainDatabase(IComponentRegistrar, string)"/>.</remarks>
       ///<param name="databaseName">The name of the named domain database that uses the shared one.</param>
-      ///<param name="sharedReservation">The reservation the other process's database shares, as its <c>SharedWithAnotherProcess()</c> gives it.</param>
+      ///<param name="sharedReservation">The reservation returned by <see cref="IReservedDatabase.ShareReservation"/> in the other process.</param>
       ///<param name="connectionSettings">Settings of the driver's for the connections to the database, such as a <c>Max Pool Size</c>, set on its<br/>
       /// empty connection string builder. The pool decides the server, the database and the login.</param>
       ///<param name="durability">Whether a commit to the databases returns before or after the server has it on disk: the durability the<br/>
@@ -56,5 +56,5 @@ public static class MsSqlTestDatabasesRegistrar
          TestDatabases.RegisterJoiningTheDatabaseOfAnotherProcess(@this, databaseName, sharedReservation, connectionSettings, durability);
    }
 
-   static readonly TestDatabasesOfASqlLayer<SqlConnection, SqlConnectionStringBuilder> TestDatabases = new(IDbPool.MsSql, (database, settings) => database.WithConnectionSettings(settings), SqlConnection.ClearPool);
+   static readonly TestDatabasesOfASqlLayer<SqlConnection, SqlConnectionStringBuilder> TestDatabases = new(IDbPool.NewMsSql, (database, settings) => database.WithConnectionSettings(settings), SqlConnection.ClearPool);
 }

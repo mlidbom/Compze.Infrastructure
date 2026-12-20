@@ -5,7 +5,7 @@ namespace Compze.Internals.Sql.Common._private.SystemBX.ThreadingBX.Async;
 
 sealed class AsyncLockTimeoutException : Exception
 {
-   readonly IAwaitableMonitor _monitor = IAwaitableMonitor.WithDefaultTimeout();
+   readonly IAwaitableMonitor _monitor = IAwaitableMonitor.New();
    readonly WaitTimeout _timeToWaitForOwningThreadStacktrace;
    string? _blockingThreadStacktrace;
 

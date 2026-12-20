@@ -17,7 +17,7 @@ public class ThrowOnReentrancyAsyncLock_specification
    {
       [XF] public async Task cancelling_a_waiter_leaves_the_holder_and_the_next_contender_their_turns()
       {
-         var asyncLock = IThrowOnReentrancyAsyncLock.WithDefaultTimeout();
+         var asyncLock = IThrowOnReentrancyAsyncLock.New();
          var release = IThreadGate.NewClosed(WaitTimeout.Seconds(10));
          var holder = asyncLock.LockedAsync(release.AwaitPassThroughAsync);
          await release.AwaitQueueLengthEqualToAsync(1);
@@ -40,7 +40,7 @@ public class ThrowOnReentrancyAsyncLock_specification
       }
    }
 
-   readonly IThrowOnReentrancyAsyncLock _lock = IThrowOnReentrancyAsyncLock.WithDefaultTimeout();
+   readonly IThrowOnReentrancyAsyncLock _lock = IThrowOnReentrancyAsyncLock.New();
 
    public class Taken_by_one_flow : ThrowOnReentrancyAsyncLock_specification
    {

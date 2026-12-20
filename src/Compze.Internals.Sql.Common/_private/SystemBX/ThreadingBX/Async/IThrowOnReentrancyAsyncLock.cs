@@ -19,7 +19,7 @@ namespace Compze.Internals.Sql.Common._private.SystemBX.ThreadingBX.Async;
 ///<remarks>The cancellation token cancels acquisition. Once admitted, the action runs to completion.</remarks>
 interface IThrowOnReentrancyAsyncLock
 {
-   static IThrowOnReentrancyAsyncLock WithDefaultTimeout() => new ThrowOnReentrancyAsyncLock(LockTimeout.Default);
+   static IThrowOnReentrancyAsyncLock New() => New(LockTimeout.Default);
    static IThrowOnReentrancyAsyncLock New(LockTimeout timeout) => new ThrowOnReentrancyAsyncLock(timeout);
 
    Task<Unit> LockedAsync(Func<Task> lockedAction, CancellationToken cancellationToken = default);

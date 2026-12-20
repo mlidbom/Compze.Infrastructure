@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 using Compze.Must;
-using Compze.Threading.Tasks;
 using Compze.xUnitBDD;
 
 namespace Compze.Infrastructure.Tests.CodePolicies;
@@ -13,7 +12,6 @@ namespace Compze.Infrastructure.Tests.CodePolicies;
 /// <see cref="ValueTask{TResult}"/>, every overload, the one for the <see cref="IAsyncDisposable"/> of an <c>await using</c>, and those<br/>
 /// for what an <c>await foreach</c> enumerates: of an <see cref="IAsyncEnumerable{T}"/>, and of the<br/>
 /// <see cref="System.Runtime.CompilerServices.ConfiguredCancelableAsyncEnumerable{T}"/> that its <c>WithCancellation</c> gives.</summary>
-///<remarks>Which libraries: every one, since every library of this repository depends on Compze.Threading.</remarks>
 ///<remarks>Why: <c>ConfigureAwait(false)</c> only declines to resume on a captured <see cref="SynchronizationContext"/>, so the code<br/>
 /// after the await still runs on whatever thread completed the task, which may be a thread outside the thread pool whose owner never<br/>
 /// meant to run it. caf resumes on the thread pool. CA2007 flags an await configured by nothing, but accepts<br/>
@@ -53,17 +51,6 @@ public static partial class AwaitThroughCafPolicy
          ]);
    }
 
-   ///<summary>caf's own awaitables, which are built on the BCL's configured awaiters: each calls ConfigureAwait once, as it is<br/>
-   /// constructed.</summary>
-   static readonly IReadOnlySet<Type> CafsAwaitables = new HashSet<Type>
-   {
-      typeof(TaskAwaitableResumingOnTheThreadPool),
-      typeof(TaskAwaitableResumingOnTheThreadPool<>),
-      typeof(ValueTaskAwaitableResumingOnTheThreadPool),
-      typeof(ValueTaskAwaitableResumingOnTheThreadPool<>),
-      typeof(AsyncEnumerableResumingOnTheThreadPool<>)
-   };
-
    ///<summary>The types whose ConfigureAwait methods caf replaces, each of them: the tasks', the one of what <c>WithCancellation</c><br/>
    /// gives an <c>await foreach</c>, and <see cref="TaskAsyncEnumerableExtensions"/>' for an <c>await using</c> and an<br/>
    /// <c>await foreach</c>.</summary>
@@ -76,8 +63,7 @@ public static partial class AwaitThroughCafPolicy
 
    static List<string> CallsToAConfigureAwaitThatCafReplacesIn(IEnumerable<Type> types) =>
    [
-      .. types.Where(type => !CafsAwaitables.Contains(type))
-              .SelectMany(type => type.GetMethods(DeclaredByTheType).Concat<MethodBase>(type.GetConstructors(DeclaredByTheType)))
+      .. types.SelectMany(type => type.GetMethods(DeclaredByTheType).Concat<MethodBase>(type.GetConstructors(DeclaredByTheType)))
               .SelectMany(method => method.MethodsItsBodyCalls()
                                           .Where(IsAConfigureAwaitThatCafReplaces)
                                           .Select(configureAwait => $"{method.TypeAndMemberItWasWrittenIn()} calls {configureAwait.ReadableSignature()}"))

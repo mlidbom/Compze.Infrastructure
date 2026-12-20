@@ -150,7 +150,7 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
    ///<summary>Deletes every row of every table of the database, as a test database pool empties a database it lends again.</summary>
    protected async Task DeleteEveryRowAsync()
    {
-      await using var connection = await _root.RootResolver.Resolve<IDbPool>().DatabaseFor(DatabaseName).OpenConnectionAsync(CancellationToken.None);
+      await using var connection = await _root.RootResolver.Resolve<IDbPool>().GetDatabase(DatabaseName).OpenConnectionAsync(CancellationToken.None);
       foreach(var table in await ReadAsync(connection, SelectTheTables))
       {
          await using var delete = connection.CreateCommand();
@@ -164,7 +164,7 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
    ///<summary>Reads the store's rows directly, even when a failed migration has left the database marked and no new container can use it.</summary>
    protected async Task<IReadOnlyList<string>> StoredJsonInIdOrderAsync()
    {
-      await using var connection = await _root.RootResolver.Resolve<IDbPool>().DatabaseFor(DatabaseName).OpenConnectionAsync(CancellationToken.None);
+      await using var connection = await _root.RootResolver.Resolve<IDbPool>().GetDatabase(DatabaseName).OpenConnectionAsync(CancellationToken.None);
       return await ReadAsync(connection, $"SELECT Json FROM {TheSpecificationsStore.TableName} ORDER BY Id");
    }
 
