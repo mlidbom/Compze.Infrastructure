@@ -12,9 +12,10 @@ function C-Prepare-Release {
     The line's new version must exceed main's version of the line and every release tag of its packages. The next minor
     and patch versions keep main's prerelease label.
 
-    A line that main doesn't have yet gets its first release at the version the branch's src/Directory.Build.props
-    declares, not raised, unless given -Version. Its changelog sections above its packages' newest release tag, if any,
-    belong to that release.
+    A line that main doesn't have yet, or none of whose packages has a release tag, gets its first release at the version
+    the branch's src/Directory.Build.props declares, not raised, unless given -Version. A line new on main is so until its
+    first release is tagged, and a line that moved here with its packages' tags until main has it. Its changelog
+    sections above its packages' newest release tag, if any, belong to that release.
 
     In each of the line's CHANGELOG.md, the top "## Unreleased" section becomes "## <version>", keeping its notes. Where
     there are no notes the command writes "No code changes." Review that wording for each package before committing.
@@ -137,12 +138,12 @@ function C-Prepare-Release {
     $declaredVersion = Get-DeclaredVersion
 
     $mainVersion = Get-MainVersion
-    $isFirstRelease = $null -eq $mainVersion
-    if ($isFirstRelease -and $Patch) { throw "Main has no $Line line to raise. Its first release is at the version src/Directory.Build.props declares, $declaredVersion, or at -Version." }
+    $newestReleased = Get-NewestReleasedVersion
+    $isFirstRelease = $null -eq $mainVersion -or $null -eq $newestReleased
+    if ($isFirstRelease -and $Patch) { throw "The $Line line has no release to raise: main has no such line, or none of its packages has a release tag. Its first release is at the version src/Directory.Build.props declares, $declaredVersion, or at -Version." }
     if (-not $Version) { $Version = if ($isFirstRelease) { $declaredVersion } else { Get-RaisedVersion $mainVersion } }
     if ($Version.BuildLabel) { throw "NuGet drops build metadata. Choose a version without +$($Version.BuildLabel)." }
     if (-not $isFirstRelease -and $Version -le $mainVersion) { throw "$Version must be above main's version of the $Line line, $mainVersion." }
-    $newestReleased = Get-NewestReleasedVersion
     if ($newestReleased -and $Version -le $newestReleased) { throw "$Version must be above the $Line line's latest release, $newestReleased." }
     $versionBeforeThisRelease = if ($isFirstRelease) { $newestReleased } else { $mainVersion }
 
@@ -163,7 +164,7 @@ function C-Prepare-Release {
         Set-TextFileContent -Path $preparation.Changelog -Text $preparation.Text
     }
 
-    if ($isFirstRelease) { Write-Host "Main has no $Line line, so this is the line's first release, at $Version." }
+    if ($isFirstRelease) { Write-Host "This is the $Line line's first release, at ${Version}: main has no such line, or none of its packages has a release tag." }
     Write-Host "Review the $Line line's $($preparations.Count) changelogs, including each 'No code changes.' entry, before committing."
     $preparations | Select-Object Package, From, To, Changelog
 }

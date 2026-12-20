@@ -31,8 +31,10 @@ public sealed class RemovedMembersAttribute : Attribute
 
    ///<summary>Why Compze's serializers refuse to read the stored <paramref name="member"/> into a <paramref name="type"/>, which has no member of<br/>
    /// that name, and how to have it skipped instead.</summary>
-   //todo: recommends this attribute, which RemovedMemberAttribute replaces. Recommend RemovedMemberAttribute, with the version the member
-   //   was removed in, once this one is removed: a consumer that follows the advice now is told to use what a later release removes.
+   //todo: recommends this attribute, which RemovedMemberAttribute replaces. It must until a migration can run: RemovedMemberAttribute is
+   //   ignored at run time, so the stored member stays refused until the stores' migrators, steps 3 and 4 of the serialized data migrations,
+   //   are released and run. In the release that removes this attribute, recommend [RemovedMember("X", version: n)] instead, with "raise
+   //   the assembly's version and run the migration".
    internal static string WhyAStoredMemberCantBeRead(Type type, string member) =>
       $"A {type.FullName} has no member {member}, so the stored value of {member} would be lost. If {type.Name} no longer has {member} on "
     + $"purpose, name it on the type to have it skipped: [RemovedMembers(\"{member}\")]";

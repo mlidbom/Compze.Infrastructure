@@ -6,9 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- **`ISerializedDataMigrator` is implemented,** by Compze.Internals.Sql.SerializedData, and each of Compze's stores in a domain
+  database registers it as of a later release of Compze: until then, no container resolves it. Its documentation now says
+  that a migration program runs it before anything else uses the database through its container, and that the container
+  can use the database once `MigrateAsync` returns.
+
+## 0.1.0-alpha
+
 - **The first release: what an application declares about its serialized data.** `SerializedDataVersionAttribute` on an
   assembly, `RenamedFromAttribute` on a renamed member and `RemovedMemberAttribute` on a type that a member was removed
   from, each with the version the change was made in; `ISerializedDataMigrator`, which an application's migration program
-  runs, with `SerializedDataMigrationResult` and `SerializedDataVersions`. Compze.Internals.Sql.SerializedData implements
-  `ISerializedDataMigrator`, and Compze's stores register it as of a later release of Compze: until then, no container
-  resolves it.
+  runs, with `SerializedDataMigrationResult` and `SerializedDataVersions`. Compze.Internals.Serialization 0.78.0-alpha
+  reads the declarations: each of its serializers refuses an invalid one, and `ICompzeSerializer.At` reads what was stored
+  at earlier versions. Nothing implements `ISerializedDataMigrator` yet: a later release of Compze's packages does.
