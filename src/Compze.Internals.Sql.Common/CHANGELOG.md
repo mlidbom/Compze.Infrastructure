@@ -5,10 +5,10 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
-- Requires Compze.SerializedData, the declarations of an application's serialized data, whose types the record of a domain
-  database's versions holds.
+- Requires Compze.SerializedData 0.1.0-alpha, the declarations of an application's serialized data, whose types the record of
+  a domain database's versions holds.
 - Internal only: the hook through which a container checks its domain database as it first uses it, and the record of the
   database's serialized data versions, for Compze.Internals.Sql.SerializedData.
 

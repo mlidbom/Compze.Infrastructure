@@ -5,7 +5,7 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 - **Every domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`: the
   record of the versions its serialized data is at, and the mark that a migration of it is under way. They stay empty until

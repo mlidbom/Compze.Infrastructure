@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 - **The first release: what Compze's stores in a domain database register to take part in its serialized data versions.**
   `SerializedDataStore(...)`, in the namespace `Compze.Internals.Sql.SerializedData.Wiring`, registers a store's

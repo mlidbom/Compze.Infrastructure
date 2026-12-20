@@ -5,7 +5,7 @@ what is Compze.Internals.Sql.PostgreSql now, are in Compze.Internals.Sql.Postgre
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 - **A domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`, which
   record the versions of the serialized data stored in it and mark a migration of it under way. They stay empty until

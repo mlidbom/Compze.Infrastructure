@@ -4,7 +4,7 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 - **`OverrideSerializedDataVersionOfAssemblyContaining<T>(version, minimumSupportedVersion)`** has a container run as a build
   in which the assembly containing `T` declares another serialized data version: for a specification of what a build does
