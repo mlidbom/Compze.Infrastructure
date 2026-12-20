@@ -25,10 +25,16 @@ public class A_new_database : BuildsSharingADomainDatabase
 
    [EachSqlLayerTheory] public void a_container_of_a_build_stores_in_it_and_reads_back_what_it_stored() => _readBack.Must().Be(_stored);
 
-   [EachSqlLayerTheory] public void it_is_at_the_version_of_that_build() => _versions!.ByAssemblyName[StoredTypes.AssemblyName].Must().Be(StoredTypes.TheBuildsVersion);
+   [EachSqlLayerTheory] public void it_records_only_the_assembly_that_declares_a_version() => _versions.Must().Be(StoredTypes.ThisAssemblyAt(StoredTypes.TheBuildsVersion));
 
    public class whose_schema_its_users_create : A_new_database
    {
       public whose_schema_its_users_create() : base(TestDatabaseSchemas.CreatedByTheirUsers) {}
+
+      //todo:compze: Compze.xUnitMatrix runs matrix facts only in the declaring class. Once inherited facts run too,
+      //   remove these two declarations and keep the facts on DomainDatabaseSerializedData.A_new_database alone.
+      [EachSqlLayerTheory] public void it_stores_and_reads_back_the_value() => a_container_of_a_build_stores_in_it_and_reads_back_what_it_stored();
+
+      [EachSqlLayerTheory] public void it_records_the_builds_versions() => it_records_only_the_assembly_that_declares_a_version();
    }
 }
