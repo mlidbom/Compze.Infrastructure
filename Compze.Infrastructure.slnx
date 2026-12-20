@@ -20,6 +20,7 @@
     <Project Path="src/Compze.Internals.Sql.MicrosoftSql/Compze.Internals.Sql.MicrosoftSql.csproj" />
     <Project Path="src/Compze.Internals.Sql.MySql/Compze.Internals.Sql.MySql.csproj" />
     <Project Path="src/Compze.Internals.Sql.PostgreSql/Compze.Internals.Sql.PostgreSql.csproj" />
+    <Project Path="src/Compze.Internals.Sql.SerializedData/Compze.Internals.Sql.SerializedData.csproj" />
   </Folder>
   <Folder Name="/Sql/Domain databases/">
     <Project Path="src/Compze.Sql.MicrosoftSql/Compze.Sql.MicrosoftSql.csproj" />
@@ -45,6 +46,7 @@
     <Project Path="test/Compze.Internals.TransactionsBX.Specifications/Compze.Internals.TransactionsBX.Specifications.csproj" />
     <Project Path="test/Compze.SerializedData.Specifications/Compze.SerializedData.Specifications.csproj" />
     <Project Path="test/Compze.Sql.InternalSpecifications/Compze.Sql.InternalSpecifications.csproj" />
+    <Project Path="test/Compze.Sql.Specifications/Compze.Sql.Specifications.csproj" />
     <Project Path="test/Compze.UnitOfWork.Specifications/Compze.UnitOfWork.Specifications.csproj" />
   </Folder>
   <Folder Name="/Code policies/">

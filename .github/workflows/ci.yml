@@ -93,8 +93,10 @@ jobs:
 
       - name: Choose the Sql specifications' sql layers and containers
         run: |
-          'MsSql:Microsoft', 'MySql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'MySql:Autofac', 'PgSql:Autofac' |
-            Set-Content test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers
+          foreach($specifications in 'Compze.Sql.InternalSpecifications', 'Compze.Sql.Specifications') {
+            'MsSql:Microsoft', 'MySql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'MySql:Autofac', 'PgSql:Autofac' |
+              Set-Content test/$specifications/TestUsingSqlLayersAndContainers
+          }
 
       - name: Build
         run: |
@@ -147,8 +149,10 @@ jobs:
 
       - name: Choose the Sql specifications' sql layers and containers
         run: |
-          'MsSql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'PgSql:Autofac' |
-            Set-Content test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers
+          foreach($specifications in 'Compze.Sql.InternalSpecifications', 'Compze.Sql.Specifications') {
+            'MsSql:Microsoft', 'PgSql:Microsoft', 'MsSql:Autofac', 'PgSql:Autofac' |
+              Set-Content test/$specifications/TestUsingSqlLayersAndContainers
+          }
 
       - name: Build
         run: |

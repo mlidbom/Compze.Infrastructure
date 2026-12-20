@@ -30,6 +30,7 @@
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MicrosoftSql\Compze.Internals.Sql.MicrosoftSql.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MySql\Compze.Internals.Sql.MySql.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.PostgreSql\Compze.Internals.Sql.PostgreSql.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Sql.SerializedData\Compze.Internals.Sql.SerializedData.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.TransactionsBX\Compze.Internals.TransactionsBX.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.UnitOfWork\Compze.Internals.UnitOfWork.csproj" />
     <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
@@ -46,6 +47,7 @@
     <ProjectReference Include="..\Compze.Internals.TransactionsBX.Specifications\Compze.Internals.TransactionsBX.Specifications.csproj" />
     <ProjectReference Include="..\Compze.SerializedData.Specifications\Compze.SerializedData.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Sql.InternalSpecifications\Compze.Sql.InternalSpecifications.csproj" />
+    <ProjectReference Include="..\Compze.Sql.Specifications\Compze.Sql.Specifications.csproj" />
     <ProjectReference Include="..\Compze.UnitOfWork.Specifications\Compze.UnitOfWork.Specifications.csproj" />
   </ItemGroup>
 </Project>

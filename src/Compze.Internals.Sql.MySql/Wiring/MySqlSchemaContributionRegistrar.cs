@@ -1,5 +1,7 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
+using Compze.Internals.Sql.Common._internal.Schema;
+using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.Internals.Sql.Common.TestPools;
 using Compze.Internals.Sql.MySql.Connections;
 using Compze.Internals.Sql.MySql.Schema;
@@ -33,18 +35,27 @@ public static class MySqlSchemaContributionRegistrar
          return @this.SchemaManagerOnTheFirstContribution();
       }
 
-      ///<summary>Registers the <see cref="MySqlSqlLayerSchemaManager"/> once. When the container's domain database comes from a test database<br/>
-      /// pool that sets the schema up, the manager hands the contributed statements to the pool as it is created, and has none left to run.</summary>
+      ///<summary>Registers the <see cref="MySqlSqlLayerSchemaManager"/> once, also as the database's <see cref="IDomainDatabaseSchema"/>, with the<br/>
+      /// record of the database's serialized data: its tables, contributed to the schema, and the <see cref="ISerializedDataDomainDatabase"/><br/>
+      /// that reads and writes it. When the container's domain database comes from a test database pool that sets the schema up, the manager<br/>
+      /// hands the contributed statements to the pool as it is created, and has none left to run. It makes the container's<br/>
+      /// <see cref="IFirstUseCheck"/>s either way.</summary>
       IComponentRegistrar SchemaManagerOnTheFirstContribution()
       {
          if(!@this.IsRegistered<MySqlSqlLayerSchemaManager>())
          {
             var schemaManager = Singleton.For<MySqlSqlLayerSchemaManager>().DelegateToParentServiceLocatorWhenCloning();
             @this.Register(@this.IsRegistered<PooledDomainDatabase>()
-                              ? schemaManager.CreatedBy((IMySqlConnectionPool connectionPool, IComponentSet<_private.MySqlSchemaContribution> contributions, PooledDomainDatabase database)
-                                                           => new MySqlSqlLayerSchemaManager(connectionPool, database.StatementsLeftToTheContainer(StatementsOf(contributions))))
-                              : schemaManager.CreatedBy((IMySqlConnectionPool connectionPool, IComponentSet<_private.MySqlSchemaContribution> contributions)
-                                                           => new MySqlSqlLayerSchemaManager(connectionPool, StatementsOf(contributions))));
+                              ? schemaManager.CreatedBy((IMySqlConnectionPool connectionPool, IComponentSet<_private.MySqlSchemaContribution> contributions, IComponentSet<IFirstUseCheck> firstUseChecks, PooledDomainDatabase database)
+                                                           => new MySqlSqlLayerSchemaManager(connectionPool, database.StatementsLeftToTheContainer(StatementsOf(contributions)), [..firstUseChecks]))
+                              : schemaManager.CreatedBy((IMySqlConnectionPool connectionPool, IComponentSet<_private.MySqlSchemaContribution> contributions, IComponentSet<IFirstUseCheck> firstUseChecks)
+                                                           => new MySqlSqlLayerSchemaManager(connectionPool, StatementsOf(contributions), [..firstUseChecks])),
+                           Singleton.ForSet<_private.MySqlSchemaContribution>()
+                                    .CreatedBy(() => new _private.MySqlSchemaContribution(_private.MySqlSerializedDataDomainDatabase.SchemaCreationSql)),
+                           Singleton.For<IDomainDatabaseSchema>()
+                                    .CreatedBy((MySqlSqlLayerSchemaManager schemaManager) => schemaManager),
+                           Singleton.For<ISerializedDataDomainDatabase>()
+                                    .CreatedBy((IMySqlConnectionPool connectionPool) => new _private.MySqlSerializedDataDomainDatabase(connectionPool)));
          }
 
          return @this;

@@ -1,4 +1,5 @@
 using Compze.Threading;
+using Compze.Internals.Sql.Common._internal.Schema;
 using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.PostgreSql._private;
 using Compze.Internals.Sql.PostgreSql.Connections;
@@ -15,7 +16,7 @@ namespace Compze.Internals.Sql.PostgreSql.Schema;
 /// under many units of work at the database's first use, the server receives nothing until the pool adds a thread.<br/>
 /// So each statement commits by itself, and a creation that fails part way leaves the statements before it done: every statement<br/>
 /// may run more than once, as each endpoint and each process joining the database runs them all.</remarks>
-public class PgSqlSqlLayerSchemaManager
+public class PgSqlSqlLayerSchemaManager : IDomainDatabaseSchema
 {
    //Several endpoints joining one domain database create their schemas concurrently - from one process or many - and the
    //scripts' IF-NOT-EXISTS guards are not concurrency-safe DDL. The engine's advisory lock serializes schema creation
@@ -32,25 +33,29 @@ public class PgSqlSqlLayerSchemaManager
 
    readonly SessionScopedLock<ICompzeNpgsqlConnection> _schemaCreationLock;
    readonly IReadOnlyList<string> _schemaCreationStatements;
+   readonly IReadOnlyList<IFirstUseCheck> _firstUseChecks;
    readonly RunOnce _runOnce = new();
 
-   internal PgSqlSqlLayerSchemaManager(IPgSqlConnectionPool connectionPool, IReadOnlyList<string> schemaCreationStatements)
+   internal PgSqlSqlLayerSchemaManager(IPgSqlConnectionPool connectionPool, IReadOnlyList<string> schemaCreationStatements, IReadOnlyList<IFirstUseCheck> firstUseChecks)
    {
       _schemaCreationLock = connectionPool.ASessionScopedLock(ApplicationNameOfItsSession,
                                                               session => session.ExecuteNonQuery(AcquireSchemaCreationLockSql),
                                                               session => session.ExecuteNonQuery(ReleaseSchemaCreationLockSql));
       _schemaCreationStatements = schemaCreationStatements;
+      _firstUseChecks = firstUseChecks;
    }
 
-   ///<summary>Creates the schema if this is the first call, or waits until the first call has, blocking the calling thread either way.<br/>
-   /// Does nothing when it has no statements to run, as when a test database pool sets the schema up.</summary>
+   ///<summary>Creates the schema and then makes the container's <see cref="IFirstUseCheck"/>s, if this is the first call, or waits until<br/>
+   /// the first call has, blocking the calling thread either way. A check that refuses the database makes this call, and every later<br/>
+   /// one, throw. Does nothing when it has neither statements to run nor checks to make, as when a test database pool sets the schema<br/>
+   /// up and nothing of the container checks the database.</summary>
    ///<remarks>Synchronous for every caller, the asynchronous SQL layers' too, which wait for it only once, as the database is first used:<br/>
    /// a call waiting for another's creation then blocks on a signal that the creating thread gives, and neither needs a free thread-pool<br/>
    /// thread. Blocking on an asynchronous creation instead needed one for each of its continuations, while many units of work at once<br/>
    /// could hold every pool thread, each blocked waiting for the creation.</remarks>
    public void EnsureSchemaInitialized()
    {
-      if(NothingToCreate) return;
+      if(NothingToDo) return;
       //todo: (Magnus, 2026-11-24) Restore asynchronous creation for the asynchronous callers, the Tessaging SQL layers, whose
       //   InitAsync now blocks its thread on this once. A synchronous caller must still never block on a creation that runs
       //   asynchronously: it would need a free thread-pool thread for each of the creation's continuations, the starvation described
@@ -59,9 +64,10 @@ public class PgSqlSqlLayerSchemaManager
       _runOnce.RunIfFirstCall(() => _schemaCreationLock.Holding(session =>
       {
          foreach(var statement in _schemaCreationStatements) session.ExecuteNonQuery(statement);
+         foreach(var check in _firstUseChecks) check.Check(session);
       }));
    }
 
-   ///<summary>Whether it has no statements to run, as when a test database pool takes them to set the schema up.</summary>
-   bool NothingToCreate => _schemaCreationStatements.Count == 0;
+   ///<summary>Whether it has neither statements to run, as when a test database pool takes them to set the schema up, nor checks to make.</summary>
+   bool NothingToDo => _schemaCreationStatements.Count == 0 && _firstUseChecks.Count == 0;
 }

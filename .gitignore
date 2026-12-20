@@ -15,6 +15,7 @@ nCrunchTemp*
 /artifacts/
 # The combinations the Sql specifications run on, each checkout's own, which the first build makes from the example beside it.
 /test/Compze.Sql.InternalSpecifications/TestUsingSqlLayersAndContainers
+/test/Compze.Sql.Specifications/TestUsingSqlLayersAndContainers
 
 # The shared Claude config: a git worktree of the machine's one clone of it, ~/.claude/.claude-shared, which the
 # SessionStart hook makes and keeps up to date.

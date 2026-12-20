@@ -14,6 +14,7 @@
       <InternalsVisibleTo Include="Compze.Sql.PostgreSql" />
       <InternalsVisibleTo Include="Compze.Sql.InternalSpecifications" />
       <InternalsVisibleTo Include="Compze.Sql.Testing" />
+      <InternalsVisibleTo Include="Compze.Internals.Sql.SerializedData" />
    </ItemGroup>
    <ItemGroup>
       <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
@@ -29,5 +30,6 @@
   <ItemGroup>
     <ProjectReference Include="..\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
     <ProjectReference Include="..\Compze.Internals.TransactionsBX\Compze.Internals.TransactionsBX.csproj" />
+    <ProjectReference Include="..\Compze.SerializedData\Compze.SerializedData.csproj" />
   </ItemGroup>
 </Project>

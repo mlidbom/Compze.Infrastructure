@@ -1,0 +1,45 @@
+using Compze.Internals.Serialization;
+using Compze.Internals.Sql.Common.Connections;
+using Compze.SerializedData;
+
+namespace Compze.Internals.Sql.SerializedData._private;
+
+///<summary>One run of <see cref="ISerializedDataMigrator.MigrateAsync"/>, as each store's migrator takes part in it: the versions it<br/>
+/// migrates from and to, its session, and the count of the values it has verified.</summary>
+sealed class SerializedDataMigration : ISerializedDataMigration
+{
+   readonly MigrationSession _session;
+   long _rewrittenValueCount;
+
+   internal SerializedDataMigration(SerializedDataVersions from, SerializedDataVersions to, MigrationSession session)
+   {
+      From = from;
+      To = to;
+      _session = session;
+   }
+
+   public SerializedDataVersions From { get; }
+   public SerializedDataVersions To { get; }
+
+   ///<summary>The store whose migrator runs now, which a failure names.</summary>
+   internal ISerializedDataStoreMigrator? StoreBeingMigrated { get; set; }
+
+   ///<summary>The number of rewritten values verified so far.</summary>
+   internal long RewrittenValueCount => Interlocked.Read(ref _rewrittenValueCount);
+
+   public Task ExecuteBatchAsync(Func<ICompzeDbConnection<DbCommand, DbDataReader>, Task> batch, CancellationToken cancellationToken) =>
+      _session.InATransactionAsync(() => batch(_session), cancellationToken);
+
+   public void VerifyRewrittenValue(string description, Type declaredType, string stored, string rewritten, IStoredJson asRead)
+   {
+      var lost = asRead.WhatTheRewriteLost(declaredType, stored, rewritten);
+      if(lost.Count > 0)
+         throw new InvalidOperationException(
+            $"The migration of {StoreBeingMigrated?.StoreName ?? "a store"} lost data of {description}, a {declaredType.FullName}:{Environment.NewLine}" +
+            $"{string.Join(Environment.NewLine, lost)}{Environment.NewLine}" +
+            "The domain database is partly migrated, and marked as being migrated. Restore the backup taken before the migration, correct the " +
+            "declarations of the type's changes, or the store's migrator, and run the migration again.");
+
+      Interlocked.Increment(ref _rewrittenValueCount);
+   }
+}

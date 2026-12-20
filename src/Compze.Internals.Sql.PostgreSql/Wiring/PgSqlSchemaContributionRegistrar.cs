@@ -1,5 +1,7 @@
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
+using Compze.Internals.Sql.Common._internal.Schema;
+using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.Internals.Sql.Common.TestPools;
 using Compze.Internals.Sql.PostgreSql.Connections;
 using Compze.Internals.Sql.PostgreSql.Schema;
@@ -33,18 +35,27 @@ public static class PgSqlSchemaContributionRegistrar
          return @this.SchemaManagerOnTheFirstContribution();
       }
 
-      ///<summary>Registers the <see cref="PgSqlSqlLayerSchemaManager"/> once. When the container's domain database comes from a test database<br/>
-      /// pool that sets the schema up, the manager hands the contributed statements to the pool as it is created, and has none left to run.</summary>
+      ///<summary>Registers the <see cref="PgSqlSqlLayerSchemaManager"/> once, also as the database's <see cref="IDomainDatabaseSchema"/>, with the<br/>
+      /// record of the database's serialized data: its tables, contributed to the schema, and the <see cref="ISerializedDataDomainDatabase"/><br/>
+      /// that reads and writes it. When the container's domain database comes from a test database pool that sets the schema up, the manager<br/>
+      /// hands the contributed statements to the pool as it is created, and has none left to run. It makes the container's<br/>
+      /// <see cref="IFirstUseCheck"/>s either way.</summary>
       IComponentRegistrar SchemaManagerOnTheFirstContribution()
       {
          if(!@this.IsRegistered<PgSqlSqlLayerSchemaManager>())
          {
             var schemaManager = Singleton.For<PgSqlSqlLayerSchemaManager>().DelegateToParentServiceLocatorWhenCloning();
             @this.Register(@this.IsRegistered<PooledDomainDatabase>()
-                              ? schemaManager.CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<_private.PgSqlSchemaContribution> contributions, PooledDomainDatabase database)
-                                                           => new PgSqlSqlLayerSchemaManager(connectionPool, database.StatementsLeftToTheContainer(StatementsOf(contributions))))
-                              : schemaManager.CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<_private.PgSqlSchemaContribution> contributions)
-                                                           => new PgSqlSqlLayerSchemaManager(connectionPool, StatementsOf(contributions))));
+                              ? schemaManager.CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<_private.PgSqlSchemaContribution> contributions, IComponentSet<IFirstUseCheck> firstUseChecks, PooledDomainDatabase database)
+                                                           => new PgSqlSqlLayerSchemaManager(connectionPool, database.StatementsLeftToTheContainer(StatementsOf(contributions)), [..firstUseChecks]))
+                              : schemaManager.CreatedBy((IPgSqlConnectionPool connectionPool, IComponentSet<_private.PgSqlSchemaContribution> contributions, IComponentSet<IFirstUseCheck> firstUseChecks)
+                                                           => new PgSqlSqlLayerSchemaManager(connectionPool, StatementsOf(contributions), [..firstUseChecks])),
+                           Singleton.ForSet<_private.PgSqlSchemaContribution>()
+                                    .CreatedBy(() => new _private.PgSqlSchemaContribution(_private.PgSqlSerializedDataDomainDatabase.SchemaCreationStatements)),
+                           Singleton.For<IDomainDatabaseSchema>()
+                                    .CreatedBy((PgSqlSqlLayerSchemaManager schemaManager) => schemaManager),
+                           Singleton.For<ISerializedDataDomainDatabase>()
+                                    .CreatedBy((IPgSqlConnectionPool connectionPool) => new _private.PgSqlSerializedDataDomainDatabase(connectionPool)));
          }
 
          return @this;
