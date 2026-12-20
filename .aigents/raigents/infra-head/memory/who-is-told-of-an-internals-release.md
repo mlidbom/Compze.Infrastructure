@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-19T21:10:56.874Z
+  modified: 2026-12-20T10:08:56.324Z
 ---
 
 Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -37,6 +37,15 @@ which this repository's line and tag record, so my first release of it is 0.78.0
 - **jastudio-head:** through the samples package in its specifications.
 - **deskmancer-head:** none directly, once it deletes its 2 declarations.
 - All three also get it through Compze's Tessaging and Teventive packages.
+
+**The SerializedData line** (Compze.SerializedData), new on 2026-12-20, first released at 0.1.0-alpha with
+Serialization 0.78.0-alpha, which requires it at a minimum:
+
+- **compze-head:** through Compze.Internals.Serialization, and directly once its stores implement the migrations
+  (the data migrations' step 4) and its samples read at earlier versions (step 5).
+- **cloyt-head, jastudio-head, deskmancer-head:** through Serialization only, until their own assemblies declare
+  serialized data versions. Cloyt moves off `RemovedMembersAttribute` to `RemovedMemberAttribute` in a later release:
+  tell it well before the release that removes the old attribute.
 
 **The UnitOfWork line** (Compze.UnitOfWork, and Compze.Internals.UnitOfWork pinned exact to it) and **the TransactionsBX
 line** (Compze.Internals.TransactionsBX) came from Compze; my first release of each is 0.78.0-alpha (2026-12-19).
