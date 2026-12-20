@@ -1,6 +1,8 @@
+using Compze.Contracts;
 using Compze.Internals.Serialization;
 using Compze.Internals.Sql.Common.Connections;
 using Compze.SerializedData;
+using Compze.Threading.Tasks;
 
 namespace Compze.Internals.Sql.SerializedData._private;
 
@@ -9,6 +11,9 @@ namespace Compze.Internals.Sql.SerializedData._private;
 sealed class SerializedDataMigration : ISerializedDataMigration
 {
    readonly MigrationSession _session;
+
+   ///<summary>The store whose migrator runs now, which a failure names: null between stores.</summary>
+   ISerializedDataStoreMigrator? _storeBeingMigrated;
    long _rewrittenValueCount;
 
    internal SerializedDataMigration(SerializedDataVersions from, SerializedDataVersions to, MigrationSession session)
@@ -21,8 +26,19 @@ sealed class SerializedDataMigration : ISerializedDataMigration
    public SerializedDataVersions From { get; }
    public SerializedDataVersions To { get; }
 
-   ///<summary>The store whose migrator runs now, which a failure names.</summary>
-   internal ISerializedDataStoreMigrator? StoreBeingMigrated { get; set; }
+   ///<summary>Runs <paramref name="store"/>'s migrator in this migration.</summary>
+   internal async Task MigrateAsync(ISerializedDataStoreMigrator store, CancellationToken cancellationToken)
+   {
+      _storeBeingMigrated = store;
+      try
+      {
+         await store.MigrateAsync(this, cancellationToken).caf();
+      }
+      finally
+      {
+         _storeBeingMigrated = null;
+      }
+   }
 
    ///<summary>The number of rewritten values verified so far.</summary>
    internal long RewrittenValueCount => Interlocked.Read(ref _rewrittenValueCount);
@@ -32,10 +48,11 @@ sealed class SerializedDataMigration : ISerializedDataMigration
 
    public void VerifyRewrittenValue(string description, Type declaredType, string stored, string rewritten, IStoredJson asRead)
    {
+      State.Assert(_storeBeingMigrated is not null, () => $"{nameof(VerifyRewrittenValue)} verifies a value that a store's {nameof(ISerializedDataStoreMigrator.MigrateAsync)} rewrote: it is called while that runs.");
       var lost = asRead.WhatTheRewriteLost(declaredType, stored, rewritten);
       if(lost.Count > 0)
          throw new InvalidOperationException(
-            $"The migration of {StoreBeingMigrated?.StoreName ?? "a store"} lost data of {description}, a {declaredType.FullName}:{Environment.NewLine}" +
+            $"The migration of {_storeBeingMigrated!.StoreName} lost data of {description}, a {declaredType.FullName}:{Environment.NewLine}" +
             $"{string.Join(Environment.NewLine, lost)}{Environment.NewLine}" +
             "The domain database is partly migrated, and marked as being migrated. Restore the backup taken before the migration, correct the " +
             "declarations of the type's changes, or the store's migrator, and run the migration again.");

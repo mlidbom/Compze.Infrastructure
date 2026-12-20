@@ -17,13 +17,17 @@ sealed class SerializedDataOfTheBuild
    internal SerializedDataOfTheBuild(ITypeMap typeMap, IEnumerable<SerializedDataVersionOverride> overrides)
    {
       var mappedAssemblies = typeMap.AssembliesOfItsTypes();
-      var overrideByAssembly = overrides.ToDictionary(it => it.Assembly);
-      foreach(var overridden in overrideByAssembly.Keys)
-         Argument.Assert(mappedAssemblies.Contains(overridden),
-                         () => $"The container overrides the serialized data version of {NameOf(overridden)}, whose types it doesn't map: map them, or override the version of an assembly that it maps.");
+      var overridden = overrides.ToList();
+      var overriddenTwice = overridden.GroupBy(it => it.Assembly).FirstOrDefault(it => it.Count() > 1);
+      Argument.Assert(overriddenTwice is null,
+                      () => $"The container overrides the serialized data version of {NameOf(overriddenTwice!.Key)} {overriddenTwice.Count()} times: override it once.");
+      var overrideByAssembly = overridden.ToDictionary(it => it.Assembly);
+      foreach(var assembly in overrideByAssembly.Keys)
+         Argument.Assert(mappedAssemblies.Contains(assembly),
+                         () => $"The container overrides the serialized data version of {NameOf(assembly)}, whose types it doesn't map: map them, or override the version of an assembly that it maps.");
 
-      _declarationByAssemblyName = mappedAssemblies.Select(assembly => overrideByAssembly.TryGetValue(assembly, out var overridden)
-                                                                          ? new Declaration(NameOf(assembly), overridden.Version, overridden.MinimumSupportedVersion)
+      _declarationByAssemblyName = mappedAssemblies.Select(assembly => overrideByAssembly.TryGetValue(assembly, out var declaredInstead)
+                                                                          ? new Declaration(NameOf(assembly), declaredInstead.Version, declaredInstead.MinimumSupportedVersion)
                                                                           : Declaration.Of(assembly))
                                                    .ToDictionary(it => it.AssemblyName, StringComparer.Ordinal);
       Versions = SerializedDataVersions.From(_declarationByAssemblyName.Values.Select(it => KeyValuePair.Create(it.AssemblyName, it.Version)));

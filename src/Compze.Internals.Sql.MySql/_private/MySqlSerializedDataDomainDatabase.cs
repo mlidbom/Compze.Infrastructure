@@ -47,7 +47,7 @@ sealed class MySqlSerializedDataDomainDatabase : ISerializedDataDomainDatabase
    ///<remarks>Where MySQL keeps table names in lower case, as on Windows, the record's tables are named so: so the names are compared whatever their case.</remarks>
    public string SelectTheTablesThatMayHoldStoredData { get; } =
       $"""
-       SELECT CONCAT('`', TABLE_NAME, '`') FROM information_schema.TABLES
+       SELECT CONCAT('`', REPLACE(TABLE_NAME, '`', '``'), '`') FROM information_schema.TABLES
        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'
          AND UPPER(TABLE_NAME) NOT IN ('{Versions.TableName.ToUpperInvariant()}', '{MigrationUnderWay.TableName.ToUpperInvariant()}', '{Holders.TableName.ToUpperInvariant()}')
        """;

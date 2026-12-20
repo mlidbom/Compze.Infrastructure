@@ -2,15 +2,17 @@ using Compze.Internals.Sql.Common._internal.Schema;
 using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.Internals.Sql.Common.Connections;
 using Compze.SerializedData;
+using Compze.Threading.ResourceAccess;
 
 namespace Compze.Internals.Sql.SerializedData._private;
 
 ///<summary>The check a container makes, as it first uses its domain database, that the database's serialized data is at the versions the<br/>
 /// container's build declares of the assemblies it maps types of. It refuses a database that is behind the build, ahead of it, or marked<br/>
 /// as being migrated, saying what to do.</summary>
-///<remarks>A database whose record differs from the build, and that contains no stored data, is at the build's versions, which the check<br/>
-/// records: a new database, one that a test database pool emptied, and one that has the record's rows and nothing else. In a database that<br/>
-/// contains stored data, an assembly with no version recorded is at 0, as data stored before versions were recorded is.</remarks>
+///<remarks>An assembly that the database records a version of is at that version: a container of a build that declares another refuses<br/>
+/// the database, whether or not it contains stored data. One that it records none of is at the build's version if the database contains<br/>
+/// no stored data, as a new database and one that a test database pool emptied don't, and the check records it; else it is at 0, as data<br/>
+/// stored before versions were recorded is.</remarks>
 ///<remarks>While <see cref="ISerializedDataMigrator"/> runs in its container, the check waits: the migration runs on databases that the<br/>
 /// check would refuse. The container's first use of the database after that is checked, whatever the migrator did: after a migration that<br/>
 /// failed, the check refuses the marked database.</remarks>
@@ -18,7 +20,7 @@ sealed class SerializedDataVersionsCheck : IFirstUseCheck
 {
    readonly SerializedDataOfTheBuild _build;
    readonly SerializedDataRecord _record;
-   int _migrationsUnderWay;
+   readonly IThreadShared<MigrationsUnderWay> _migrations = IThreadShared.New(new MigrationsUnderWay());
 
    internal SerializedDataVersionsCheck(SerializedDataOfTheBuild build, ISerializedDataDomainDatabase database)
    {
@@ -29,31 +31,38 @@ sealed class SerializedDataVersionsCheck : IFirstUseCheck
    ///<summary>Has the check wait until the returned scope is disposed: while the container's <see cref="ISerializedDataMigrator"/> runs.</summary>
    internal IDisposable WaitingWhileTheContainerMigrates()
    {
-      Interlocked.Increment(ref _migrationsUnderWay);
-      return new MigrationUnderWay(this);
+      _migrations.Locked(it => it.Count++);
+      return new MigrationScope(_migrations);
    }
 
-   public bool CanBeMadeNow => Volatile.Read(ref _migrationsUnderWay) == 0;
+   public bool CanBeMadeNow => _migrations.Locked(it => it.Count == 0);
 
-   public void Check(ICompzeDbConnection<DbCommand, DbDataReader> session)
+   public string? WhyItRefusesTheDatabase(ICompzeDbConnection<DbCommand, DbDataReader> session)
    {
       var recorded = SerializedDataRecord.Read(session);
-      recorded.AssertNoMigrationIsUnderWay();
-      var versions = recorded.ComparedWith(_build);
-      if(versions.AreTheBuilds) return;
-      if(_record.ContainsStoredData(session)) throw versions.WhyAContainerRefusesTheDatabase();
+      if(recorded.WhyTheMarkRefusesTheDatabase is {} marked) return marked;
 
-      SerializedDataRecord.Record(session, _build.AssemblyNames, _build.Versions);
+      var recordedVersions = recorded.ComparedWith(_build, unrecordedAreAtZero: false);
+      if(!recordedVersions.AreTheBuilds) return recordedVersions.WhyAContainerRefusesTheDatabase();
+
+      var unrecorded = recorded.UnrecordedOf(_build);
+      if(unrecorded.Count == 0) return null;
+      if(_record.ContainsStoredData(session)) return recorded.ComparedWith(_build, unrecordedAreAtZero: true).WhyAContainerRefusesTheDatabase();
+
+      SerializedDataRecord.Insert(session, unrecorded, _build.Versions);
+      return null;
    }
 
-   sealed class MigrationUnderWay(SerializedDataVersionsCheck check) : IDisposable
+   ///<summary>How many of the container's migrator's calls run now.</summary>
+   sealed class MigrationsUnderWay
    {
-      readonly SerializedDataVersionsCheck _check = check;
-      int _disposed;
+      internal int Count { get; set; }
+   }
 
-      public void Dispose()
-      {
-         if(Interlocked.Exchange(ref _disposed, 1) == 0) Interlocked.Decrement(ref _check._migrationsUnderWay);
-      }
+   sealed class MigrationScope(IThreadShared<MigrationsUnderWay> migrations) : IDisposable
+   {
+      readonly IThreadShared<MigrationsUnderWay> _migrations = migrations;
+
+      public void Dispose() => _migrations.Locked(it => it.Count--);
    }
 }

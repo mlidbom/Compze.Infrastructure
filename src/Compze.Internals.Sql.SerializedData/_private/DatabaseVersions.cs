@@ -2,7 +2,7 @@ using Compze.SerializedData;
 
 namespace Compze.Internals.Sql.SerializedData._private;
 
-///<summary>The versions a domain database records of the assemblies that a container's build declares, compared with the build's: which<br/>
+///<summary>The versions a domain database is at of the assemblies that a container's build declares, compared with the build's: which<br/>
 /// assemblies the database has at an earlier version, which at a later one, and what a container or a migration says of them.</summary>
 sealed class DatabaseVersions
 {
@@ -10,23 +10,25 @@ sealed class DatabaseVersions
    readonly IReadOnlyList<string> _behind;
    readonly IReadOnlyList<string> _ahead;
 
-   internal DatabaseVersions(SerializedDataVersions recorded, SerializedDataOfTheBuild build)
+   ///<param name="ofTheBuildsAssemblies">The version the database is at of each assembly <paramref name="build"/> declares.</param>
+   ///<param name="build">What the container's build declares.</param>
+   internal DatabaseVersions(SerializedDataVersions ofTheBuildsAssemblies, SerializedDataOfTheBuild build)
    {
       _build = build;
-      OfTheBuildsAssemblies = SerializedDataVersions.From(build.AssemblyNames.Select(it => KeyValuePair.Create(it, VersionIn(recorded, it))));
+      OfTheBuildsAssemblies = ofTheBuildsAssemblies;
       _behind = [..build.AssemblyNames.Where(it => VersionIn(OfTheBuildsAssemblies, it) < VersionIn(build.Versions, it)).Order(StringComparer.Ordinal)];
       _ahead = [..build.AssemblyNames.Where(it => VersionIn(OfTheBuildsAssemblies, it) > VersionIn(build.Versions, it)).Order(StringComparer.Ordinal)];
    }
 
-   ///<summary>The version the database records of each assembly the build declares.</summary>
+   ///<summary>The version the database is at of each assembly the build declares.</summary>
    internal SerializedDataVersions OfTheBuildsAssemblies { get; }
 
    ///<summary>Whether the database is at the build's version of every assembly the build declares.</summary>
    internal bool AreTheBuilds => _behind.Count == 0 && _ahead.Count == 0;
 
    ///<summary>Why a container of the build refuses the database, which isn't at <see cref="AreTheBuilds"/>, and what to do.</summary>
-   internal InvalidOperationException WhyAContainerRefusesTheDatabase() =>
-      new($"The domain database's serialized data is not at the versions that this build declares. {(_behind.Count > 0 ? Behind() : "")}{(_ahead.Count > 0 ? Ahead() : "")}".TrimEnd());
+   internal string WhyAContainerRefusesTheDatabase() =>
+      $"The domain database's serialized data is not at the versions that this build declares. {(_behind.Count > 0 ? Behind() : "")}{(_ahead.Count > 0 ? Ahead() : "")}".TrimEnd();
 
    ///<summary>Throws when the build can't migrate the database: when the database is at a later version of an assembly than the build, or<br/>
    /// at an earlier one than the build's <see cref="SerializedDataVersionAttribute.MinimumSupportedVersion"/> of it.</summary>

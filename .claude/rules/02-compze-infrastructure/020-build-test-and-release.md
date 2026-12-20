@@ -57,8 +57,9 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
 1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as `-Line Sql`,
    raises the line's version, minor by default, `-Patch` for fixes alone, and gives each of its packages' CHANGELOG.md a
    heading `## <version>`. A line that main doesn't have yet, or none of whose packages has a release tag, keeps the
-   version the branch gives it, as its first release. A Sql release that needs something new in Logging or
-   TransactionsBX releases that line too, and so does a UnitOfWork release that needs something new in TransactionsBX,
+   version the branch gives it, as its first release. A Sql release that needs something new in Logging,
+   TransactionsBX, SerializedData (through Sql.Common) or Serialization (through Sql.SerializedData) releases that line too,
+   and so does a UnitOfWork release that needs something new in TransactionsBX,
    and a Serialization release that needs something new in SerializedData: prepare both lines. Under each heading, write
    what changed for a consumer of that package, and review each "No code changes." Commit.
 2. **Check it as publishing will:** `C-SimulateRelease` packs every package and runs
@@ -75,5 +76,5 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
 `C-Pack` packs every package at a trial version for a consumer to try before release. `C-Pack -Line Sql` packs only
-the Sql line, keeping its dependency on Logging at the version in `src/Directory.Build.props`. The same line selection
+the Sql line, keeping its dependencies on the other lines, such as Logging, at the versions in `src/Directory.Build.props`. The same line selection
 works as for `C-Prepare-Release`. Each run replaces the contents of `artifacts/packages`.

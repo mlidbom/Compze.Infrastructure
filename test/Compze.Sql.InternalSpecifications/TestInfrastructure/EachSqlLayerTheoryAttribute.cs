@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Compze.xUnitMatrix;
 
-// ReSharper disable ExplicitCallerInfoArgument
+// ReSharper disable ExplicitCallerInfoArgument The attribute passes on the file and line it was applied at, which MatrixTheoryAttribute reports the theory at.
 
 namespace Compze.Sql.InternalSpecifications.TestInfrastructure;
 

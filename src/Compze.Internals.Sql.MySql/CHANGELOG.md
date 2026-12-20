@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   Compze's stores register with Compze.Internals.Sql.SerializedData, in a later release of Compze.
 - The schema manager makes the checks a container registers of its domain database, right after it creates the schema, while
   it holds the schema-creation lock: also when a test database pool set the schema up, where it had nothing to do before.
+- **A schema creation that fails at a container's first use of the database,** such as on a dropped connection, is tried
+  again at the next use: it used to fail every later use too, until the container was built again. A check's refusal of the
+  database still holds for the container's lifetime.
 
 ## 0.77.0-alpha
 

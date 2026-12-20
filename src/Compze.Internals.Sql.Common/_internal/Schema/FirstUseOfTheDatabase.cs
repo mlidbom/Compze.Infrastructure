@@ -1,4 +1,4 @@
-using Compze.Threading;
+using Compze.Threading.ResourceAccess;
 using Session = Compze.Internals.Sql.Common.Connections.ICompzeDbConnection<System.Data.Common.DbCommand, System.Data.Common.DbDataReader>;
 
 namespace Compze.Internals.Sql.Common._internal.Schema;
@@ -8,18 +8,17 @@ namespace Compze.Internals.Sql.Common._internal.Schema;
 /// schema-creation lock.</summary>
 ///<remarks>A check that can't be made now, as while the container migrates the database, is made at the first use after that: until<br/>
 /// then the schema is created, and the database used unchecked.</remarks>
-///<remarks>A failure, whether of the creation or of a check, holds: every later use throws it again, wrapped in an<br/>
-/// <see cref="AggregateException"/>, as a refused database stays refused for the container's lifetime.</remarks>
+///<remarks>A refusal holds: this use and every later one throws an <see cref="InvalidOperationException"/> that says why, as a refused<br/>
+/// database stays refused for the container's lifetime. Any other failure, such as a dropped connection or a lock that timed out, is<br/>
+/// thrown as it is, and what failed is done again at the next use.</remarks>
 sealed class FirstUseOfTheDatabase
 {
-   readonly IMonitor _monitor = IMonitor.New();
+   //todo: Callers wait for the first use under the state's lock, whose timeout Compze.Threading gives it. A schema creation that waits
+   //   longer than that for the server's schema-creation lock, as behind another process's slow creation, makes them time out.
+   readonly IThreadShared<State> _state;
    readonly Action<Action<Session>> _holdingTheSchemaCreationLock;
    readonly Action<Session>? _createTheSchema;
    readonly IReadOnlyList<IFirstUseCheck> _checks;
-   bool _schemaIsCreated;
-   bool _checksAreMade;
-   volatile bool _isDone;
-   Exception? _failure;
 
    ///<param name="holdingTheSchemaCreationLock">Runs the work it is given on a session that holds the schema-creation lock.</param>
    ///<param name="createTheSchema">Creates the schema on such a session: null when there is nothing to create, as when a test database<br/>
@@ -30,47 +29,49 @@ sealed class FirstUseOfTheDatabase
       _holdingTheSchemaCreationLock = holdingTheSchemaCreationLock;
       _createTheSchema = createTheSchema;
       _checks = checks;
-      _schemaIsCreated = createTheSchema is null;
-      _checksAreMade = checks.Count == 0;
-      _isDone = _schemaIsCreated && _checksAreMade;
+      _state = IThreadShared.New(new State(schemaIsCreated: createTheSchema is null, checksAreMade: checks.Count == 0));
    }
 
-   ///<summary>Creates the schema and makes the checks, unless that has been done, blocking the calling thread until it is.</summary>
-   internal void Ensure()
+   ///<summary>Creates the schema and makes the checks, unless that has been done, blocking the calling thread until it is. Throws when a<br/>
+   /// check has refused the database.</summary>
+   internal void Ensure() => _state.Locked(state =>
    {
-      if(_isDone) return;
-      _monitor.Locked(() =>
+      state.AssertNotRefused();
+      var makeTheChecks = !state.ChecksAreMade && _checks.All(it => it.CanBeMadeNow);
+      if(state.SchemaIsCreated && !makeTheChecks) return;
+
+      string? refusal = null;
+      _holdingTheSchemaCreationLock(session =>
       {
-         if(_failure is {} earlierFailure) throw new AggregateException(earlierFailure);
-         var makeTheChecks = !_checksAreMade && _checks.All(it => it.CanBeMadeNow);
-         if(_schemaIsCreated && !makeTheChecks) return;
-         try
-         {
-            _holdingTheSchemaCreationLock(session =>
-            {
-               if(!_schemaIsCreated) CreateTheSchema(session);
-               if(makeTheChecks) MakeTheChecks(session);
-            });
-         }
-         catch(Exception failure)
-         {
-            _failure = failure;
-            throw;
-         }
+         if(!state.SchemaIsCreated) _createTheSchema!(session);
+         if(makeTheChecks) refusal = FirstRefusal(session);
       });
-   }
 
-   void CreateTheSchema(Session session)
-   {
-      _createTheSchema!(session);
-      _schemaIsCreated = true;
-      _isDone = _checksAreMade;
-   }
+      state.SchemaIsCreated = true;
+      if(makeTheChecks) state.ChecksWereMade(refusal);
+      state.AssertNotRefused();
+   });
 
-   void MakeTheChecks(Session session)
+   string? FirstRefusal(Session session) => _checks.Select(check => check.WhyItRefusesTheDatabase(session)).FirstOrDefault(refusal => refusal is not null);
+
+   ///<summary>What has been done of the first use: whether the schema is created and the checks are made, and why the database was<br/>
+   /// refused, if it was.</summary>
+   sealed class State(bool schemaIsCreated, bool checksAreMade)
    {
-      foreach(var check in _checks) check.Check(session);
-      _checksAreMade = true;
-      _isDone = true;
+      string? _refusal;
+
+      internal bool SchemaIsCreated { get; set; } = schemaIsCreated;
+      internal bool ChecksAreMade { get; private set; } = checksAreMade;
+
+      internal void ChecksWereMade(string? refusal)
+      {
+         ChecksAreMade = true;
+         _refusal = refusal;
+      }
+
+      internal void AssertNotRefused()
+      {
+         if(_refusal is {} refusal) throw new InvalidOperationException(refusal);
+      }
    }
 }

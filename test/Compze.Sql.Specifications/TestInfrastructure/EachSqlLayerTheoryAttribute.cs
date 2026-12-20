@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using Compze.xUnitMatrix;
 
-// ReSharper disable ExplicitCallerInfoArgument
+// ReSharper disable ExplicitCallerInfoArgument The attribute passes on the file and line it was applied at, which MatrixTheoryAttribute reports the theory at.
 
 //refactor: This attribute, SqlLayer, Container, the combinations file's example and the target that makes it from the example are
 //   copies of Compze.Sql.InternalSpecifications' own. A test-infrastructure sproj that both specification projects reference would hold

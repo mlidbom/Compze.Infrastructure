@@ -23,21 +23,28 @@ public static class SerializedDataStoreRegistrar
       /// whose stores calls it is not checked, and has no <see cref="ISerializedDataMigrator"/>.</remarks>
       ///<remarks>The container must declare its domain database first, such as with <c>PgSqlDomainDatabase(...)</c>, and have an<br/>
       /// <see cref="ITypeMap"/>: the assemblies it maps types of are those whose versions it checks.</remarks>
+      ///<remarks>A container cloned from it uses its check and its migrator, as it uses its schema manager: a migrator resolved from the clone<br/>
+      /// has the check wait that the schema manager makes, and the first use after the migration, through either container, is checked.</remarks>
       ///<param name="migrator">The store's migrator, registered as a member of a set: <c>Singleton.ForSet&lt;ISerializedDataStoreMigrator&gt;().CreatedBy(...)</c>.</param>
       public IComponentRegistrar SerializedDataStore(ComponentRegistration<ISerializedDataStoreMigrator> migrator)
       {
          //review-naming: SerializedDataStore, the registrar method each store's SQL layer calls.
+         //refactor: It takes a registration that the store builds, and asserts that it is a set member. Taking the store's factory, as
+         //   CreatedBy does, would make the wrong registration impossible to pass.
          Argument.Assert(migrator.IsComponentSetMember, () => "A store's migrator is registered as a member of the container's set of them: Singleton.ForSet<ISerializedDataStoreMigrator>().");
          @this.Register(migrator);
          if(@this.IsRegistered<ISerializedDataMigrator>()) return @this;
 
          return @this.Register(Singleton.For<SerializedDataOfTheBuild>()
+                                        .DelegateToParentServiceLocatorWhenCloning()
                                         .CreatedBy((ITypeMap typeMap, IComponentSet<SerializedDataVersionOverride> overrides) => new SerializedDataOfTheBuild(typeMap, overrides)),
                                Singleton.For<SerializedDataVersionsCheck>()
+                                        .DelegateToParentServiceLocatorWhenCloning()
                                         .CreatedBy((SerializedDataOfTheBuild build, ISerializedDataDomainDatabase database) => new SerializedDataVersionsCheck(build, database)),
                                Singleton.ForSet<IFirstUseCheck>()
                                         .CreatedBy((SerializedDataVersionsCheck check) => check),
                                Singleton.For<ISerializedDataMigrator>()
+                                        .DelegateToParentServiceLocatorWhenCloning()
                                         .CreatedBy((SerializedDataVersionsCheck check, SerializedDataOfTheBuild build, IDomainDatabaseSchema schema, ISerializedDataDomainDatabase database,
                                                     IComponentSet<ISerializedDataStoreMigrator> stores, TimeProvider clock)
                                                       => new SerializedDataMigrator(check, build, schema, database, stores, clock)));

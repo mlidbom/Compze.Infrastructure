@@ -104,6 +104,14 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
       return build;
    }
 
+   ///<summary>A container cloned from <paramref name="build"/>, as Compze's hosting clones an endpoint's container.</summary>
+   protected IDependencyInjectionContainer ACloneOf(IDependencyInjectionContainer build)
+   {
+      var clone = build.CreateCloneContainerBuilder().Build();
+      _builds.Add(clone);
+      return clone;
+   }
+
    ///<summary>A container of a build that declares version 0 of this assembly's serialized data, as a build before every change it declares,<br/>
    /// whose store stores values as that build did.</summary>
    protected IDependencyInjectionContainer ABuildOfVersion0() => ABuild(version: 0, storesAt: StoredTypes.ThisAssemblyAt(0));
@@ -173,7 +181,7 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
    static string SelectTheTables => EachSqlLayerTheoryAttribute.SqlLayer switch
    {
       SqlLayer.MsSql => "SELECT QUOTENAME(SCHEMA_NAME(schema_id)) + '.' + QUOTENAME(name) FROM sys.tables WHERE is_ms_shipped = 0",
-      SqlLayer.MySql => "SELECT CONCAT('`', TABLE_NAME, '`') FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'",
+      SqlLayer.MySql => "SELECT CONCAT('`', REPLACE(TABLE_NAME, '`', '``'), '`') FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'",
       SqlLayer.PgSql => "SELECT format('%I.%I', schemaname, tablename) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') AND schemaname !~ '^pg_(toast|temp)'",
       _              => throw new UnreachableException($"{EachSqlLayerTheoryAttribute.SqlLayer} is not a {nameof(SqlLayer)}.")
    };
