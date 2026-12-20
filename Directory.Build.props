@@ -26,7 +26,7 @@
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->
     <CompzeTypeIdentifiersVersion>0.72.0-alpha</CompzeTypeIdentifiersVersion>
     <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->
-    <CompzeDbPoolVersion>0.37.0-alpha</CompzeDbPoolVersion>
+    <CompzeDbPoolVersion>0.40.0-alpha</CompzeDbPoolVersion>
   </PropertyGroup>
   <PropertyGroup>
     <AnalysisLevel>latest-all</AnalysisLevel>

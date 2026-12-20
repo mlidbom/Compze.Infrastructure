@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.40.0-alpha. Update direct references to the DbPool packages
+  together. The service protocol is unchanged.
+
 ## 0.80.0-alpha
 
 - No code changes.
