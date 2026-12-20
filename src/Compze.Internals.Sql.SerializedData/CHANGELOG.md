@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.0-alpha
 
 - Requires Compze.TypeIdentifiers 0.72.0-alpha and Compze.Internals.Serialization 0.79.0-alpha or later.
 - **The database now records and checks the version of every assembly in `ITypeMap.Assemblies`**, including an

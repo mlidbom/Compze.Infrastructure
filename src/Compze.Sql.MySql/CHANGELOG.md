@@ -5,6 +5,10 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+- No code changes.
+
 ## 0.79.0-alpha
 
 - No code changes.

@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.MySql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+- No code changes.
+
 ## 0.79.0-alpha
 
 - No code changes.

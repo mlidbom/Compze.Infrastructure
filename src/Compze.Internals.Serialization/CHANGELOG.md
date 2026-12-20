@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.79.0-alpha
 
 - **Breaking change.** Use `ITypeMap.Assemblies` in place of the removed `ITypeMapCE.AssembliesOfItsTypes()`.
   Requires Compze.TypeIdentifiers 0.72.0-alpha or later.
