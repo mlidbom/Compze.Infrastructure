@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-20T10:08:56.324Z
+  modified: 2026-12-20T10:44:27.512Z
 ---
 
 Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -27,6 +27,10 @@ Who uses Compze.Infrastructure's packages (compze-head's handover, read in each 
   and Serialization downstream. A breaking Sql release goes in this order: Compze.Infrastructure, then TypeIdentifiers, then
   Compze.
 - **None:** DbPool, Utilities, Threading, DI, Loynks.
+- **Compze.Internals.Sql.SerializedData** (Sql line, first released at 0.78.0-alpha on 2026-12-20): the data
+  migrations' check and migrator. Only Compze's stores reference it, and it alone in the Sql line depends on
+  TypeIdentifiers and Serialization. It must stay out of what TypeIdentifiers references: see
+  [[contracts-other-fprojs-rely-on]].
 
 **Compze.Internals.Serialization**, in a third version line, Serialization. Compze published it last at 0.77.0-alpha,
 which this repository's line and tag record, so my first release of it is 0.78.0-alpha (2026-12-19):
