@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.79.0-alpha
 
 - **A store can rewrite a table in key order with `ISerializedDataMigration.RewriteInBatchesAsync`.** The store
   supplies its read and update commands, how to read a row and how to get its key. The migration passes the batch

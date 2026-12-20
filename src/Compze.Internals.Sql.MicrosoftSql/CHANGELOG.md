@@ -5,6 +5,10 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes.
+
 ## 0.78.0-alpha
 
 - **Every domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`: the

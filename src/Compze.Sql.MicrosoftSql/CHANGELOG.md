@@ -5,6 +5,10 @@ what is Compze.Internals.Sql.MicrosoftSql now, are in Compze.Internals.Sql.Micro
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes.
+
 ## 0.78.0-alpha
 
 - **A domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`, which

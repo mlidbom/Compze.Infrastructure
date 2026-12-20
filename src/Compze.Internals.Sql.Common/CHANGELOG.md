@@ -5,6 +5,10 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes.
+
 ## 0.78.0-alpha
 
 - Requires Compze.SerializedData 0.1.0-alpha, the declarations of an application's serialized data, whose types the record of

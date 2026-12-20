@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.MySql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes.
+
 ## 0.78.0-alpha
 
 - No code changes. Through Compze.Sql.Testing, a test may now run a container as an earlier or a later build of an assembly,

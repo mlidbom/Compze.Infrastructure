@@ -5,6 +5,10 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes.
+
 ## 0.78.0-alpha
 
 - **A domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`, which
