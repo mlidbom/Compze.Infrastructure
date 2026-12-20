@@ -6,7 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## 0.80.0-alpha
 
-- Requires Compze.TypeIdentifiers 0.72.0-alpha and Compze.Internals.Serialization 0.79.0-alpha or later.
+- Requires Compze.Internals.Serialization 0.79.0-alpha or later and Compze.TypeIdentifiers 0.72.0-alpha or later,
+  with its own [breaking changes in its CHANGELOG.md](https://github.com/mlidbom/Compze.TypeIdentifiers/blob/Compze.TypeIdentifiers/v0.72.0-alpha/src/Compze.TypeIdentifiers/CHANGELOG.md).
 - **The database now records and checks the version of every assembly in `ITypeMap.Assemblies`**, including an
   assembly whose mapper maps no types. The serializer honours its declarations. An assembly with no declared
   version stays at version 0 and adds no row.

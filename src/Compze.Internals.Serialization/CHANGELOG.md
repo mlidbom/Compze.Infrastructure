@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 ## 0.79.0-alpha
 
 - **Breaking change.** Use `ITypeMap.Assemblies` in place of the removed `ITypeMapCE.AssembliesOfItsTypes()`.
-  Requires Compze.TypeIdentifiers 0.72.0-alpha or later.
+  Requires Compze.TypeIdentifiers 0.72.0-alpha or later, with its own [breaking changes in its CHANGELOG.md](https://github.com/mlidbom/Compze.TypeIdentifiers/blob/Compze.TypeIdentifiers/v0.72.0-alpha/src/Compze.TypeIdentifiers/CHANGELOG.md).
 - **The serializer now honours changes declared in an assembly in the type map even when its mapper maps no types.**
   This includes values stored only as members of other types. Compze.Internals.Sql.SerializedData 0.80.0-alpha
   records and checks the assembly's serialized data version.

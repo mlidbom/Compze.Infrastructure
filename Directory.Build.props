@@ -24,7 +24,7 @@
          release of Compze.UnitOfWork, 0.77.0-alpha, required. -->
     <CompzeDependencyInjectionVersion>0.70.0-alpha</CompzeDependencyInjectionVersion>
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->
-    <CompzeTypeIdentifiersVersion>0.71.0-alpha.dev.20261220142917</CompzeTypeIdentifiersVersion>
+    <CompzeTypeIdentifiersVersion>0.72.0-alpha</CompzeTypeIdentifiersVersion>
     <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->
     <CompzeDbPoolVersion>0.37.0-alpha</CompzeDbPoolVersion>
   </PropertyGroup>
