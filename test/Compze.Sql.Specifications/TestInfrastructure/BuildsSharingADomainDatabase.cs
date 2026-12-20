@@ -4,6 +4,7 @@ using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 using Compze.DependencyInjection.Autofac;
 using Compze.DependencyInjection.Microsoft;
+using Compze.Internals.Sql.Common.Commands;
 using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Internals.Sql.MicrosoftSql.Connections;
 using Compze.Internals.Sql.MicrosoftSql.Schema;
@@ -64,11 +65,12 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
       GC.SuppressFinalize(this);
    }
 
-   ///<summary>A container of a build that declares <paramref name="version"/> of this assembly's serialized data, with<br/>
-   /// <paramref name="minimumSupportedVersion"/>: <see cref="StoredTypes.TheBuildsVersion"/> unless given. Its store stores values at<br/>
-   /// <paramref name="storesAt"/>, as an earlier build stored them, if given.</summary>
-   ///<param name="typeMap">The container's type map: this assembly's types, unless given.</param>
-   ///<param name="alsoRegister">What the container registers besides.</param>
+   ///<summary>A container of a build that declares and stores this assembly's serialized data at the chosen versions.</summary>
+   ///<param name="version">The declared version. Defaults to <see cref="StoredTypes.TheBuildsVersion"/>.</param>
+   ///<param name="minimumSupportedVersion">The earliest version the build can migrate from when overriding the declared version.</param>
+   ///<param name="storesAt">Supply an earlier build's versions to store values as it did.</param>
+   ///<param name="typeMap">The container's type map. Defaults to this assembly's types.</param>
+   ///<param name="alsoRegister">Additional registrations for this build.</param>
    protected IDependencyInjectionContainer ABuild(int? version = null, int minimumSupportedVersion = 0, SerializedDataVersions? storesAt = null, ITypeMap? typeMap = null,
                                                   Action<IComponentRegistrar>? alsoRegister = null)
    {
@@ -165,12 +167,17 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
       }
    }
 
+   ///<summary>Reads the store's rows directly, even when a failed migration has left the database marked and no new container can use it.</summary>
+   protected async Task<IReadOnlyList<string>> StoredJsonInIdOrderAsync()
+   {
+      await using var connection = await _root.Resolve<IDbPool>().DatabaseFor(DatabaseName).OpenConnectionAsync(CancellationToken.None);
+      return await ReadAsync(connection, $"SELECT Json FROM {TheSpecificationsStore.TableName} ORDER BY Id");
+   }
+
    static async Task<IReadOnlyList<string>> ReadAsync(System.Data.Common.DbConnection connection, string query)
    {
       await using var command = connection.CreateCommand();
-#pragma warning disable CA2100 // A constant query of the catalog.
-      command.CommandText = query;
-#pragma warning restore CA2100
+      command.SetCommandText(query);
       await using var reader = await command.ExecuteReaderAsync();
       var values = new List<string>();
       while(await reader.ReadAsync()) values.Add(reader.GetString(0));

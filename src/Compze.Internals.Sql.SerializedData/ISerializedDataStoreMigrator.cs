@@ -27,8 +27,8 @@ public interface ISerializedDataStoreMigrator
 
    ///<summary>Rewrites every value that the store has in the database: reads it with a serializer at <see cref="ISerializedDataMigration.From"/>,<br/>
    /// writes it with the store's own serializer, which serializes at <see cref="ISerializedDataMigration.To"/>, and reports each rewritten<br/>
-   /// value to <see cref="ISerializedDataMigration.VerifyRewrittenValue"/>. It rewrites in batches, each run by<br/>
-   /// <see cref="ISerializedDataMigration.ExecuteBatchAsync"/>.</summary>
+   /// value to <see cref="ISerializedDataMigration.VerifyRewrittenValue"/>. Use <see cref="ISerializedDataMigration.RewriteInBatchesAsync{TKey,TRow}"/><br/>
+   /// for each table.</summary>
    ///<remarks>It changes rows only, never the shape of a table.</remarks>
    Task MigrateAsync(ISerializedDataMigration migration, CancellationToken cancellationToken);
 }

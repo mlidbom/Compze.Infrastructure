@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Compze.Internals.Serialization;
 using Compze.Internals.Sql.Common.Commands;
 using Compze.Internals.Sql.Common.ProcessLocks;
@@ -14,6 +15,9 @@ sealed class TheSpecificationsStoresMigrator : ISerializedDataStoreMigrator
 {
    readonly ITypeMap _typeMap;
    readonly IDatabaseProcessLocks _processLocks;
+   readonly List<(int? After, int Size)> _batchReads = [];
+
+   internal IReadOnlyList<(int? After, int Size)> BatchReads => _batchReads;
 
    internal TheSpecificationsStoresMigrator(ITypeMap typeMap, IDatabaseProcessLocks processLocks)
    {
@@ -35,24 +39,35 @@ sealed class TheSpecificationsStoresMigrator : ISerializedDataStoreMigrator
          if(unmapped.Count > 0) throw new InvalidOperationException($"The specifications' store has values of types the container doesn't map: {string.Join(", ", unmapped)}.");
       }, cancellationToken);
 
-   public Task MigrateAsync(ISerializedDataMigration migration, CancellationToken cancellationToken) =>
-      migration.ExecuteBatchAsync(async session =>
-      {
-         var rows = await session.ReadRowsAsync(command => command.SetCommandText($"SELECT Id, TypeId, Json FROM {TableName.TableName} ORDER BY Id"),
-                                                reader => (Id: reader.GetInt32(0), TypeId: reader.GetString(1), Json: reader.GetString(2)),
-                                                cancellationToken);
-         var asStored = ICompzeSerializer.At(migration.From, _typeMap);
-         var asTheBuildWritesIt = ICompzeSerializer.For(_typeMap);
-         var asRead = IStoredJson.At(migration.From, _typeMap, isAnAbsenceOfAValue: _ => false);
-         foreach(var row in rows)
+   public Task MigrateAsync(ISerializedDataMigration migration, CancellationToken cancellationToken)
+   {
+      var asStored = ICompzeSerializer.At(migration.From, _typeMap);
+      var asTheBuildWritesIt = ICompzeSerializer.For(_typeMap);
+      var asRead = IStoredJson.At(migration.From, _typeMap, isAnAbsenceOfAValue: _ => false);
+      return migration.RewriteInBatchesAsync(
+         prepareRead: PrepareRead,
+         readRow: reader => (Id: reader.GetInt32(0), TypeId: reader.GetString(1), Json: reader.GetString(2)),
+         keyOf: row => row.Id,
+         prepareUpdate: (command, row) =>
          {
             var type = _typeMap.GetId(row.TypeId).Type;
             var rewritten = asTheBuildWritesIt.Serialize(asStored.Deserialize(type, row.Json)!, type);
             migration.VerifyRewrittenValue($"the value {row.Id}", type, row.Json, rewritten, asRead);
-            await session.UseCommandAsync(command => command.SetCommandText($"UPDATE {TableName.TableName} SET Json = @Json WHERE Id = @Id")
-                                                            .WithParameter("Json", rewritten)
-                                                            .WithParameter("Id", row.Id)
-                                                            .ExecuteNonQueryAsync(cancellationToken));
-         }
-      }, cancellationToken);
+            command.SetCommandText($"UPDATE {TableName.TableName} SET Json = @Json WHERE Id = @Id")
+                   .WithParameter("Json", rewritten)
+                   .WithParameter("Id", row.Id);
+         },
+         cancellationToken);
+   }
+
+   void PrepareRead(DbCommand command, int? after, int size)
+   {
+      _batchReads.Add((after, size));
+      var where = after is null ? "" : "WHERE Id > @After";
+      var orderedRows = $"Id, TypeId, Json FROM {TableName.TableName} {where} ORDER BY Id";
+      command.SetCommandText(EachSqlLayerTheoryAttribute.SqlLayer == SqlLayer.MsSql
+                                ? $"SELECT TOP ({size}) {orderedRows}"
+                                : $"SELECT {orderedRows} LIMIT {size}");
+      if(after is {} key) command.WithParameter("After", key);
+   }
 }

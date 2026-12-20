@@ -21,7 +21,7 @@ sealed class TheSpecificationsStore
    readonly IDatabaseProcessLocks _processLocks;
    readonly ICompzeSerializer _serializer;
 
-   ///<param name="writesAt">The versions it stores values at, as an earlier build stored them: null for the versions the build declares.</param>
+   ///<summary>Stores values at <paramref name="writesAt"/> to reproduce an earlier build, or at the build's declared versions when null.</summary>
    internal TheSpecificationsStore(DomainDatabaseConnections database, ITypeMap typeMap, IDatabaseProcessLocks processLocks, SerializedDataVersions? writesAt)
    {
       _database = database;
@@ -41,6 +41,17 @@ sealed class TheSpecificationsStore
 
    ///<summary>Stores <paramref name="value"/> under <paramref name="id"/>.</summary>
    internal void Store(int id, object value) => StoreJson(id, _typeMap.GetId(value.GetType()).CanonicalString, _serializer.Serialize(value, value.GetType()));
+
+   ///<summary>Stores <paramref name="count"/> copies of <paramref name="value"/> under consecutive ids in one statement.</summary>
+   internal void StoreCopies(int firstId, int count, object value)
+   {
+      _database.EnsureSchemaInitialized();
+      var rows = string.Join(", ", Enumerable.Range(firstId, count).Select(id => $"({id}, @TypeId, @Json)"));
+      _database.UseConnection(connection => connection.UseCommand(command => command.SetCommandText($"INSERT INTO {TableName} (Id, TypeId, Json) VALUES {rows}")
+                                                                                    .WithParameter("TypeId", _typeMap.GetId(value.GetType()).CanonicalString)
+                                                                                    .WithParameter("Json", _serializer.Serialize(value, value.GetType()))
+                                                                                    .ExecuteNonQuery()));
+   }
 
    ///<summary>Stores <paramref name="json"/> under <paramref name="id"/>, as a value of the type whose id is <paramref name="typeId"/>: as an<br/>
    /// earlier build stored it.</summary>
