@@ -7,7 +7,8 @@ namespace Compze.SerializedData;
 /// with the application stopped, and after taking a backup of the database.</remarks>
 ///<remarks>The program resolves it and runs it before anything else uses the database through the container. A container refuses a<br/>
 /// database that isn't at its build's versions as it first uses it, and a refusal holds for the container's lifetime. While the migrator<br/>
-/// runs, its own container doesn't check the database; the container's first use after that does. Once <see cref="MigrateAsync"/><br/>
+/// runs, nothing that uses the database through its container is checked, so the program runs the migrator alone; the container's<br/>
+/// first use after that is checked. Once <see cref="MigrateAsync"/><br/>
 /// returns, the database is at the build's versions, and the container can use it. After a migration that failed, it refuses the<br/>
 /// database, as every container does.</remarks>
 ///<remarks>The container that runs the migration needs more than any one endpoint's container has: a domain database can be shared by<br/>
