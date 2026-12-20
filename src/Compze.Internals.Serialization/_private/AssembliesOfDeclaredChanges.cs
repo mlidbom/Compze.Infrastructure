@@ -1,5 +1,7 @@
 using System.Reflection;
+using Compze.Contracts;
 using Compze.SerializedData;
+using static Compze.Contracts.Contract;
 
 namespace Compze.Internals.Serialization._private;
 
@@ -14,6 +16,18 @@ sealed class AssembliesOfDeclaredChanges
    {
       _changes = changes;
       _assemblies = [..changes.Select(it => it.Assembly).Distinct().OrderBy(it => it.GetName().Name, StringComparer.Ordinal)];
+   }
+
+   ///<summary>Refuses each of the assemblies that isn't one of <paramref name="assembliesOfTheTypeMap"/>, the assemblies the type map has<br/>
+   /// types of, as declarations of the changes to <paramref name="type"/>.</summary>
+   internal void RefuseThoseNotAmong(IReadOnlySet<Assembly> assembliesOfTheTypeMap, Type type)
+   {
+      var unmapped = _assemblies.FirstOrDefault(it => !assembliesOfTheTypeMap.Contains(it));
+      State.Assert(unmapped == null,
+                   $"{type.FullName} has changes declared in {unmapped!.GetName().Name}, which declares a serialized data version, and the type map "
+                 + $"has no type of {unmapped.GetName().Name}. A domain database records the version of each assembly that its type map has types "
+                 + $"of, and no other, so no database would record the version that {type.FullName}'s data is at. Map a type of "
+                 + $"{unmapped.GetName().Name}, or declare it stable-named.");
    }
 
    ///<summary>Each combination of the assemblies' supported versions at which a member's name may differ from the name it has at the<br/>

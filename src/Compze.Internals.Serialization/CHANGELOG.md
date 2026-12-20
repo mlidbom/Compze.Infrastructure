@@ -14,9 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   `ICompzeSerializer.For` does.
 - **Every serializer refuses an invalid declaration** as it builds a type's contract, `For` and `SkippingUnknownMembers`
   included, which otherwise ignore the declarations: one whose version is below 1 or above the version its assembly
-  declares, one in an assembly that declares no `SerializedDataVersionAttribute`, and declarations that would give two
-  members of a type one name at a version from the assembly's `MinimumSupportedVersion` to its version. The message says
-  what to correct, so the mistake fails the first test that touches the type, not a migration.
+  declares, one in an assembly that declares no `SerializedDataVersionAttribute`, one in an assembly that the type map has
+  no type of, whose version no domain database would record, and declarations that would give two members of a type one
+  name at a version from the assembly's `MinimumSupportedVersion` to its version. The message says what to correct, so the
+  mistake fails the first test that touches the type, not a migration.
+- **`ITypeMapCE.AssembliesOfItsTypes()`:** the assemblies a type map has types of, whose serialized data versions a domain
+  database records.
 - **`IStoredJson.At` and `IStoredJson.SkippingUnknownMembersAt`** compare JSON stored at earlier versions with a rewrite at
   the build's versions: a renamed member is compared under its current name, and a member removed since is no loss, nor,
   for the second, a member the type doesn't have. `MembersIn` lists a renamed member by its current name, at the path of

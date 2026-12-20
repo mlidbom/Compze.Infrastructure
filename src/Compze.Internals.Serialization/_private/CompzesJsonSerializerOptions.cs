@@ -68,7 +68,7 @@ static class CompzesJsonSerializerOptions
                         }
                      };
       foreach(var rule in rules.OfTheSerializer) resolver.Modifiers.Add(rule);
-      resolver.Modifiers.Add(rules.SerializedDataDeclarations.Modify);
+      resolver.Modifiers.Add(new HonourSerializedDataDeclarations(typeMap.AssembliesOfItsTypes(), rules.ReadAt).Modify);
       resolver.Modifiers.Add(BindMembers);
       if(rules.RefusesUnknownMembers) resolver.Modifiers.Add(RefuseMembersTheTypeDoesntHave.Modify);
       var types = new TypesTheTypeMapLists(typeMap);
@@ -95,15 +95,13 @@ static class CompzesJsonSerializerOptions
    /// and whether it refuses a stored member that the type doesn't have.</summary>
    sealed class SerializerRules : IEquatable<SerializerRules>
    {
-      readonly SerializedDataVersions? _readAt;
-
       ///<param name="ofTheSerializer">The rules of the serializer's own: see <see cref="For"/>.</param>
       ///<param name="readAt">The versions it reads and writes at, or null for the versions the build declares.</param>
       ///<param name="refusesUnknownMembers">Whether it refuses a stored member that the type doesn't have, or skips it.</param>
       internal SerializerRules(Action<JsonTypeInfo>[] ofTheSerializer, SerializedDataVersions? readAt, bool refusesUnknownMembers)
       {
          OfTheSerializer = ofTheSerializer;
-         _readAt = readAt;
+         ReadAt = readAt;
          RefusesUnknownMembers = refusesUnknownMembers;
       }
 
@@ -111,15 +109,15 @@ static class CompzesJsonSerializerOptions
 
       internal bool RefusesUnknownMembers { get; }
 
-      internal HonourSerializedDataDeclarations SerializedDataDeclarations =>
-         _readAt is null ? HonourSerializedDataDeclarations.AtTheBuildsVersions : HonourSerializedDataDeclarations.At(_readAt);
+      ///<summary>The versions it reads and writes at, or null for the versions the build declares.</summary>
+      internal SerializedDataVersions? ReadAt { get; }
 
       public bool Equals(SerializerRules? other) =>
-         other is not null && OfTheSerializer.SequenceEqual(other.OfTheSerializer) && Equals(_readAt, other._readAt) && RefusesUnknownMembers == other.RefusesUnknownMembers;
+         other is not null && OfTheSerializer.SequenceEqual(other.OfTheSerializer) && Equals(ReadAt, other.ReadAt) && RefusesUnknownMembers == other.RefusesUnknownMembers;
 
       public override bool Equals(object? obj) => Equals(obj as SerializerRules);
 
-      public override int GetHashCode() => HashCode.Combine(OfTheSerializer.Length, _readAt, RefusesUnknownMembers);
+      public override int GetHashCode() => HashCode.Combine(OfTheSerializer.Length, ReadAt, RefusesUnknownMembers);
    }
 
    ///<summary>Options built for a type map, with the rules they were built with.</summary>
