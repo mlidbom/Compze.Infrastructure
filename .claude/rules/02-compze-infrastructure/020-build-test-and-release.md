@@ -75,6 +75,7 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
    is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
-`C-Pack` packs every package at a trial version for a consumer to try before release. `C-Pack -Line Sql` packs only
-the Sql line, keeping its dependencies on the other lines, such as Logging, at the versions in `src/Directory.Build.props`. The same line selection
-works as for `C-Prepare-Release`. Each run replaces the contents of `artifacts/packages`.
+`C-Pack` packs every package at a trial version for a consumer to try before release. Select one line with
+`C-Pack -Line Sql` or several with `C-Pack -Line Serialization,Sql`. Dependencies between selected lines use the trial
+versions. Dependencies on other lines keep the versions in `src/Directory.Build.props`. Each run replaces the contents
+of `artifacts/packages`.

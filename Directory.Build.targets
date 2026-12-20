@@ -16,7 +16,7 @@
   </PropertyGroup>
   <!-- C-Pack gives only the selected lines trial versions. References to other lines retain their release versions,
        even when the pack builds those dependencies from source. An empty selection means all lines. -->
-  <PropertyGroup Condition="'$(CompzeLocalPackLine)' != '' And '$(CompzeLocalPackLine)' != '$(CompzeVersionLine)'">
+  <PropertyGroup Condition="'$(CompzeLocalPackLines)' != '' And !$([System.String]::Copy(':$(CompzeLocalPackLines):').Contains(':$(CompzeVersionLine):', StringComparison.OrdinalIgnoreCase))">
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <PropertyGroup Condition="'$(CompzeLocalPackSuffix)' != '' And '$(IsPackable)' != 'false'">

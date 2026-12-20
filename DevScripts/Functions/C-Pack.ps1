@@ -3,7 +3,7 @@ using module ../CompzeVersionLines.psm1
 function C-Pack {
     <#
     .SYNOPSIS
-    Packs one version line or all lines at trial versions, for a consumer to try a build before its release
+    Packs selected version lines at trial versions, for a consumer to try a build before its release
 
     .DESCRIPTION
     Builds in Release, unless given -NoBuild, and packs into artifacts/packages, which it empties first.
@@ -23,7 +23,7 @@ function C-Pack {
     a machine with fewer.
 
     .PARAMETER Line
-    Pack only this version line, keeping dependencies on the other lines at the versions in src/Directory.Build.props.
+    Pack only these version lines, keeping dependencies on the other lines at the versions in src/Directory.Build.props.
     Omit this to pack all lines.
 
     .EXAMPLE
@@ -34,6 +34,9 @@ function C-Pack {
 
     .EXAMPLE
     C-Pack -Line Sql
+
+    .EXAMPLE
+    C-Pack -Line Serialization,Sql
     #>
     [CmdletBinding()]
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseApprovedVerbs', '')]
@@ -42,7 +45,7 @@ function C-Pack {
         [string]$Suffix = "dev.$(Get-Date -Format 'yyyyMMddHHmmss')",
         [switch]$NoBuild,
         [ValidateRange(1, [int]::MaxValue)][int]$MaxCpuCount = $script:DefaultMaxCpuCount,
-        [ValidateSet([CompzeVersionLines])][string]$Line
+        [ValidateSet([CompzeVersionLines])][string[]]$Line
     )
 
     $packagesFolder = Join-Path (Join-Path $script:RepositoryRoot 'artifacts') 'packages'
@@ -50,7 +53,7 @@ function C-Pack {
 
     $buildArguments = Get-ArgumentsThatKeepABuildToItsShareOfTheMachine -MaxCpuCount $MaxCpuCount
     dotnet pack @buildArguments $script:SolutionPath --configuration Release --output $packagesFolder `
-        "-p:CompzeLocalPackSuffix=$Suffix" "-p:CompzeLocalPackLine=$Line" @(if ($NoBuild) { '--no-build' })
+        "-p:CompzeLocalPackSuffix=$Suffix" "-p:CompzeLocalPackLines=$($Line -join ':')" @(if ($NoBuild) { '--no-build' })
     if ($LASTEXITCODE -ne 0) {
         Write-CommandFailure -Command $PSCmdlet -Message 'Packing failed.'
         return
