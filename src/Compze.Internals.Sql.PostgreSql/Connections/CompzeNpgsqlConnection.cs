@@ -76,11 +76,11 @@ public interface ICompzeNpgsqlConnection : IPoolableConnection, ICompzeDbConnect
          GiveBackItsPlaceInThePool();
       }
 
-      public void ThrowAwayItsSession()
+      public void DiscardSession()
       {
          AssertTheTransactionHasEnded();
          _transaction?.Dispose();
-         if(_connection != null) _source.ThrowAway(_connection);
+         if(_connection != null) _source.DiscardSession(_connection);
          GiveBackItsPlaceInThePool();
       }
 

@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.81.0-alpha
+
+- No code changes.
+
 ## 0.80.2-alpha
 
 - Requires Compze.DbPool 0.41.0-alpha. Upgrade the database-specific Sql testing packages together to get the

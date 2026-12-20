@@ -53,9 +53,9 @@ public interface ICompzeMsSqlConnection : IPoolableConnection, ICompzeDbConnecti
 
       public ValueTask DisposeAsync() => _connection?.DisposeAsync() ?? ValueTask.CompletedTask;
 
-      public void ThrowAwayItsSession()
+      public void DiscardSession()
       {
-         if(_connection != null) _source.ThrowAway(_connection);
+         if(_connection != null) _source.DiscardSession(_connection);
       }
    }
 }

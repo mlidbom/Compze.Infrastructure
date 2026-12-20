@@ -19,36 +19,34 @@ public interface IPgSqlConnectionPool : IDbConnectionPool<ICompzeNpgsqlConnectio
    /// process lock is such a session), with the settings the pool's own connections have.</summary>
    internal ConnectionSource<NpgsqlConnection, NpgsqlConnectionStringBuilder> ConnectionSource { get; }
 
-   ///<summary>A pool of its own on this pool's database, of at most <paramref name="maxPoolSize"/> connections, which the server shows as<br/>
-   /// <paramref name="applicationName"/>'s: see <see cref="ConnectionSource{TConnection,TSettings}.ForAPoolOfItsOwn"/>.</summary>
-   IPgSqlConnectionPool APoolOfItsOwn(string applicationName, int maxPoolSize) =>
-      CreateInstance(ConnectionSource.ForAPoolOfItsOwn(it =>
+   ///<summary>Creates a dedicated pool of up to <paramref name="maxPoolSize"/> connections to the same database.<br/>
+   /// Use a distinct <paramref name="applicationName"/> so the driver allocates a separate pool.</summary>
+   IPgSqlConnectionPool CreateDedicatedPool(string applicationName, int maxPoolSize) =>
+      CreateInstance(ConnectionSource.GetDedicatedPoolSource(it =>
       {
          it.ApplicationName = applicationName;
          it.MinPoolSize = 0;
          it.MaxPoolSize = maxPoolSize;
       }));
 
-   ///<summary>The source of sessions from a driver pool of their own on this pool's database, for sessions that hold a lock of the server's<br/>
-   /// that a session holds until it releases it or ends, which the server shows as <paramref name="applicationName"/>'s. Whatever the<br/>
-   /// database's own connections are configured with, the pool's size is the driver's default: it keeps no idle session for good, and has<br/>
-   /// up to 100 at once, however many locks a process holds.</summary>
-   internal ConnectionSource<NpgsqlConnection, NpgsqlConnectionStringBuilder> SessionsThatHoldLocks(string applicationName) =>
+   ///<summary>Dedicated source for sessions holding locks. Uses <paramref name="applicationName"/> and the driver's<br/>
+   /// default pool sizes independently of the settings for ordinary connections.</summary>
+   internal ConnectionSource<NpgsqlConnection, NpgsqlConnectionStringBuilder> GetLockSessionSource(string applicationName) =>
       ConnectionSource.WithConnectionSettings(it =>
       {
-         var theDriversDefaults = new NpgsqlConnectionStringBuilder();
+         var driverDefaults = new NpgsqlConnectionStringBuilder();
          it.ApplicationName = applicationName;
-         it.MinPoolSize = theDriversDefaults.MinPoolSize;
-         it.MaxPoolSize = theDriversDefaults.MaxPoolSize;
+         it.MinPoolSize = driverDefaults.MinPoolSize;
+         it.MaxPoolSize = driverDefaults.MaxPoolSize;
       });
 
    ///<summary>A <see cref="SessionScopedLock{TConnection}"/> on this database. Use a distinct <paramref name="applicationName"/> for<br/>
-   /// the sessions' own driver pool. Supply synchronous commands that throw if <paramref name="takeTheLock"/> cannot acquire the lock<br/>
-   /// or <paramref name="releaseTheLock"/> cannot release it. Both run on the same open session as the work.</summary>
-   SessionScopedLock<ICompzeNpgsqlConnection> ASessionScopedLock(string applicationName, Action<ICompzeNpgsqlConnection> takeTheLock, Action<ICompzeNpgsqlConnection> releaseTheLock)
+   /// the dedicated driver pool. Supply synchronous commands that throw if <paramref name="takeLock"/> cannot acquire the lock<br/>
+   /// or <paramref name="releaseLock"/> cannot release it. Both run on the same open session as the work.</summary>
+   SessionScopedLock<ICompzeNpgsqlConnection> CreateSessionScopedLock(string applicationName, Action<ICompzeNpgsqlConnection> takeLock, Action<ICompzeNpgsqlConnection> releaseLock)
    {
-      var sessionsOfTheLock = SessionsThatHoldLocks(applicationName);
-      return new(() => ICompzeNpgsqlConnection.Create(sessionsOfTheLock), takeTheLock, releaseTheLock);
+      var lockSessionSource = GetLockSessionSource(applicationName);
+      return new(() => ICompzeNpgsqlConnection.Create(lockSessionSource), takeLock, releaseLock);
    }
 
    ///<summary>The pool of the connections of <paramref name="connectionSource"/>, which has Compze's settings: <see cref="CompzePgSqlConnectionSettings"/>.</summary>

@@ -33,11 +33,11 @@ public class MsSqlSqlLayerSchemaManager : IDomainDatabaseSchema
 
    internal MsSqlSqlLayerSchemaManager(IMsSqlConnectionPool connectionPool, IReadOnlyList<string> schemaCreationScripts, IReadOnlyList<IFirstUseCheck> firstUseChecks)
    {
-      var schemaCreationLock = connectionPool.ASessionScopedLock(ApplicationNameOfItsSession,
-                                                                 session => session.ExecuteNonQuery(AcquireSchemaCreationLockSql),
-                                                                 session => session.ExecuteNonQuery(ReleaseSchemaCreationLockSql));
+      var schemaCreationLock = connectionPool.CreateSessionScopedLock(ApplicationNameOfItsSession,
+                                                                      session => session.ExecuteNonQuery(AcquireSchemaCreationLockSql),
+                                                                      session => session.ExecuteNonQuery(ReleaseSchemaCreationLockSql));
       var schemaCreationSql = string.Join($"{Environment.NewLine}{Environment.NewLine}", schemaCreationScripts);
-      _firstUse = new FirstUseOfTheDatabase(work => schemaCreationLock.Holding(session => work(session)),
+      _firstUse = new FirstUseOfTheDatabase(work => schemaCreationLock.RunWithLockHeld(session => work(session)),
                                             schemaCreationSql.Length == 0 ? null : session => session.ExecuteNonQuery(schemaCreationSql),
                                             firstUseChecks);
    }

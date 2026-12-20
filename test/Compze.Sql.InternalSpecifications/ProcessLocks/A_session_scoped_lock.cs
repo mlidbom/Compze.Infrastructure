@@ -34,9 +34,9 @@ public class A_session_scoped_lock : IAsyncDisposable
       var calls = new ConcurrentQueue<string>();
       switch(EachSqlLayerTheoryAttribute.SqlLayer)
       {
-         case SqlLayer.MsSql: Check(_database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
-         case SqlLayer.MySql: Check(_database.Container.RootResolver.Resolve<IMySqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
-         case SqlLayer.PgSql: Check(_database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().ASessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         case SqlLayer.MsSql: Check(_database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().CreateSessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         case SqlLayer.MySql: Check(_database.Container.RootResolver.Resolve<IMySqlConnectionPool>().CreateSessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
+         case SqlLayer.PgSql: Check(_database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().CreateSessionScopedLock(ApplicationName, OnTake, OnRelease)); break;
          default: throw new UnreachableException();
       }
 
@@ -48,10 +48,10 @@ public class A_session_scoped_lock : IAsyncDisposable
 
       void Check<TConnection>(SessionScopedLock<TConnection> shared) where TConnection : IPoolableConnection
       {
-         var second = shared.Holding(_ =>
+         var second = shared.RunWithLockHeld(_ =>
          {
             calls.Enqueue("first");
-            var caller = new CallOnAThreadOfItsOwn<int>(() => shared.Holding(_ =>
+            var caller = new CallOnAThreadOfItsOwn<int>(() => shared.RunWithLockHeld(_ =>
             {
                calls.Enqueue("second");
                return 2;
@@ -69,16 +69,16 @@ public class A_session_scoped_lock : IAsyncDisposable
       switch(EachSqlLayerTheoryAttribute.SqlLayer)
       {
          case SqlLayer.MsSql:
-            var msSql = _database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().APoolOfItsOwn(poolName, maxPoolSize: 1);
-            msSql.UseConnection(_ => msSql.ASessionScopedLock(ApplicationName, Take, Release).Holding(Work));
+            var msSql = _database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().CreateDedicatedPool(poolName, maxPoolSize: 1);
+            msSql.UseConnection(_ => msSql.CreateSessionScopedLock(ApplicationName, Take, Release).RunWithLockHeld(Work));
             break;
          case SqlLayer.MySql:
-            var mySql = _database.Container.RootResolver.Resolve<IMySqlConnectionPool>().APoolOfItsOwn(poolName, maxPoolSize: 1);
-            mySql.UseConnection(_ => mySql.ASessionScopedLock(ApplicationName, Take, Release).Holding(Work));
+            var mySql = _database.Container.RootResolver.Resolve<IMySqlConnectionPool>().CreateDedicatedPool(poolName, maxPoolSize: 1);
+            mySql.UseConnection(_ => mySql.CreateSessionScopedLock(ApplicationName, Take, Release).RunWithLockHeld(Work));
             break;
          case SqlLayer.PgSql:
-            var pgSql = _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().APoolOfItsOwn(poolName, maxPoolSize: 1);
-            pgSql.UseConnection(_ => pgSql.ASessionScopedLock(ApplicationName, Take, Release).Holding(Work));
+            var pgSql = _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().CreateDedicatedPool(poolName, maxPoolSize: 1);
+            pgSql.UseConnection(_ => pgSql.CreateSessionScopedLock(ApplicationName, Take, Release).RunWithLockHeld(Work));
             break;
          default: throw new UnreachableException();
       }
@@ -96,9 +96,9 @@ public class A_session_scoped_lock : IAsyncDisposable
          var ambient = Transaction.Current;
          var result = EachSqlLayerTheoryAttribute.SqlLayer switch
          {
-            SqlLayer.MsSql => MsSqlLock.Holding(Work),
-            SqlLayer.MySql => MySqlLock.Holding(Work),
-            SqlLayer.PgSql => PgSqlLock.Holding(Work),
+            SqlLayer.MsSql => MsSqlLock.RunWithLockHeld(Work),
+            SqlLayer.MySql => MySqlLock.RunWithLockHeld(Work),
+            SqlLayer.PgSql => PgSqlLock.RunWithLockHeld(Work),
             _              => throw new UnreachableException()
          };
 
@@ -140,9 +140,9 @@ public class A_session_scoped_lock : IAsyncDisposable
       {
          switch(EachSqlLayerTheoryAttribute.SqlLayer)
          {
-            case SqlLayer.MsSql: MsSqlLock.Holding(Work); break;
-            case SqlLayer.MySql: MySqlLock.Holding(Work); break;
-            case SqlLayer.PgSql: PgSqlLock.Holding(Work); break;
+            case SqlLayer.MsSql: MsSqlLock.RunWithLockHeld(Work); break;
+            case SqlLayer.MySql: MySqlLock.RunWithLockHeld(Work); break;
+            case SqlLayer.PgSql: PgSqlLock.RunWithLockHeld(Work); break;
             default: throw new UnreachableException();
          }
       }
@@ -155,9 +155,9 @@ public class A_session_scoped_lock : IAsyncDisposable
       }
    }
 
-   SessionScopedLock<ICompzeMsSqlConnection> MsSqlLock => _database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().ASessionScopedLock(ApplicationName, Take, Release);
-   SessionScopedLock<ICompzeMySqlConnection> MySqlLock => _database.Container.RootResolver.Resolve<IMySqlConnectionPool>().ASessionScopedLock(ApplicationName, Take, Release);
-   SessionScopedLock<ICompzeNpgsqlConnection> PgSqlLock => _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().ASessionScopedLock(ApplicationName, Take, Release);
+   SessionScopedLock<ICompzeMsSqlConnection> MsSqlLock => _database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().CreateSessionScopedLock(ApplicationName, Take, Release);
+   SessionScopedLock<ICompzeMySqlConnection> MySqlLock => _database.Container.RootResolver.Resolve<IMySqlConnectionPool>().CreateSessionScopedLock(ApplicationName, Take, Release);
+   SessionScopedLock<ICompzeNpgsqlConnection> PgSqlLock => _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().CreateSessionScopedLock(ApplicationName, Take, Release);
 
    void Take(Session session)
    {

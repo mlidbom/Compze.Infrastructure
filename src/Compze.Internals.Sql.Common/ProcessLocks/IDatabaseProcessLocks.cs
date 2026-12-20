@@ -3,76 +3,61 @@ using Compze.Threading;
 
 namespace Compze.Internals.Sql.Common.ProcessLocks;
 
-///<summary>The process locks of one database: locks named within the database, each of which one holder at a time holds, whichever<br/>
-/// process, on whichever machine, it is in. What a feature takes when its data in the database must be used by one process at a time,<br/>
-/// such as an exactly-once endpoint's tables, or a memory image state store's.</summary>
-///<remarks>A lock is held by a live holder, never leased for a time: by a database session of its own, which the server ends when the<br/>
-/// holder's process dies or its connection breaks.<br/>
-/// So no pause, however long, loses a live holder its lock, and a dead holder's lock is free at once, with no cleanup.<br/>
-/// No lock is reentrant: a second take waits for the first hold like any other, even in the same process.</remarks>
-///<remarks>Whoever takes a lock records who holds it, in the database's <see cref="DatabaseProcessLockHolderSchemaStrings.TableName"/> table,<br/>
-/// as part of taking it: what <see cref="HolderOf"/> reads for one that is refused. The record is never cleared, so beside a freed lock it names<br/>
-/// the last holder: it is read only when a take is refused, which means the lock is held. The lock, not the record, decides.</remarks>
+///<summary>Locks that give one holder at a time exclusive access to a resource in a database, across processes and<br/>
+/// machines. Each lock has a distinct key within the database.</summary>
+///<remarks>A dedicated database session holds each lock until it releases the lock or the server detects that the<br/>
+/// session has ended. A pause in the process does not expire the lock. Locks are non-reentrant even within a process.</remarks>
+///<remarks>Each holder records its details in <see cref="DatabaseProcessLockHolderSchemaStrings.TableName"/>.<br/>
+/// The record survives release. Use <see cref="FindRecordedHolder"/> for diagnostics after a rejected attempt.</remarks>
 public interface IDatabaseProcessLocks
 {
-   ///<summary>Takes the lock named <paramref name="lockName"/> for <paramref name="purpose"/> as soon as no other holder holds it, recording<br/>
-   /// this process as its holder, and returns the hold, whose disposal releases it: or returns null if another holder still holds it when<br/>
-   /// <paramref name="waitTimeout"/> has passed. <see cref="WaitTimeout.Zero"/> gives an immediate answer.<br/>
-   /// <paramref name="onLostWhileHeld"/> reports the one way a held lock can be lost without being released: the database session<br/>
-   /// holding it dying under a live holder, as when the database becomes unreachable from this process. Another process may then take it.<br/>
-   /// <paramref name="onTaken"/>, if given, runs on the same live session before the hold is handed out: a new holder can therefore<br/>
-   /// publish its ownership in the order the server grants the lock.</summary>
-   ///<remarks>Takes no part in an ambient transaction: the lock is its own act.</remarks>
-   IDatabaseProcessLockHold? TryTake(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLostWhileHeld, Action<DbConnection>? onTaken);
+   ///<summary>Tries to take <paramref name="lockName"/> for <paramref name="purpose"/> outside any ambient transaction.<br/>
+   /// Dispose the returned hold to release the lock. Returns null on rejection after <paramref name="waitTimeout"/>.<br/>
+   /// Use <see cref="WaitTimeout.Zero"/> for a single attempt.</summary>
+   ///<remarks>After recording this process as the holder, invokes <paramref name="onTaken"/> if supplied, on the same<br/>
+   /// session before returning the hold. This allows holders to publish ownership in the order the server grants the lock.<br/>
+   /// <paramref name="onLockLost"/> reports a session failure while the process still owns the hold. Another process<br/>
+   /// may then acquire the lock.</remarks>
+   IDatabaseProcessLockHold? TryTake(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLockLost, Action<DbConnection>? onTaken);
 
-   ///<summary>As <see cref="TryTake"/>, holding no thread while it waits.</summary>
-   Task<IDatabaseProcessLockHold?> TryTakeAsync(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLostWhileHeld);
+   ///<summary>As <see cref="TryTake"/>, without blocking a thread while waiting.</summary>
+   Task<IDatabaseProcessLockHold?> TryTakeAsync(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLockLost);
 
-   ///<summary>As <see cref="TryTakeAsync"/>, asking the lock's holder to let go of it, should another hold it: while it waits, it holds the<br/>
-   /// lock's asking lock, a lock of its own beside it, which a holder that watches for an ask finds with <see cref="WhoAsksForAsync"/>. What<br/>
-   /// it came to, <see cref="AskingTake"/> tells: the hold, or whether and how long it asked before it was refused.<br/>
-   /// <paramref name="cancellationToken"/> cancels the wait.</summary>
-   ///<remarks>It asks only when another holds the lock as it begins. While another asks for the same lock, it waits for that ask to end<br/>
-   /// before it asks, within the same <paramref name="waitTimeout"/>. Taking the asking lock records this process as its holder, for<br/>
-   /// <paramref name="purpose"/> once the lock's holder lets go of it, which is what <see cref="WhoAsksForAsync"/> reads.</remarks>
-   ///<remarks>The ask ends before this returns, however it ends: taken, refused, cancelled or failed. Before the hold is handed out, the server<br/>
-   /// has released the asking lock, which ending its session alone does only once the server notices the session's end: a new holder that<br/>
-   /// watches for an ask would otherwise find its own meanwhile, and let go to no one. Should ending the ask fail, the take hands out no hold,<br/>
-   /// and throws away the session that took the lock too, throwing every failure.</remarks>
-   ///<remarks>While it asks, a ping keeps the asking session alive, as it keeps a held lock's, so that what reaps idle sessions, such as a<br/>
-   /// cloud database gateway, doesn't end the ask however long the wait: <paramref name="waitTimeout"/> may be minutes. Should the ping find<br/>
-   /// the session dead, the server may still hold the ask, so the take hands out no hold either, and throws.</remarks>
-   Task<AskingTake> TryTakeAskingItsHolderAsync(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLostWhileHeld, CancellationToken cancellationToken);
+   ///<summary>As <see cref="TryTakeAsync"/>, but requests a handover if another session holds the lock.<br/>
+   /// Returns a <see cref="HandoverTakeOutcome"/> on success or rejection. <paramref name="cancellationToken"/> cancels the wait.</summary>
+   ///<remarks>The requester holds a separate request lock that the holder can poll with <see cref="FindHandoverRequesterAsync"/>.<br/>
+   /// Only one process at a time can request a handover of a given lock. Waiting for an earlier request to end and<br/>
+   /// waiting for the holder to release the lock share one <paramref name="waitTimeout"/>.</remarks>
+   ///<remarks>A keepalive protects the request session from idle timeouts. The request ends even on cancellation or failure.<br/>
+   /// Before returning a hold, the server must confirm release of the request lock so the new holder cannot detect its own<br/>
+   /// request. If the request session fails or release fails, this method discards any newly acquired session and throws.</remarks>
+   Task<HandoverTakeOutcome> TryTakeWithHandoverAsync(string lockName, string purpose, WaitTimeout waitTimeout, Action<Exception> onLockLost, CancellationToken cancellationToken);
 
-   ///<summary>Who asks for the lock named <paramref name="lockName"/>, with <see cref="TryTakeAskingItsHolderAsync"/>: what it asks for it for,<br/>
-   /// which process it is, on which machine, and since when. Null when none asks. Takes nothing, so it can be asked as often as a holder<br/>
-   /// watches for an ask. <paramref name="cancellationToken"/> cuts it short, the opening of its connection and its statements included.</summary>
-   Task<string?> WhoAsksForAsync(string lockName, CancellationToken cancellationToken);
+   ///<summary>Returns the purpose, process, machine and start time of a handover request for <paramref name="lockName"/>,<br/>
+   /// or null when no request is pending. If the requester has no record yet, returns a description of that condition.<br/>
+   /// Polling takes neither lock. <paramref name="cancellationToken"/> cancels opening the connection and running the commands.</summary>
+   Task<string?> FindHandoverRequesterAsync(string lockName, CancellationToken cancellationToken);
 
-   ///<summary>Takes the lock named <paramref name="lockName"/> for <paramref name="purpose"/>, as <see cref="TryTakeAsync"/> does, runs<br/>
-   /// <paramref name="whileHeld"/> on the database session that holds it, then releases it: whether it ran, false when another holder still<br/>
-   /// held the lock once <paramref name="waitTimeout"/> had passed. <paramref name="cancellationToken"/> cancels the wait. For work that<br/>
-   /// must run while no one else holds the lock, and die with it: if the session dies, the lock is gone, and so is <paramref name="whileHeld"/>'s<br/>
-   /// connection.</summary>
-   ///<remarks><paramref name="whileHeld"/> has the session to itself: nothing else runs a command on it, such as a ping to keep it alive.<br/>
-   /// The session enlists in no transaction, the ambient one included: <paramref name="whileHeld"/> begins its own on it. If<br/>
-   /// <paramref name="whileHeld"/> throws, the lock is released as the session ends, and the exception comes out of this call.</remarks>
-   Task<bool> TryRunHoldingAsync(string lockName, string purpose, WaitTimeout waitTimeout, Func<DbConnection, Task> whileHeld, CancellationToken cancellationToken);
+   ///<summary>Tries to take <paramref name="lockName"/> for <paramref name="purpose"/>, runs <paramref name="work"/> on the<br/>
+   /// session holding the lock, then releases the lock. Returns true if the work ran or false if the attempt was rejected<br/>
+   /// after <paramref name="waitTimeout"/>. <paramref name="cancellationToken"/> cancels the wait.</summary>
+   ///<remarks>The session is reserved for <paramref name="work"/> and runs no keepalive. It does not enlist in the ambient<br/>
+   /// transaction. The work can start its own transaction. If the session ends, the work loses its connection and the server<br/>
+   /// releases the lock. If the work throws, the session is discarded and the exception propagates.</remarks>
+   Task<bool> TryRunWithLockHeldAsync(string lockName, string purpose, WaitTimeout waitTimeout, Func<DbConnection, Task> work, CancellationToken cancellationToken);
 
-   ///<summary>Who last recorded itself as the holder of the lock named <paramref name="lockName"/>: what it holds it for, which process it<br/>
-   /// is, on which machine, and since when, such as <c>for running the endpoint Orders, by process 4242 (Orders.Host) on SERVER7, since<br/>
-   /// 2026-11-26 10:15:00 +01:00</c>. Null if no holder has recorded itself, as when another took the lock this instant, or when the<br/>
-   /// record is gone, as with a database emptied while the lock was held.</summary>
-   string? HolderOf(string lockName);
+   ///<summary>Returns the last recorded holder of <paramref name="lockName"/>, including its purpose, process, machine<br/>
+   /// and start time, or null if there is no record. The record can be absent while the holder is writing it or after<br/>
+   /// the database was emptied. A record can outlive the lock and does not establish that it is still held.</summary>
+   string? FindRecordedHolder(string lockName);
 
-   ///<summary>As <see cref="HolderOf"/>, holding no thread while it reads.</summary>
-   Task<string?> HolderOfAsync(string lockName);
+   ///<summary>As <see cref="FindRecordedHolder"/>, without blocking a thread while reading.</summary>
+   Task<string?> FindRecordedHolderAsync(string lockName);
 
-   ///<summary>The database the locks are in, and its server, as a connection to it names them, such as <c>Orders on server DBSERVER1</c>:<br/>
-   /// for a refusal of a lock to name, so that whoever reads it can go straight to that server's live locks. Neither the connection<br/>
-   /// string nor anything else of it, such as a password.</summary>
-   string TheirDatabase();
+   ///<summary>Describes the database and server for diagnostics, for example <c>Orders on server DBSERVER1</c>.<br/>
+   /// Omits the rest of the connection string, including credentials.</summary>
+   string GetDatabaseDescription();
 
-   ///<summary>As <see cref="TheirDatabase"/>, holding no thread while it opens its connection.</summary>
-   Task<string> TheirDatabaseAsync();
+   ///<summary>As <see cref="GetDatabaseDescription"/>, without blocking a thread while opening the connection.</summary>
+   Task<string> GetDatabaseDescriptionAsync();
 }

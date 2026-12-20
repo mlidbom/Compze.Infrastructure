@@ -16,10 +16,10 @@ public sealed class PooledDomainDatabase
       _reservationName = reservationName;
    }
 
-   ///<summary>The number of the endpoint <paramref name="endpointId"/> among the endpoints that join this database, from 1, in the order<br/>
-   /// they first ask, or null when the pool leaves the schema to the database's users, as production does. An endpoint's tables named by<br/>
-   /// its number are named alike in every test, whatever the endpoints' names, so the pool can set databases up for them ahead of demand.</summary>
-   public int? NumberOfAnEndpointJoining(Guid endpointId) => _pool.NumberOfAnEndpointJoining(_reservationName, endpointId);
+   ///<summary>Returns the number assigned to <paramref name="endpointId"/> in this database, assigning the next number<br/>
+   /// on first use, starting at 1. This lets the pool create tables in advance using the same numbers across tests.<br/>
+   /// Returns null if the pool leaves schema creation to the caller.</summary>
+   public int? GetOrAssignEndpointNumber(Guid endpointId) => _pool.GetOrAssignEndpointNumber(_reservationName, endpointId);
 
    ///<summary>Hands <paramref name="statements"/>, which create the tables of a container that uses this database, to the pool when it sets<br/>
    /// the schema up, and returns those the container's schema manager runs itself: see<br/>

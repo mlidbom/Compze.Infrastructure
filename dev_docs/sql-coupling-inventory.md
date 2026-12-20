@@ -91,7 +91,7 @@ What still couples the two, and stays:
 - **Compze's specifications follow Compze.Sql's commands** through the `DiagnosticListener` named `Compze.Sql.Specifications`,
   whose `CommandTextAssigned` event `Compze.Internals.Sql.Common.Commands.DbCommandBX.SetCommandText` writes with the command:
   Compze.Tests.Infrastructure's `ServerDatabaseCommandBlocker`, `InjectedDatabaseCommandFailure` and
-  `ConnectionOfADatabaseCommand`. Across fprojs, renaming the listener or the event, or writing something else, breaks them
+  `Sql.DatabaseCommandConnectionCapture`. Across fprojs, renaming the listener or the event, or writing something else, breaks them
   at their next take of Compze.Sql's packages. `DbCommandBX`'s documentation of the listener says so.
 - **Black-box specifications of the backends' API** exist only as Compze's integration tests: see "Specifications" below.
   They don't hold the move up: the interner and DI moved with their own specifications only, and Compze's suite runs over
@@ -123,7 +123,7 @@ Its public face is seven types. Everything else is shared with the backends thro
 - **Commands:** `UseConnection`, `UseCommand`, `ReadRows`, prepared statements and typed parameters, and which driver
   exceptions are deadlocks and key violations.
 - **The schema:** each backend's tables, contributed to one schema-creation batch, run once under an application lock.
-- **Database process locks:** a lock table with holders and asking takes, for Tessaging and the memory image state store.
+- **Database process locks:** a holder table and handover requests, for Tessaging and the memory image state store.
 - **Test databases:** a DbPool's databases, given to a root container's named domain databases.
 - **The type-id interner's database:** `MsSqlTypeIdInternerOnTheDomainDatabase()` and its counterparts hand the interner
   of the Compze.TypeIdentifiers fproj its database.
@@ -185,10 +185,10 @@ Of its internals: each backend uses 14 to 37 internal members, 77 of 35 types in
 | `IDbConnectionPool`, 9 members, `ICompzeDbConnection`, 3, each engine's pool and connection type | All 12 |
 | `DbCommandBX`, 6 members; each engine's parameter extensions, 5; `SqlExceptions.IsDeadlockVictim` and `IsPrimaryKeyViolation`; `SqlCommandBX.ExecuteCancellableScalarAsync` | All 12; the last by SQL Server's Tessaging |
 | Each engine's schema contribution registrar, and `…SqlLayerSchemaManager.EnsureSchemaInitialized` | All 12 |
-| `IDatabaseProcessLocks`, 9 members, `AskingTake`, `IDatabaseProcessLockHold`, and each engine's registrar | Tessaging and the memory image state store |
-| `IMsSqlConnectionPool.APoolOfItsOwn` and its counterparts | The memory image state store |
+| `ProcessLocks.IDatabaseProcessLocks`, 9 members, `ProcessLocks.HandoverTakeOutcome`, `ProcessLocks.IDatabaseProcessLockHold`, and each engine's registrar | Tessaging and the memory image state store |
+| `IMsSqlConnectionPool.CreateDedicatedPool` and its counterparts | The memory image state store |
 | Each engine's `…TypeIdInternerOnTheDomainDatabase()` | DocumentDb, Tessaging and the tevent store |
-| `PooledDomainDatabase.NumberOfAnEndpointJoining` | Tessaging, which numbers its tables per endpoint in a test pool |
+| `PooledDomainDatabase.GetOrAssignEndpointNumber` | Tessaging, which numbers its tables per endpoint in a test pool |
 
 A grant across fprojs makes every change to those internals a breaking release for Compze, which then has to take Compze.Sql
 at exact versions. So the ways out are:
@@ -206,7 +206,7 @@ at exact versions. So the ways out are:
 - **The interner's database:** the three `…TypeIdInternerOnTheDomainDatabaseRegistrar` and `…DomainDatabaseOfTheTypeIdInterner`
   make Compze.Sql depend on the type identifiers' fproj. That is no cycle while the interner runs on its own copies; if it
   is to run on Compze.Sql's packages, the wiring has to leave the SQL packages first.
-- **Endpoints:** `NumberOfAnEndpointJoining`, and the declarations' documentation, speak of Compze's endpoints.
+- **Endpoints:** `PooledDomainDatabase.GetOrAssignEndpointNumber`, and the declarations' documentation, speak of Compze's endpoints.
 
 ## Specifications
 

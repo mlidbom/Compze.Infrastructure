@@ -34,10 +34,10 @@ public class PgSqlSqlLayerSchemaManager : IDomainDatabaseSchema
 
    internal PgSqlSqlLayerSchemaManager(IPgSqlConnectionPool connectionPool, IReadOnlyList<string> schemaCreationStatements, IReadOnlyList<IFirstUseCheck> firstUseChecks)
    {
-      var schemaCreationLock = connectionPool.ASessionScopedLock(ApplicationNameOfItsSession,
-                                                                 session => session.ExecuteNonQuery(AcquireSchemaCreationLockSql),
-                                                                 session => session.ExecuteNonQuery(ReleaseSchemaCreationLockSql));
-      _firstUse = new FirstUseOfTheDatabase(work => schemaCreationLock.Holding(session => work(session)),
+      var schemaCreationLock = connectionPool.CreateSessionScopedLock(ApplicationNameOfItsSession,
+                                                                      session => session.ExecuteNonQuery(AcquireSchemaCreationLockSql),
+                                                                      session => session.ExecuteNonQuery(ReleaseSchemaCreationLockSql));
+      _firstUse = new FirstUseOfTheDatabase(work => schemaCreationLock.RunWithLockHeld(session => work(session)),
                                             schemaCreationStatements.Count == 0 ? null : session =>
                                             {
                                                foreach(var statement in schemaCreationStatements) session.ExecuteNonQuery(statement);

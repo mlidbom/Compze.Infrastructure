@@ -88,7 +88,7 @@ sealed class TheSpecificationsStore
    internal IDatabaseProcessLockHold HoldItsLock()
    {
       _database.EnsureSchemaInitialized();
-      return _processLocks.TryTake(LockName, "using the specifications' store", WaitTimeout.Zero, onLostWhileHeld: _ => {}, onTaken: null)
+      return _processLocks.TryTake(LockName, "using the specifications' store", WaitTimeout.Zero, onLockLost: _ => {}, onTaken: null)
           ?? throw new InvalidOperationException($"The lock {LockName} is held by another.");
    }
 }

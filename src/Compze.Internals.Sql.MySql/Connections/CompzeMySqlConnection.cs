@@ -59,11 +59,11 @@ public interface ICompzeMySqlConnection : IPoolableConnection, ICompzeDbConnecti
          if(_connection != null) await _connection.DisposeAsync().caf();
       }
 
-      public void ThrowAwayItsSession()
+      public void DiscardSession()
       {
          AssertTheTransactionHasEnded();
          _transaction?.Dispose();
-         if(_connection != null) _source.ThrowAway(_connection);
+         if(_connection != null) _source.DiscardSession(_connection);
       }
 
       void AssertTheTransactionHasEnded() =>

@@ -41,19 +41,17 @@ abstract class ConnectionSource<TConnection, TSettings> : ConnectionSource
    /// close each session in use as its connection is disposed, rather than keep it.</summary>
    protected void ClearTheDriversPoolOf(TConnection connection) => _clearTheDriversPoolOf(connection);
 
-   ///<summary>Disposes <paramref name="session"/>, an open connection of this source, ending its database session rather than giving it back<br/>
-   /// to the driver's pool: for a session whose state no other user of the pool may inherit, such as one that may still hold a lock of the<br/>
-   /// server's that its session holds until it releases it or ends.</summary>
-   ///<remarks>A driver offers no way to throw one pooled session away, so this clears the driver's pool of the session's connection string,<br/>
-   /// which closes the others idle in it too: those of a pool of its own, such as the sessions that hold locks, cost little to open again.</remarks>
-   internal void ThrowAway(TConnection session)
+   ///<summary>Ends <paramref name="session"/> so the next borrower cannot inherit a lock or other state.</summary>
+   ///<remarks>The drivers cannot discard a single session. Clearing its pool also closes idle sessions and marks<br/>
+   /// any in use for closure on disposal. A dedicated pool limits the impact on other connections.</remarks>
+   internal void DiscardSession(TConnection session)
    {
       ClearTheDriversPoolOf(session);
       session.Dispose();
    }
 
-   ///<summary><see cref="ThrowAway"/>, for a caller that awaits the disposal.</summary>
-   internal async ValueTask ThrowAwayAsync(TConnection session)
+   ///<summary><see cref="DiscardSession"/>, for a caller that awaits the disposal.</summary>
+   internal async ValueTask DiscardSessionAsync(TConnection session)
    {
       ClearTheDriversPoolOf(session);
       await session.DisposeAsync().caf();
@@ -128,17 +126,15 @@ abstract class ConnectionSource<TConnection, TSettings> : ConnectionSource
       return KnownSettings.Include(more) ? this : _withEachOtherSettings.Locked(it => it.GetOrAdd(more, constructor: () => NewSourceWith(more)));
    }
 
-   ///<summary>The source of a pool of its own on this source's database, whose connections <paramref name="itsSettings"/> name and count, as<br/>
-   /// the server shows them. Operations within a unit of work can use this pool to commit independently of the ambient transaction.</summary>
-   ///<remarks>Drawing from the units of work's pool, such an operation, in a unit of work that holds a lock, waits for a connection while units<br/>
-   /// of work waiting for that lock hold every one, and all of them wait until the pool times out. A pool of its own holds no connection that a<br/>
-   /// unit of work holds.</remarks>
-   ///<remarks>The drivers key their pools by connection string, so a pool of its own has settings of its own. Closing a configured database's<br/>
-   /// idle connections closes those of the pools of their own too: see <see cref="ConnectionSource.LetGoOfIdleConnections"/>.</remarks>
-   internal ConnectionSource<TConnection, TSettings> ForAPoolOfItsOwn(Action<TSettings> itsSettings) => WithConnectionSettings(itsSettings);
+   ///<summary>Returns the source for a dedicated pool on the same database. <paramref name="configurePool"/> must<br/>
+   /// supply distinct settings because the driver identifies a pool by its connection string.</summary>
+   ///<remarks>Work that commits independently of a unit of work may need its own connection while the unit holds a lock.<br/>
+   /// Sharing a pool could block that work if all its connections are waiting for the same lock.<br/>
+   /// <see cref="ConnectionSource.LetGoOfIdleConnections"/> also closes idle connections in the dedicated pools.</remarks>
+   internal ConnectionSource<TConnection, TSettings> GetDedicatedPoolSource(Action<TSettings> configurePool) => WithConnectionSettings(configurePool);
 
    ///<summary>A source of connections with the settings <paramref name="more"/> as well as this source's: <see cref="WithConnectionSettings"/><br/>
-   /// asks for each once.</summary>
+   /// requests each once.</summary>
    protected abstract ConnectionSource<TConnection, TSettings> NewSourceWith(ConnectionSettings<TSettings> more);
 
    ///<summary>The sources <see cref="WithConnectionSettings"/> has given of this one.</summary>

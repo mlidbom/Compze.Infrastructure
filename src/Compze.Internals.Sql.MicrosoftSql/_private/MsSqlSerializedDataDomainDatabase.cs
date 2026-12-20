@@ -46,5 +46,5 @@ sealed class MsSqlSerializedDataDomainDatabase : ISerializedDataDomainDatabase
        """;
 
    public async Task<DbConnection> OpenASessionOfItsOwnAsync(CancellationToken cancellationToken) =>
-      await _connectionPool.SessionsThatHoldLocks(ApplicationNameOfTheMigrationsSession).OpenAsync(cancellationToken).caf();
+      await _connectionPool.GetLockSessionSource(ApplicationNameOfTheMigrationsSession).OpenAsync(cancellationToken).caf();
 }

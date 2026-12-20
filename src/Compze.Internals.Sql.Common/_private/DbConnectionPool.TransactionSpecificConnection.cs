@@ -10,7 +10,7 @@ partial class DbConnectionPool<TConnection, TCommand, TReader>
    ///<summary>The one connection every operation under one transaction runs on, opened by the first of them that uses it. Its lock<br/>
    /// serializes the transaction's operations on it, the opening included: operations awaited together, say, run one at a time<br/>
    /// instead of colliding on the connection, a collision no provider supports and that MySQL rejects outright ("already an open<br/>
-   /// DataReader"). The lock refuses a use from inside another use, a nested one or one by work started inside it, with an<br/>
+   /// DataReader"). The lock rejects a use from inside another use, a nested one or one by work started inside it, with an<br/>
    /// exception at once: such a use would collide with the use it is inside.</summary>
    ///<remarks>Why it opens on its first use, rather than as the pool registers it for its transaction: the pool registers it under the<br/>
    /// lock on every transaction's connection, and opening can wait, such as for the provider's own pool to hand out a connection<br/>

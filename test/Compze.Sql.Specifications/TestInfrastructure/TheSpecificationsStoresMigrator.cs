@@ -28,8 +28,8 @@ sealed class TheSpecificationsStoresMigrator : ISerializedDataStoreMigrator
    public string StoreName => "the specifications' store";
 
    public async Task<IAsyncDisposable> TakeExclusiveUseAsync(CancellationToken cancellationToken) =>
-      await _processLocks.TryTakeAsync(TableName.LockName, "migrating the specifications' store", WaitTimeout.Zero, onLostWhileHeld: _ => {})
-   ?? throw new InvalidOperationException($"The specifications' store is in use: its lock is held {await _processLocks.HolderOfAsync(TableName.LockName)}.");
+      await _processLocks.TryTakeAsync(TableName.LockName, "migrating the specifications' store", WaitTimeout.Zero, onLockLost: _ => {})
+   ?? throw new InvalidOperationException($"The specifications' store is in use: its lock is held {await _processLocks.FindRecordedHolderAsync(TableName.LockName)}.");
 
    public Task VerifyStoredTypesAreMappedAsync(ISerializedDataMigration migration, CancellationToken cancellationToken) =>
       migration.ExecuteBatchAsync(async session =>

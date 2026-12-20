@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.81.0-alpha
+
+- No code changes.
+
 ## 0.80.2-alpha
 
 - Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.41.0-alpha. You can now reference Compze.DbPool

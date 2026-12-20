@@ -5,6 +5,16 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.81.0-alpha
+
+**Breaking API renames.** Rebuild callers against the new Sql packages.
+
+- `IMsSqlConnectionPool.APoolOfItsOwn` → `IMsSqlConnectionPool.CreateDedicatedPool`.
+- `IMsSqlConnectionPool.ASessionScopedLock` → `IMsSqlConnectionPool.CreateSessionScopedLock`.
+  Update named arguments from `takeTheLock:` to `takeLock:` and from `releaseTheLock:` to `releaseLock:`.
+- On the returned lock, `SessionScopedLock<TConnection>.Holding` → `SessionScopedLock<TConnection>.RunWithLockHeld`.
+  On pooled connections, `IPoolableConnection.ThrowAwayItsSession` → `IPoolableConnection.DiscardSession`.
+
 ## 0.80.2-alpha
 
 - No code changes. Compze.Internals.Sql.Common now requires Compze.DependencyInjection 0.71.0-alpha or later.

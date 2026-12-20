@@ -19,11 +19,11 @@ sealed class PooledDatabases(Type connectionType, Func<string, ConnectionSource>
    readonly IThreadShared<Dictionary<string, List<Guid>>> _endpointsJoiningEachReservation = IThreadShared.New(new Dictionary<string, List<Guid>>());
 
    ///<summary>The number of the endpoint <paramref name="endpointId"/> among the endpoints that join the database reserved for<br/>
-   /// <paramref name="reservationName"/>, from 1, in the order they first ask: an endpoint built again, as when a test restarts it,<br/>
+   /// <paramref name="reservationName"/>, from 1, in order of first use. An endpoint built again, as when a test restarts it,<br/>
    /// gets its number back. Null when this pool leaves the schemas to the databases' users, as production does.</summary>
    ///<remarks>An endpoint's tables named by its number rather than its name are named alike in every test, whatever its endpoints'<br/>
    /// names, so that the pool can set databases up for them ahead of demand.</remarks>
-   internal int? NumberOfAnEndpointJoining(string reservationName, Guid endpointId) =>
+   internal int? GetOrAssignEndpointNumber(string reservationName, Guid endpointId) =>
       SetsUpTheSchemas
          ? _endpointsJoiningEachReservation.Locked(it =>
          {
@@ -90,7 +90,7 @@ sealed class PooledDatabases(Type connectionType, Func<string, ConnectionSource>
    /// that root: <paramref name="sourceOfTheDatabaseReservedFor"/> gives the pool's database for a reservation name.</summary>
    ///<remarks>With <paramref name="declareSchemas"/>, by which the containers that use a database declare their tables to the pool, the pool sets<br/>
    /// the databases' schemas up, rather than leaving them to the databases' users, as production does: see <see cref="StatementsLeftToTheContainer"/><br/>
-   /// and <see cref="NumberOfAnEndpointJoining"/>.</remarks>
+   /// and <see cref="GetOrAssignEndpointNumber"/>.</remarks>
    internal static IComponentRegistrar Register<TConnection, TPool, TAnyLayersPool>(IComponentRegistrar registrar,
                                                                                     Func<TPool> createPool,
                                                                                     Func<TPool, Func<string, ConnectionSource>> sourceOfTheDatabaseReservedFor,

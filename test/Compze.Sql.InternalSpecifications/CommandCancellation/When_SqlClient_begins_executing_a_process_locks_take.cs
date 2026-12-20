@@ -25,7 +25,7 @@ public class When_SqlClient_begins_executing_a_process_locks_take
                .Must().ThrowAsync<OperationCanceledException>()).Which.CancellationToken.Must().Be(cancellation.Token);
 
       Task<bool> TakeTheLock(CancellationToken cancellationToken) =>
-         locks.TryRunHoldingAsync(lockName, "being cancelled", WaitTimeout.Zero, _ => Task.CompletedTask, cancellationToken);
+         locks.TryRunWithLockHeldAsync(lockName, "being cancelled", WaitTimeout.Zero, _ => Task.CompletedTask, cancellationToken);
 
       Task CreateTheHolderTableByTakingTheLockOnce() => TakeTheLock(TestContext.Current.CancellationToken);
    }

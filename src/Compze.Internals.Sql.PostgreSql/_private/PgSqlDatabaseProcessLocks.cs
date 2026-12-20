@@ -29,17 +29,17 @@ sealed class PgSqlDatabaseProcessLocks : DatabaseServerProcessLocks<NpgsqlConnec
    readonly PgSqlSqlLayerSchemaManager _schemaManager;
 
    internal PgSqlDatabaseProcessLocks(IPgSqlConnectionPool connectionPool, PgSqlSqlLayerSchemaManager schemaManager, TimeProvider clock)
-      : base(connectionPool.SessionsThatHoldLocks(ApplicationNameOfTheSessionsThatHoldLocks), clock) => _schemaManager = schemaManager;
+      : base(connectionPool.GetLockSessionSource(LockSessionApplicationName), clock) => _schemaManager = schemaManager;
 
-   protected override void EnsureTheHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
+   protected override void EnsureHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
 
-   protected override void SetUpTheTry(DbCommand command, string lockName)
+   protected override void ConfigureTakeCommand(DbCommand command, string lockName)
    {
       command.CommandText = "SELECT CASE WHEN pg_try_advisory_lock(@LockKey) THEN 1 ELSE 0 END";
       AddParameter(command, "LockKey", KeyOf(command, lockName));
    }
 
-   protected override void SetUpTheRelease(DbCommand command, string lockName)
+   protected override void ConfigureReleaseCommand(DbCommand command, string lockName)
    {
       command.SetCommandText("SELECT pg_advisory_unlock(@LockKey)");
       AddParameter(command, "LockKey", KeyOf(command, lockName));
@@ -47,7 +47,7 @@ sealed class PgSqlDatabaseProcessLocks : DatabaseServerProcessLocks<NpgsqlConnec
 
    ///<remarks><c>pg_locks</c> lists every session's advisory locks. An advisory lock keyed by a 64-bit integer shows its key's high and low<br/>
    /// 32 bits as <c>classid</c> and <c>objid</c>, with <c>objsubid</c> 1, and the database it was taken in as <c>database</c>.</remarks>
-   protected override void SetUpTheTestOfWhetherHeld(DbCommand command, string lockName)
+   protected override void ConfigureLockStatusCommand(DbCommand command, string lockName)
    {
       command.CommandText = """
                             SELECT CASE WHEN EXISTS(
@@ -60,7 +60,7 @@ sealed class PgSqlDatabaseProcessLocks : DatabaseServerProcessLocks<NpgsqlConnec
       AddParameter(command, "LockKey", KeyOf(command, lockName));
    }
 
-   protected override string RecordTheHolderSql =>
+   protected override string RecordHolderSql =>
       $"""
        INSERT INTO {Holders.TableName} ({Holders.LockName}, {Holders.Holder}) VALUES (@{Holders.LockName}, @{Holders.Holder})
        ON CONFLICT ({Holders.LockName}) DO UPDATE SET {Holders.Holder} = EXCLUDED.{Holders.Holder}

@@ -1,29 +1,20 @@
 using System.Data;
 using Compze.Internals.Logging;
-using Compze.Internals.Sql.Common._internal.ProcessLocks;
 using Compze.Internals.Sql.Common.Commands;
 using Compze.Internals.Sql.Common.ProcessLocks;
 using Compze.Threading.Tasks;
 
 namespace Compze.Internals.Sql.Common._private.ProcessLocks;
 
-///<summary>A held lock of a database server's <see cref="IDatabaseProcessLocks"/> in the form of the database session that holds it: the<br/>
-/// servers' session-scoped locks are held until their session releases them or ends, so holding the lock is keeping this session, and<br/>
-/// disposing it releases the lock, as the process dying does, which ends the session.</summary>
-///<remarks>A ping keeps the session alive. It defeats what reaps idle database sessions, such as cloud database gateways: a reaped session<br/>
-/// would release the lock under a live, healthy holder. And it detects the session dying, as when the database becomes unreachable from<br/>
-/// this process, which it reports through <c>onLostWhileHeld</c>: another process may then take the lock while this one still holds it, so<br/>
-/// the report must be loud. It pings every <see cref="KeepaliveInterval"/> on the clock of the locks' container, its<br/>
-/// <see cref="TimeProvider"/>, so that a test that registers a fake clock brings the next ping on by advancing it.</remarks>
-///<remarks>Disposal releases the lock explicitly, with the release command the engine gives, and returns only once that has completed, so<br/>
-/// that the lock's next holder can take it at once. Then the session goes back to its driver pool, holding no lock. A session that may<br/>
-/// still hold the lock is thrown away instead, which ends it, releasing the lock: one whose release failed, and one whose keepalive failed,<br/>
-/// which may have failed with the session still alive, as on a timeout. See <see cref="DatabaseServerProcessLocks{TConnection,TSettings}"/>.</remarks>
-///<remarks>A session that something else closed before the release, such as a test database pool disposed with the container of what<br/>
-/// holds the lock, is refused a release, loudly, with what to do about it: closing it released the lock while its holder still held it.</remarks>
-///<remarks>A session that the database server ended, which the driver finds only as the release fails on it, closing the connection, is<br/>
-/// thrown away quietly, but for a log line: the lock ended with the session, and whatever made the server end it, such as an<br/>
-/// administrator or the server going down, is the failure to report, not this release's.</remarks>
+///<summary>Holds a database process lock for the lifetime of a dedicated database session. Disposal releases the<br/>
+/// lock explicitly before returning the session to its pool.</summary>
+///<remarks>Every <see cref="KeepaliveInterval"/> a ping prevents idle timeouts and detects a lost session. The container's<br/>
+/// <see cref="TimeProvider"/> also lets specifications trigger a ping. On failure <see cref="_onLockLost"/> reports that<br/>
+/// another process may now acquire the lock. A failed keepalive or release requires discarding the session because the<br/>
+/// server may still hold the lock.</remarks>
+///<remarks>Disposal rejects a connection already closed by the caller, for example when a test pool is disposed before<br/>
+/// the lock. When the driver discovers during release that the server ended the session, the server has already released<br/>
+/// the lock. That failure is logged and the session is discarded.</remarks>
 sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
 {
    ///<summary>Well inside every common window for reaping idle sessions (cloud database gateways commonly reap at several minutes), and the<br/>
@@ -32,26 +23,26 @@ sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
 
    readonly DbConnection _session;
    readonly string _lockName;
-   readonly Action<DbCommand> _setUpTheRelease;
-   readonly Action _throwTheSessionAway;
-   readonly Action<Exception> _onLostWhileHeld;
+   readonly Action<DbCommand> _configureReleaseCommand;
+   readonly Action _discardSession;
+   readonly Action<Exception> _onLockLost;
    readonly Func<Exception, bool> _isCommandCancellation;
    readonly TimeProvider _clock;
    readonly CancellationTokenSource _release = new();
    readonly Task _keepaliveLoop;
-   bool _sessionDiedUnderALiveHolder;
+   bool _lockLost;
    int _disposed;
 
-   ///<summary>The hold of the lock named <paramref name="lockName"/>, which <paramref name="session"/> holds: <paramref name="setUpTheRelease"/> sets<br/>
-   /// up the command that releases it, and <paramref name="throwTheSessionAway"/> ends the session, rather than giving it back to its driver<br/>
-   /// pool, when it may still hold it. It pings the session every <see cref="KeepaliveInterval"/> on <paramref name="clock"/>.</summary>
-   internal DatabaseProcessLockSession(DbConnection session, string lockName, Action<DbCommand> setUpTheRelease, Action throwTheSessionAway, Func<Exception, bool> isCommandCancellation, Action<Exception> onLostWhileHeld, TimeProvider clock)
+   ///<summary>Starts the keepalive on <paramref name="session"/> and calls <paramref name="onLockLost"/> if it fails.<br/>
+   /// <paramref name="configureReleaseCommand"/> prepares the release of <paramref name="lockName"/>.<br/>
+   /// <paramref name="discardSession"/> ends a session that cannot safely return to the pool.</summary>
+   internal DatabaseProcessLockSession(DbConnection session, string lockName, Action<DbCommand> configureReleaseCommand, Action discardSession, Func<Exception, bool> isCommandCancellation, Action<Exception> onLockLost, TimeProvider clock)
    {
       _session = session;
       _lockName = lockName;
-      _setUpTheRelease = setUpTheRelease;
-      _throwTheSessionAway = throwTheSessionAway;
-      _onLostWhileHeld = onLostWhileHeld;
+      _configureReleaseCommand = configureReleaseCommand;
+      _discardSession = discardSession;
+      _onLockLost = onLockLost;
       _isCommandCancellation = isCommandCancellation;
       _clock = clock;
       _keepaliveLoop = Task.RunOnThreadPoolAsync(KeepTheSessionAliveUntilReleasedAsync);
@@ -78,8 +69,8 @@ sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
          catch(Exception sessionDeath)
 #pragma warning restore CA1031
          {
-            _sessionDiedUnderALiveHolder = true;
-            _onLostWhileHeld(sessionDeath);
+            _lockLost = true;
+            _onLockLost(sessionDeath);
             return;
          }
       }
@@ -94,7 +85,7 @@ sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
          using var releaseSignal = _release;
          await _release.CancelAsync().caf();
          await _keepaliveLoop.caf();
-         if(_sessionDiedUnderALiveHolder) return;
+         if(_lockLost) return;
          ThrowIfSomethingElseClosedTheSession();
          try
          {
@@ -102,7 +93,7 @@ sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
             var release = _session.CreateCommand();
             await using(release.caf())
             {
-               _setUpTheRelease(release);
+               _configureReleaseCommand(release);
                await release.ExecuteNonQueryAsync().caf();
             }
          }
@@ -113,7 +104,7 @@ sealed class DatabaseProcessLockSession : IDatabaseProcessLockHold
       finally
       {
          if(released) await _session.DisposeAsync().caf();
-         else _throwTheSessionAway();
+         else _discardSession();
       }
    }
 

@@ -30,18 +30,18 @@ sealed class MySqlDatabaseProcessLocks : DatabaseServerProcessLocks<MySqlConnect
    readonly MySqlSqlLayerSchemaManager _schemaManager;
 
    internal MySqlDatabaseProcessLocks(IMySqlConnectionPool connectionPool, MySqlSqlLayerSchemaManager schemaManager, TimeProvider clock)
-      : base(connectionPool.SessionsThatHoldLocks(ApplicationNameOfTheSessionsThatHoldLocks), clock) => _schemaManager = schemaManager;
+      : base(connectionPool.GetLockSessionSource(LockSessionApplicationName), clock) => _schemaManager = schemaManager;
 
-   protected override void EnsureTheHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
+   protected override void EnsureHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
 
    ///<remarks>GET_LOCK answers 1 when it took the lock and 0 when another session holds it: NULL, for an error, fails the take.</remarks>
-   protected override void SetUpTheTry(DbCommand command, string lockName)
+   protected override void ConfigureTakeCommand(DbCommand command, string lockName)
    {
       command.CommandText = "SELECT GET_LOCK(@LockName, 0)";
       AddParameter(command, "LockName", NameOf(command, lockName));
    }
 
-   protected override void SetUpTheRelease(DbCommand command, string lockName)
+   protected override void ConfigureReleaseCommand(DbCommand command, string lockName)
    {
       //review: If cancelling the keepalive with its private release token raises MySQL error 1317 during reader cleanup,
       //   MySqlConnector may leave this session unusable for RELEASE_LOCK.
@@ -50,13 +50,13 @@ sealed class MySqlDatabaseProcessLocks : DatabaseServerProcessLocks<MySqlConnect
    }
 
    ///<remarks>IS_USED_LOCK answers the id of the session that holds the lock, or NULL when none does.</remarks>
-   protected override void SetUpTheTestOfWhetherHeld(DbCommand command, string lockName)
+   protected override void ConfigureLockStatusCommand(DbCommand command, string lockName)
    {
       command.CommandText = "SELECT IS_USED_LOCK(@LockName) IS NOT NULL";
       AddParameter(command, "LockName", NameOf(command, lockName));
    }
 
-   protected override string RecordTheHolderSql =>
+   protected override string RecordHolderSql =>
       $"""
        INSERT INTO {Holders.TableName} ({Holders.LockName}, {Holders.Holder}) VALUES (@{Holders.LockName}, @{Holders.Holder})
        ON DUPLICATE KEY UPDATE {Holders.Holder} = @{Holders.Holder}

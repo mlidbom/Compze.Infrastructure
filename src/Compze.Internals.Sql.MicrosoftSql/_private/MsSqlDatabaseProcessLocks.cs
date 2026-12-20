@@ -18,7 +18,7 @@ sealed class MsSqlDatabaseProcessLocks : DatabaseServerProcessLocks<SqlConnectio
    readonly MsSqlSqlLayerSchemaManager _schemaManager;
 
    internal MsSqlDatabaseProcessLocks(IMsSqlConnectionPool connectionPool, MsSqlSqlLayerSchemaManager schemaManager, TimeProvider clock)
-      : base(connectionPool.SessionsThatHoldLocks(ApplicationNameOfTheSessionsThatHoldLocks), clock) => _schemaManager = schemaManager;
+      : base(connectionPool.GetLockSessionSource(LockSessionApplicationName), clock) => _schemaManager = schemaManager;
 
    internal static readonly string SchemaCreationSql =
       $"""
@@ -32,9 +32,9 @@ sealed class MsSqlDatabaseProcessLocks : DatabaseServerProcessLocks<SqlConnectio
 
        """;
 
-   protected override void EnsureTheHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
+   protected override void EnsureHolderTableExists() => _schemaManager.EnsureSchemaInitialized();
 
-   protected override void SetUpTheTry(DbCommand command, string lockName)
+   protected override void ConfigureTakeCommand(DbCommand command, string lockName)
    {
       command.CommandText = """
                             DECLARE @LockResult int;
@@ -44,7 +44,7 @@ sealed class MsSqlDatabaseProcessLocks : DatabaseServerProcessLocks<SqlConnectio
       AddParameter(command, "LockResource", ResourceOf(lockName));
    }
 
-   protected override void SetUpTheRelease(DbCommand command, string lockName)
+   protected override void ConfigureReleaseCommand(DbCommand command, string lockName)
    {
       command.SetCommandText("EXEC sp_releaseapplock @Resource = @LockResource, @LockOwner = 'Session';");
       AddParameter(command, "LockResource", ResourceOf(lockName));
@@ -52,13 +52,13 @@ sealed class MsSqlDatabaseProcessLocks : DatabaseServerProcessLocks<SqlConnectio
 
    ///<remarks>APPLOCK_TEST answers 1 when the lock could be granted to this session now, and 0 when another session holds it. With the<br/>
    /// <c>Session</c> owner it needs no transaction, and it takes nothing.</remarks>
-   protected override void SetUpTheTestOfWhetherHeld(DbCommand command, string lockName)
+   protected override void ConfigureLockStatusCommand(DbCommand command, string lockName)
    {
       command.CommandText = "SELECT 1 - APPLOCK_TEST('public', @LockResource, 'Exclusive', 'Session')";
       AddParameter(command, "LockResource", ResourceOf(lockName));
    }
 
-   protected override string RecordTheHolderSql =>
+   protected override string RecordHolderSql =>
       $"""
        UPDATE {Holders.TableName} SET {Holders.Holder} = @{Holders.Holder} WHERE {Holders.LockName} = @{Holders.LockName};
        IF @@ROWCOUNT = 0

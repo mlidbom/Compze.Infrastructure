@@ -5,6 +5,29 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.81.0-alpha
+
+**Breaking API renames.** Rebuild callers against the new Sql packages. The stored handover request lock key
+and purpose format are unchanged, so builds on either side of the rename can still detect each other's requests.
+
+- `IDatabaseProcessLocks.TryTakeAskingItsHolderAsync` → `IDatabaseProcessLocks.TryTakeWithHandoverAsync`.
+  Its result `ProcessLocks.AskingTake` → `ProcessLocks.HandoverTakeOutcome`.
+  `AskingTake.TimeItAsked` → `HandoverTakeOutcome.RequestDuration` is null on success or if no request was made.
+  `HandoverTakeOutcome.Hold` still holds the acquired lock.
+- `IDatabaseProcessLocks.WhoAsksForAsync` → `IDatabaseProcessLocks.FindHandoverRequesterAsync`.
+- `IDatabaseProcessLocks.HolderOf` → `IDatabaseProcessLocks.FindRecordedHolder` and
+  `IDatabaseProcessLocks.HolderOfAsync` → `IDatabaseProcessLocks.FindRecordedHolderAsync`.
+  The record can outlive the lock.
+- `IDatabaseProcessLocks.TheirDatabase` → `IDatabaseProcessLocks.GetDatabaseDescription` and
+  `IDatabaseProcessLocks.TheirDatabaseAsync` → `IDatabaseProcessLocks.GetDatabaseDescriptionAsync`.
+- `IDatabaseProcessLocks.TryRunHoldingAsync` → `IDatabaseProcessLocks.TryRunWithLockHeldAsync`.
+  Update named arguments from `whileHeld:` to `work:`.
+- Update named arguments from `onLostWhileHeld:` to `onLockLost:` on `IDatabaseProcessLocks.TryTake`,
+  `IDatabaseProcessLocks.TryTakeAsync` and `IDatabaseProcessLocks.TryTakeWithHandoverAsync`.
+- `SessionScopedLock<TConnection>.Holding` → `SessionScopedLock<TConnection>.RunWithLockHeld` for both overloads.
+- `IPoolableConnection.ThrowAwayItsSession` → `IPoolableConnection.DiscardSession`.
+- `PooledDomainDatabase.NumberOfAnEndpointJoining` → `PooledDomainDatabase.GetOrAssignEndpointNumber`.
+
 ## 0.80.2-alpha
 
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.

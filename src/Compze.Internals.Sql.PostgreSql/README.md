@@ -13,8 +13,8 @@ repository, but it is not a general-purpose SQL library, and its API changes wit
 - **The schema:** each component contributes its tables to the database's one schema-creation batch, with
   `PgSqlSchemaContribution(...)`, and `PgSqlSqlLayerSchemaManager` creates them before the database's first use.
 - **Database process locks** in the domain database, with `PgSqlDatabaseProcessLocks()`.
-- **Session-scoped locks** through `IPgSqlConnectionPool.ASessionScopedLock`. Supply the commands that take and release
-  the lock. `SessionScopedLock.Holding` runs your work on the same session.
+- **Session-scoped locks** through `IPgSqlConnectionPool.CreateSessionScopedLock`. Supply the commands that take and release
+  the lock. `SessionScopedLock.RunWithLockHeld` runs your work on the same session.
 
 Applications declare the domain database with Compze.Sql.PostgreSql, `PgSqlDomainDatabase(...)`, and take test databases from a
 DbPool with Compze.Sql.PostgreSql.Testing.
