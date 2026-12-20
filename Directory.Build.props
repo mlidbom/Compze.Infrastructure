@@ -14,7 +14,7 @@
     <CompzeUnderscoreVersion>0.8.0</CompzeUnderscoreVersion>
     <CompzeUnitVersion>0.8.0</CompzeUnitVersion>
     <CompzeSystemBXVersion>0.7.0-beta</CompzeSystemBXVersion>
-    <CompzeMustVersion>0.20.0</CompzeMustVersion>
+    <CompzeMustVersion>0.21.0</CompzeMustVersion>
     <CompzeXUnitVersion>0.18.0-beta</CompzeXUnitVersion>
     <!-- mlidbom/Compze.Threading -->
     <CompzeThreadingVersion>0.30.0</CompzeThreadingVersion>
