@@ -4,6 +4,12 @@ All notable changes to Compze.SerializedData will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Breaking for named arguments.** When constructing `SerializedData.SerializedDataMigrationResult`,
+  change `from:` to `sourceVersions:` and `to:` to `targetVersions:`. Positional calls and compiled callers
+  continue to work.
+
 ## 0.2.0-alpha
 
 **Breaking API renames.** Update callers and recompile. If you use Compze.Internals.Serialization,

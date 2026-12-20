@@ -4,11 +4,12 @@ namespace Compze.SerializedData;
 /// values it rewrote.</summary>
 public sealed class SerializedDataMigrationResult
 {
-   ///<summary>The result of a migration from <paramref name="from"/> to <paramref name="to"/> that rewrote <paramref name="rewrittenValueCount"/> values.</summary>
-   public SerializedDataMigrationResult(SerializedDataVersions from, SerializedDataVersions to, long rewrittenValueCount)
+   ///<summary>The migration rewrote <paramref name="rewrittenValueCount"/> values while upgrading the database from<br/>
+   /// <paramref name="sourceVersions"/> to <paramref name="targetVersions"/>.</summary>
+   public SerializedDataMigrationResult(SerializedDataVersions sourceVersions, SerializedDataVersions targetVersions, long rewrittenValueCount)
    {
-      SourceVersions = from;
-      TargetVersions = to;
+      SourceVersions = sourceVersions;
+      TargetVersions = targetVersions;
       RewrittenValueCount = rewrittenValueCount;
    }
 
