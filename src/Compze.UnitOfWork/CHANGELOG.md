@@ -4,7 +4,7 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.79.0-alpha
 
 - **Breaking:** Removed `UnitOfWork.IDependencyInjectionContainerUnitOfWorkRunner`. Replace
   `container.ExecuteUnitOfWork(...)` with `container.ScopeFactory.ExecuteUnitOfWork(...)` and recompile.

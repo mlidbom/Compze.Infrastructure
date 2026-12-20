@@ -4,10 +4,10 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.79.0-alpha
 
-- Requires the exact matching version of Compze.UnitOfWork. Recompile callers of
-  `container.ExecuteUnitOfWork(...)` using `container.ScopeFactory.ExecuteUnitOfWork(...)`.
+- Requires Compze.UnitOfWork 0.79.0-alpha exactly. Replace `container.ExecuteUnitOfWork(...)` with
+  `container.ScopeFactory.ExecuteUnitOfWork(...)` and recompile.
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 
 ## 0.78.0-alpha
