@@ -5,6 +5,13 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **A domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`, which
+  record the versions of the serialized data stored in it and mark a migration of it under way. They stay empty until
+  Compze's stores register with Compze.Internals.Sql.SerializedData, in a later release of Compze, and a container then
+  refuses a database that isn't at its build's versions: see Compze.SerializedData.
+
 ## 0.77.0-alpha
 
 - No code changes. Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha), through

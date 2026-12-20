@@ -4,6 +4,12 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **`OverrideSerializedDataVersionOfAssemblyContaining<T>(version, minimumSupportedVersion)`** has a container run as a build
+  in which the assembly containing `T` declares another serialized data version: for a specification of what a build does
+  with a database that an earlier or a later build stored data in, as it checks the database's versions and migrates it.
+
 ## 0.77.0-alpha
 
 - No code changes. Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha), through

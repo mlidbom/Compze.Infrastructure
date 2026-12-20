@@ -5,6 +5,14 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Every domain database's schema gets two tables more,** `SerializedDataVersion` and `SerializedDataMigrationUnderWay`: the
+  record of the versions its serialized data is at, and the mark that a migration of it is under way. They stay empty until
+  Compze's stores register with Compze.Internals.Sql.SerializedData, in a later release of Compze.
+- The schema manager makes the checks a container registers of its domain database, right after it creates the schema, while
+  it holds the schema-creation lock: also when a test database pool set the schema up, where it had nothing to do before.
+
 ## 0.77.0-alpha
 
 - No code changes. Requires Compze.DependencyInjection 0.70.0-alpha (previously 0.69.2-alpha), through

@@ -5,6 +5,13 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.SerializedData, the declarations of an application's serialized data, whose types the record of a domain
+  database's versions holds.
+- Internal only: the hook through which a container checks its domain database as it first uses it, and the record of the
+  database's serialized data versions, for Compze.Internals.Sql.SerializedData.
+
 ## 0.77.0-alpha
 
 - Takes Compze's helpers for `System.Transactions` from the new package Compze.Internals.TransactionsBX, in

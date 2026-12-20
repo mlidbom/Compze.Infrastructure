@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
    <PropertyGroup>
       <Nullable>enable</Nullable>
-      <Description>What Compze's SQL testing packages share: TestDatabaseSchemas, which says who sets up the schemas of the test databases a root container's named domain databases reserve from a DbPool. Use the package of your database, such as Compze.Sql.PostgreSql.Testing.</Description>
+      <Description>What Compze's SQL testing packages share: TestDatabaseSchemas, which says who sets up the schemas of the test databases a root container's named domain databases reserve from a DbPool, and OverrideSerializedDataVersionOfAssemblyContaining, which runs a container as an earlier or a later build of an assembly. Use the package of your database, such as Compze.Sql.PostgreSql.Testing.</Description>
    </PropertyGroup>
    <ItemGroup>
       <InternalsVisibleTo Include="Compze.Sql.MicrosoftSql.Testing" />

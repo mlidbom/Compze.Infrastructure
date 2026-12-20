@@ -40,7 +40,8 @@ correct, so that the mistake fails the application's tests and not a migration. 
 is migrated past a version, the declarations of that version and earlier ones are deleted from the code, and
 `SerializedDataVersionAttribute.MinimumSupportedVersion` is raised to it.
 
-The migration itself comes in later releases of Compze's packages. Until then, nothing implements `ISerializedDataMigrator`.
+Compze.Internals.Sql.SerializedData implements `ISerializedDataMigrator`, and each of Compze's stores in a domain database
+registers it, as of a later release of Compze. Until then, no container resolves it.
 
 ## License
 

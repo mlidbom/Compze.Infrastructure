@@ -18,8 +18,8 @@ code is 1 when the command failed.
 
 `.github/workflows/ci.yml` runs C-Build and C-Test on pushes to main and pull requests: on Linux in Release, with SQL Server,
 MySQL and PostgreSQL in service containers, and on Windows in Debug, with PostgreSQL and SQL Server LocalDB, which GitHub's
-image has installed, and no MySQL. Each job writes the combinations of the servers it has into
-`TestUsingSqlLayersAndContainers`, and starts a DbPool service that owns them with `.github/scripts/start-dbpool-service.sh`:
+image has installed, and no MySQL. Each job writes the combinations of the servers it has into each Sql specification
+project's `TestUsingSqlLayersAndContainers`, and starts a DbPool service that owns them with `.github/scripts/start-dbpool-service.sh`:
 the tool Compze.DbPool.Service, at the version `.config/dotnet-tools.json` pins. Raise the pin with a release of the service
 that the specifications need.
 
@@ -28,8 +28,8 @@ A push to another branch starts none: `gh workflow run ci.yml --ref <branch>` do
 
 ## The Sql specifications' databases
 
-`test/Compze.Sql.InternalSpecifications` runs each `[EachSqlLayerTheory]` once for each line of
-`TestUsingSqlLayersAndContainers` beside its project file: a sql layer, `MsSql`, `MySql` or `PgSql`, and a container,
+`test/Compze.Sql.Specifications` and `test/Compze.Sql.InternalSpecifications` each run each `[EachSqlLayerTheory]` once for
+each line of `TestUsingSqlLayersAndContainers` beside its project file: a sql layer, `MsSql`, `MySql` or `PgSql`, and a container,
 `Microsoft` or `Autofac`. Git ignores the file, so that each checkout chooses its own. The first build makes it from
 `TestUsingSqlLayersAndContainers.example`, which lists all six combinations. A build copies it to the output folder, where
 it is read, so rebuild after changing it. A specification about one layer's driver skips itself on the others.

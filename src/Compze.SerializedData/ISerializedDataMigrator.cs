@@ -2,9 +2,13 @@ namespace Compze.SerializedData;
 
 ///<summary>Migrates the serialized data in a domain database to the versions that the application's build declares with<br/>
 /// <see cref="SerializedDataVersionAttribute"/>. Resolved from a container that declares the database, the SQL layer of each store to<br/>
-/// migrate, and the type mappings of every type that is stored in them.</summary>
+/// migrate, and the type mappings of every type that is stored in them. Each store's SQL layer registers it.</summary>
 ///<remarks>An administrator runs it, from a program of the application's own, when deploying a build that declares later versions:<br/>
 /// with the application stopped, and after taking a backup of the database.</remarks>
+///<remarks>The program resolves it and runs it before anything else uses the database through the container. A container refuses a<br/>
+/// database that isn't at its build's versions as it first uses it, and a refusal holds for the container's lifetime: the migrator has<br/>
+/// its own container skip that check, but only from its first call on. Once <see cref="MigrateAsync"/> returns, the database is at the<br/>
+/// build's versions, and the container can use it.</remarks>
 ///<remarks>The container that runs the migration needs more than any one endpoint's container has: a domain database can be shared by<br/>
 /// several endpoints, each with stored tessages of types that the others don't map.</remarks>
 public interface ISerializedDataMigrator

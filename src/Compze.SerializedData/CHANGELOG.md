@@ -9,5 +9,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **The first release: what an application declares about its serialized data.** `SerializedDataVersionAttribute` on an
   assembly, `RenamedFromAttribute` on a renamed member and `RemovedMemberAttribute` on a type that a member was removed
   from, each with the version the change was made in; `ISerializedDataMigrator`, which an application's migration program
-  runs, with `SerializedDataMigrationResult` and `SerializedDataVersions`. Nothing reads the declarations yet, and nothing
-  implements `ISerializedDataMigrator`: later releases of Compze's packages do.
+  runs, with `SerializedDataMigrationResult` and `SerializedDataVersions`. Compze.Internals.Sql.SerializedData implements
+  `ISerializedDataMigrator`, and Compze's stores register it as of a later release of Compze: until then, no container
+  resolves it.

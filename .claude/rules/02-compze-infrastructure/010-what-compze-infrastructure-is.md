@@ -48,11 +48,21 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
   - **Compze.Internals.Sql.Common**, **.MicrosoftSql**, **.MySql** and **.PostgreSql:** the building blocks of Compze's SQL
     backends and the interning backends of Compze.TypeIdentifiers. They share connection pools, commands, schema
     contributions, process locks and test pools. Sql.Common writes its warnings through Compze.Internals.Logging,
-    which the line requires at a minimum.
+    which the line requires at a minimum. Each domain database's schema includes the record of the versions its serialized
+    data is at, and the schema manager makes a container's checks of the database as it first uses it. They require
+    Compze.SerializedData at a minimum, and must never depend on Compze.TypeIdentifiers or Compze.Internals.Serialization:
+    TypeIdentifiers' interning, and its specifications, reference them and the packages below.
+  - **Compze.Internals.Sql.SerializedData:** what Compze's stores in a domain database register to take part in its
+    serialized data versions: `SerializedDataStore(...)`, `ISerializedDataStoreMigrator` and `ISerializedDataMigration`, with
+    the check as a container first uses the database and the implementation of `ISerializedDataMigrator`. It reads the
+    container's `ITypeMap`, so no other Sql package references it: Compze's stores do, as of
+    [Data migrations step 4: migrating the memory image state store, inboxes and outboxes](cloyt:topic?id=f29ec0fbc6d24e5e86ef6b6df9b53622).
+    It requires Compze.Internals.Serialization and Compze.TypeIdentifiers at a minimum.
   - **Compze.Sql.MicrosoftSql**, **.MySql** and **.PostgreSql:** the domain database that a container's Compze components
     store their data in, such as `PgSqlDomainDatabase("Accounts")`. Called by applications, Cloyt among them.
   - **Compze.Sql.Testing** and **Compze.Sql.MicrosoftSql.Testing**, **.MySql.Testing** and **.PostgreSql.Testing:** test
-    databases for an application's tests, lent by a DbPool, such as `PgSqlTestDatabases()`.
+    databases for an application's tests, lent by a DbPool, such as `PgSqlTestDatabases()`, and
+    `OverrideSerializedDataVersionOfAssemblyContaining<T>(...)`, which runs a container as an earlier or a later build.
 
   The Sql packages use each other's internals, and each requires the exact version of those whose internals it uses.
   Sql.Common runs its work outside a caller's transaction through Compze.Internals.TransactionsBX.
@@ -78,13 +88,16 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `test/Compze.SerializedData.Specifications`: the specifications of Compze.SerializedData's `SerializedDataVersions`.
 - `test/Compze.Internals.TransactionsBX.Specifications` and `test/Compze.UnitOfWork.Specifications`: their packages'
   specifications, the unit of work's on both dependency injection containers.
-- `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications, on each sql layer and container that
+- `test/Compze.Sql.Specifications`: the Sql packages' black-box specifications, through their public API only, such as a
+  domain database's serialized data versions and its migration, on each sql layer and container that
   `TestUsingSqlLayersAndContainers` lists, with databases a DbPool service lends.
+- `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications of what only their internals reach, run the
+  same way.
 - `test/Compze.Infrastructure.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX of Compze.Utilities,
-  Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers (Serialization only) and Compze.DbPool in the libraries,
+  Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers (Serialization and Sql.SerializedData only) and Compze.DbPool in the libraries,
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
 
