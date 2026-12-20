@@ -26,39 +26,33 @@ public class MySqlSqlLayerSchemaManager : IDomainDatabaseSchema
    ///<summary>The name the database server shows for the session that creates the schema.</summary>
    const string ApplicationNameOfItsSession = "Compze schema creation";
 
-   readonly SessionScopedLock<ICompzeMySqlConnection> _schemaCreationLock;
-   readonly string _schemaCreationSql;
-   readonly IReadOnlyList<IFirstUseCheck> _firstUseChecks;
-   readonly RunOnce _runOnce = new();
+   readonly FirstUseOfTheDatabase _firstUse;
 
    internal MySqlSqlLayerSchemaManager(IMySqlConnectionPool connectionPool, IReadOnlyList<string> schemaCreationScripts, IReadOnlyList<IFirstUseCheck> firstUseChecks)
    {
-      _schemaCreationLock = connectionPool.ASessionScopedLock(ApplicationNameOfItsSession, TakeTheSchemaCreationLock, ReleaseTheSchemaCreationLock);
-      _schemaCreationSql = string.Join($"{Environment.NewLine}{Environment.NewLine}", schemaCreationScripts);
-      _firstUseChecks = firstUseChecks;
+      var schemaCreationLock = connectionPool.ASessionScopedLock(ApplicationNameOfItsSession, TakeTheSchemaCreationLock, ReleaseTheSchemaCreationLock);
+      var schemaCreationSql = string.Join($"{Environment.NewLine}{Environment.NewLine}", schemaCreationScripts);
+      _firstUse = new FirstUseOfTheDatabase(work => schemaCreationLock.Holding(session => work(session)),
+                                            schemaCreationSql.Length == 0 ? null : session => session.ExecuteNonQuery(schemaCreationSql),
+                                            firstUseChecks);
    }
 
-   ///<summary>Creates the schema and then makes the container's <see cref="IFirstUseCheck"/>s, if this is the first call, or waits until<br/>
-   /// the first call has, blocking the calling thread either way. A check that refuses the database makes this call, and every later<br/>
-   /// one, throw. Does nothing when it has neither statements to run nor checks to make, as when a test database pool sets the schema<br/>
-   /// up and nothing of the container checks the database.</summary>
+   ///<summary>Creates the schema and then makes the container's <see cref="IFirstUseCheck"/>s, unless that has been done, blocking the<br/>
+   /// calling thread until it is: see <see cref="FirstUseOfTheDatabase"/>. A check that refuses the database makes this call, and every<br/>
+   /// later one, throw. Does nothing when it has neither statements to run nor checks to make, as when a test database pool sets the<br/>
+   /// schema up and nothing of the container checks the database.</summary>
    ///<remarks>Synchronous for every caller, the asynchronous SQL layers' too, which wait for it only once, as the database is first used:<br/>
    /// a call waiting for another's creation then blocks on a signal that the creating thread gives, and neither needs a free thread-pool<br/>
    /// thread. Blocking on an asynchronous creation instead needed one for each of its continuations, while many units of work at once<br/>
    /// could hold every pool thread, each blocked waiting for the creation.</remarks>
    public void EnsureSchemaInitialized()
    {
-      if(NothingToDo) return;
       //todo: (Magnus, 2026-11-24) Restore asynchronous creation for the asynchronous callers, the Tessaging SQL layers, whose
       //   InitAsync now blocks its thread on this once. A synchronous caller must still never block on a creation that runs
       //   asynchronously: it would need a free thread-pool thread for each of the creation's continuations, the starvation described
-      //   above. That needs a run-once in Compze.Threading that serves both kinds of caller, which RunOnce,
-      //   whose action is synchronous, does not.
-      _runOnce.RunIfFirstCall(() => _schemaCreationLock.Holding(session =>
-      {
-         if(_schemaCreationSql.Length != 0) session.ExecuteNonQuery(_schemaCreationSql);
-         foreach(var check in _firstUseChecks) check.Check(session);
-      }));
+      //   above. That needs a run-once in Compze.Threading that serves both kinds of caller: FirstUseOfTheDatabase, as RunOnce
+      //   did, runs its work synchronously.
+      _firstUse.Ensure();
    }
 
    static void TakeTheSchemaCreationLock(ICompzeMySqlConnection session)
@@ -73,7 +67,4 @@ public class MySqlSqlLayerSchemaManager : IDomainDatabaseSchema
 
    static void ReleaseTheSchemaCreationLock(ICompzeMySqlConnection session) =>
       session.ExecuteNonQuery($"SELECT RELEASE_LOCK(CONCAT('{SchemaCreationLockNamePrefix}:', DATABASE()))");
-
-   ///<summary>Whether it has neither statements to run, as when a test database pool takes them to set the schema up, nor checks to make.</summary>
-   bool NothingToDo => _schemaCreationSql.Length == 0 && _firstUseChecks.Count == 0;
 }

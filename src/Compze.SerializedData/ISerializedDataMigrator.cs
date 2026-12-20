@@ -6,9 +6,10 @@ namespace Compze.SerializedData;
 ///<remarks>An administrator runs it, from a program of the application's own, when deploying a build that declares later versions:<br/>
 /// with the application stopped, and after taking a backup of the database.</remarks>
 ///<remarks>The program resolves it and runs it before anything else uses the database through the container. A container refuses a<br/>
-/// database that isn't at its build's versions as it first uses it, and a refusal holds for the container's lifetime: the migrator has<br/>
-/// its own container skip that check, but only from its first call on. Once <see cref="MigrateAsync"/> returns, the database is at the<br/>
-/// build's versions, and the container can use it.</remarks>
+/// database that isn't at its build's versions as it first uses it, and a refusal holds for the container's lifetime. While the migrator<br/>
+/// runs, its own container doesn't check the database; the container's first use after that does. Once <see cref="MigrateAsync"/><br/>
+/// returns, the database is at the build's versions, and the container can use it. After a migration that failed, it refuses the<br/>
+/// database, as every container does.</remarks>
 ///<remarks>The container that runs the migration needs more than any one endpoint's container has: a domain database can be shared by<br/>
 /// several endpoints, each with stored tessages of types that the others don't map.</remarks>
 public interface ISerializedDataMigrator

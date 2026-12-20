@@ -34,6 +34,7 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
 
    public async Task<SerializedDataVersions> GetDatabaseVersionsAsync(CancellationToken cancellationToken = default)
    {
+      using var checkWaits = _check.WaitingWhileTheContainerMigrates();
       var session = await OpenTheMigrationsSessionAsync(cancellationToken).caf();
       await using var _ = session.caf();
       var recorded = await SerializedDataRecord.ReadAsync(session, cancellationToken).caf();
@@ -47,6 +48,7 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
    {
       State.Assert(Transaction.Current is null,
                    () => "A migration of a domain database's serialized data runs in database transactions of its own, which it begins and commits. Start it outside any transaction.");
+      using var checkWaits = _check.WaitingWhileTheContainerMigrates();
       var session = await OpenTheMigrationsSessionAsync(cancellationToken).caf();
       await using var _ = session.caf();
       var recorded = await SerializedDataRecord.ReadAsync(session, cancellationToken).caf();
@@ -87,11 +89,10 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
       SerializedDataMigrationResult NothingToMigrate() => new(_build.Versions, _build.Versions, rewrittenValueCount: 0);
    }
 
-   ///<summary>Suspends its container's check before anything of the container uses the database, which the check would refuse, has the<br/>
-   /// database's schema created, and opens the session the migration runs on.</summary>
+   ///<summary>Has the database's schema created, and opens the session the migration runs on. The container's check waits meanwhile:<br/>
+   /// see <see cref="SerializedDataVersionsCheck.WaitingWhileTheContainerMigrates"/>.</summary>
    async Task<MigrationSession> OpenTheMigrationsSessionAsync(CancellationToken cancellationToken)
    {
-      _check.SuspendForAMigration();
       _schema.EnsureSchemaInitialized();
       return await MigrationSession.OpenAsync(_database, cancellationToken).caf();
    }

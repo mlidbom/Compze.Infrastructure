@@ -9,16 +9,21 @@ namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
 public class A_database_with_data_stored_at_version_0 : BuildsSharingADomainDatabase
 {
    Exception? _refusal;
+   Exception? _refusalAfterReadingTheVersions;
    SerializedDataVersions? _versions;
 
    public override async ValueTask InitializeAsync()
    {
       StoreOf(ABuildOfVersion0()).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
       _refusal = RefusalOf(() => StoreOf(ABuild()).Read<Receipt>(1));
-      _versions = await MigratorOf(ABuild()).GetDatabaseVersionsAsync();
+      var aBuildThatReadTheVersions = ABuild();
+      _versions = await MigratorOf(aBuildThatReadTheVersions).GetDatabaseVersionsAsync();
+      _refusalAfterReadingTheVersions = RefusalOf(() => StoreOf(aBuildThatReadTheVersions).Read<Receipt>(1));
    }
 
    [EachSqlLayerTheory] public void a_container_of_version_1_refuses_it() => _refusal.Must().NotBeNull();
+
+   [EachSqlLayerTheory] public void a_container_of_version_1_that_read_the_databases_versions_refuses_it_too() => _refusalAfterReadingTheVersions.Must().NotBeNull();
 
    [EachSqlLayerTheory] public void the_refusal_says_which_version_the_database_and_the_build_are_at() =>
       _refusal!.Message.Must().Contain($"{StoredTypes.AssemblyName} is at 0 in the database and at 1 in the build");

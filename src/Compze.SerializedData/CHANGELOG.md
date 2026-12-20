@@ -9,7 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **`ISerializedDataMigrator` is implemented,** by Compze.Internals.Sql.SerializedData, and each of Compze's stores in a domain
   database registers it as of a later release of Compze: until then, no container resolves it. Its documentation now says
   that a migration program runs it before anything else uses the database through its container, and that the container
-  can use the database once `MigrateAsync` returns.
+  checks the database as it first uses it after the migrator: it uses the database once `MigrateAsync` returns, and refuses
+  it after a migration that failed.
 
 ## 0.1.0-alpha
 

@@ -13,6 +13,7 @@ public class Migrating_a_database_with_data_stored_at_version_0 : BuildsSharingA
    SerializedDataMigrationResult? _migration;
    string? _jsonAfterTheMigration;
    Receipt? _readBack;
+   Receipt? _readBackByTheMigratingContainer;
    SerializedDataVersions? _versions;
    SerializedDataMigrationResult? _secondMigration;
 
@@ -23,7 +24,9 @@ public class Migrating_a_database_with_data_stored_at_version_0 : BuildsSharingA
       StoreOf(version0).Store(2, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
       _jsonAtVersion0 = StoreOf(version0).JsonOf(1);
 
-      _migration = await MigratorOf(ABuild()).MigrateAsync();
+      var theMigratingBuild = ABuild();
+      _migration = await MigratorOf(theMigratingBuild).MigrateAsync();
+      _readBackByTheMigratingContainer = StoreOf(theMigratingBuild).Read<Receipt>(1);
 
       var version1 = ABuild();
       _jsonAfterTheMigration = StoreOf(version1).JsonOf(1);
@@ -45,6 +48,8 @@ public class Migrating_a_database_with_data_stored_at_version_0 : BuildsSharingA
    [EachSqlLayerTheory] public void the_value_is_no_longer_stored_under_its_members_names_of_version_0() => _jsonAfterTheMigration.Must().NotContain("\"Offer\"");
 
    [EachSqlLayerTheory] public void a_container_of_version_1_reads_the_value() => _readBack.Must().Be(_stored);
+
+   [EachSqlLayerTheory] public void the_container_that_migrated_it_reads_the_value() => _readBackByTheMigratingContainer.Must().Be(_stored);
 
    [EachSqlLayerTheory] public void the_database_is_at_version_1() => _versions!.ByAssemblyName[StoredTypes.AssemblyName].Must().Be(1);
 

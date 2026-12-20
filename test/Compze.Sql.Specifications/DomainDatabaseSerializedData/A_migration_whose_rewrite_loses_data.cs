@@ -9,6 +9,7 @@ namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
 public class A_migration_whose_rewrite_loses_data : BuildsSharingADomainDatabase
 {
    Exception? _failure;
+   Exception? _refusalOfTheMigratingContainer;
    Exception? _refusalOfAContainerOfVersion1;
    Exception? _refusalOfAContainerOfVersion0;
    Exception? _refusalOfAnotherMigration;
@@ -18,7 +19,9 @@ public class A_migration_whose_rewrite_loses_data : BuildsSharingADomainDatabase
       var typeIdOfAnAbbreviation = new TypeMapBuilder().MapTypesFromAssemblyContaining<Abbreviation>().Build().GetId(typeof(Abbreviation)).CanonicalString;
       StoreOf(ABuildOfVersion0()).StoreJson(1, typeIdOfAnAbbreviation, """{"Text":"Migration"}""");
 
-      _failure = await RefusalOfAsync(() => MigratorOf(ABuild()).MigrateAsync());
+      var theMigratingBuild = ABuild();
+      _failure = await RefusalOfAsync(() => MigratorOf(theMigratingBuild).MigrateAsync());
+      _refusalOfTheMigratingContainer = RefusalOf(() => StoreOf(theMigratingBuild).JsonOf(1));
 
       _refusalOfAContainerOfVersion1 = RefusalOf(() => StoreOf(ABuild()).JsonOf(1));
       _refusalOfAContainerOfVersion0 = RefusalOf(() => StoreOf(ABuildOfVersion0()).JsonOf(1));
@@ -30,6 +33,9 @@ public class A_migration_whose_rewrite_loses_data : BuildsSharingADomainDatabase
    [EachSqlLayerTheory] public void the_failure_names_the_value() => _failure!.Message.Must().Contain("the value 1");
 
    [EachSqlLayerTheory] public void the_failure_names_what_the_rewrite_lost() => _failure!.Message.Must().Contain("Migration");
+
+   [EachSqlLayerTheory] public void the_container_that_ran_the_migration_refuses_the_database_as_being_migrated() =>
+      _refusalOfTheMigratingContainer!.Message.Must().Contain("is marked as being migrated");
 
    [EachSqlLayerTheory] public void a_container_of_version_1_refuses_the_database_as_being_migrated() =>
       _refusalOfAContainerOfVersion1!.Message.Must().Contain("is marked as being migrated");
