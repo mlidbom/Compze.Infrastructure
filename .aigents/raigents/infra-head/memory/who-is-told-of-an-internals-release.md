@@ -47,7 +47,8 @@ Serialization 0.78.0-alpha, which requires it at a minimum:
 
 - **compze-head:** through Compze.Internals.Serialization, and directly once its stores implement the migrations
   (the data migrations' step 4) and its samples read at earlier versions (step 5).
-- **cloyt-head, jastudio-head, deskmancer-head:** through Serialization only, until their own assemblies declare
+- **deskmancer-head:** pins Compze.SerializedData directly (deskmancer-head, 2026-12-20), and raises it only with Compze.
+- **cloyt-head, jastudio-head:** through Serialization only, until their own assemblies declare
   serialized data versions. Cloyt moves off `RemovedMembersAttribute` to `RemovedMemberAttribute` in a later release:
   tell it well before the release that removes the old attribute.
 
@@ -58,7 +59,8 @@ Compze.Internals.Sql.Common depends on TransactionsBX from Sql 0.77.0-alpha:
 - **compze-head:** all three. Tessaging and Teventive run on the unit of work and its internals' package; Compze uses
   the transaction helpers throughout.
 - **cloyt-head:** Compze.UnitOfWork, and the transaction helpers directly in 4 files.
-- **jastudio-head, deskmancer-head:** Compze.UnitOfWork.
+- **jastudio-head:** Compze.UnitOfWork.
+- **deskmancer-head:** Compze.UnitOfWork and Compze.Internals.UnitOfWork, pinned directly (deskmancer-head, 2026-12-20).
 - A mix of Compze.UnitOfWork from this repository with an older Compze's Tessaging fails at run time, so its breaking
   releases go with Compze's release, which the others follow.
 
