@@ -6,6 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- **Breaking:** Removed `UnitOfWork.IDependencyInjectionContainerUnitOfWorkRunner`. Replace
+  `container.ExecuteUnitOfWork(...)` with `container.ScopeFactory.ExecuteUnitOfWork(...)` and recompile.
+  The asynchronous calls already use the scope factory.
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 
 ## 0.78.0-alpha

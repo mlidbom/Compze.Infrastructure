@@ -14,8 +14,10 @@ tommand handlers, participation handlers and exactly-once inbox processing in un
 
 ### Running a unit of work
 
+Start both synchronous and asynchronous work through `IDependencyInjectionContainer.ScopeFactory`.
+
 ```csharp
-container.ExecuteUnitOfWork(unitOfWork =>
+container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
 {
     var repo = unitOfWork.Resolve<IUserRepository>();
     repo.Save(user);
@@ -35,18 +37,19 @@ for a scope with no transaction of its own.
 
 ### Core abstractions
 
-- **`IUnitOfWorkResolver`** — An `IScopeResolver` whose scope is paired with an ambient transaction: a unit of work.
-  Never resolvable from the container: only the code that begins the unit of work grants the typing. Also the unit of
-  work's handle: `Id`, a value-equal `UnitOfWorkId`, and the completion hooks `OnCommittedSuccessfully` and `OnCompleted`.
-- **`IScopeFactoryUnitOfWorkRunner`** — `ExecuteUnitOfWork` and `ExecuteUnitOfWorkAsync` on an `IScopeFactory`.
-- **`IDependencyInjectionContainerUnitOfWorkRunner`** — `ExecuteUnitOfWork` on an `IDependencyInjectionContainer`.
+- **`UnitOfWork.IScopeFactoryUnitOfWorkRunner`** extends `Abstractions.IScopeFactory` with
+  `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` and `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWorkAsync`.
+- **`UnitOfWork.IUnitOfWorkResolver`** is an `Abstractions.IScopeResolver` whose scope is paired with an ambient
+  transaction. The runner passes it to your work. You cannot resolve it from the container.
+  `IUnitOfWorkResolver.Id` identifies the unit of work. Register completion callbacks with
+  `IUnitOfWorkResolver.OnCommittedSuccessfully` and `IUnitOfWorkResolver.OnCompleted`.
 
 ### Components that need asynchronous disposal
 
-Use `ExecuteUnitOfWorkAsync` for a unit of work that might resolve a component implementing only
-`System.IAsyncDisposable`. The synchronous `ExecuteUnitOfWork` checks its scope before commit: if the scope needs
-asynchronous disposal, the transaction rolls back and the runner throws. A completion callback that first requests an
-async-only component fails at resolution. An already committed transaction stays committed.
+Use `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWorkAsync` for work that might resolve a component implementing only
+`System.IAsyncDisposable`. Before committing, `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` checks whether the
+scope needs asynchronous disposal. If it does, the transaction rolls back and the runner throws. A completion
+callback that first requests an async-only component fails at resolution. An already committed transaction stays committed.
 
 ## Installation
 

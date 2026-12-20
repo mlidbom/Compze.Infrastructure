@@ -9,9 +9,14 @@ invariants were re-asserted per component by hand-assembled usage guards, and no
 which components required it. This document records the model that named it, as built on branch
 `unit-of-work-as-proper-abstraction` (2026-07-16).
 
-It lives in Compze.UnitOfWork since 2026-12-19, out of Compze.DependencyInjection: a scope paired with a transaction and
-Compze's commit policy is not dependency injection (Magnus). DI offers what the runners need of a scope: `ExecuteInIsolatedScope`,
-which ends a synchronous run correctly, and `RequireSynchronousDisposeMethodOfAllResolvedComponents`, with which a runner refuses before it commits.
+Since 2026-12-19 Compze.UnitOfWork has owned the pairing of the scope with a transaction and Compze's commit policy.
+Compze.DependencyInjection provides the scope. Both synchronous and asynchronous runners extend
+`Abstractions.IScopeFactory`. From a container, start a unit of work with
+`container.ScopeFactory.ExecuteUnitOfWork(...)` or `container.ScopeFactory.ExecuteUnitOfWorkAsync(...)`.
+
+The synchronous runner uses `IScopeFactoryCE.ExecuteInIsolatedScope` to manage the lifetime of the scope.
+Before committing, it calls `IScopeResolverCE.RequireSynchronousDisposeMethodOfAllResolvedComponents` so it can
+roll back if a component needs asynchronous disposal.
 
 ## The three execution-context kinds
 
@@ -60,13 +65,13 @@ send-on-commit, the connection cleanup, observation's queue-at-commit). All thre
 was created**, never on `Transaction.Current`, so they bind to the unit of work the resolver certifies even
 where the ambient transaction has drifted.
 
-The container can never grant the typing — a scope is not necessarily a unit of work, and `IUnitOfWorkResolver`
-is never registered nor resolvable. Only the code that pairs scope with transaction can grant it:
-`ExecuteUnitOfWork` for the unit of work it begins, or `UnitOfWorkResolver.From(scopeResolver)`, which
-asserts the ambient transaction exists and only then wraps. `From`'s callers are the seams where a
-caller-provided scope is proven transactional: the local typermedia navigator (an `IStrictlyLocalTommand` is
-`IMustBeSentTransactionally`, asserted before dispatch), the inbox's handler execution task, and the
-unit-of-work tevent publisher, which asserts its ambient transaction before routing any delivery leg.
+The container cannot resolve `UnitOfWork.IUnitOfWorkResolver`. A scope alone does not establish that a
+transaction is ambient. `UnitOfWork.IScopeFactoryUnitOfWorkRunner` starts the transaction and passes the
+resolver to the work. To participate in a caller's transaction, Compze's frameworks use
+`IUnitOfWorkResolver.InTheAmbientTransaction(scopeResolver)` from Compze.Internals.UnitOfWork.
+`UnitOfWorkResolver.From` verifies that the transaction exists before wrapping the scope's resolver.
+The local typermedia navigator checks for a transaction before dispatching an `IStrictlyLocalTommand`,
+and the unit-of-work tevent publisher checks before routing a tevent.
 
 ## No unit-of-work lifestyle, deliberately
 

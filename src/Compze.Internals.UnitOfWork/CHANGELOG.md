@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- Requires the exact matching version of Compze.UnitOfWork. Recompile callers of
+  `container.ExecuteUnitOfWork(...)` using `container.ScopeFactory.ExecuteUnitOfWork(...)`.
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 
 ## 0.78.0-alpha

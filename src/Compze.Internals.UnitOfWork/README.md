@@ -3,8 +3,8 @@
 For Compze internal use only. Do not take a direct dependency on this package.
 
 What Compze's frameworks need of [Compze.UnitOfWork](https://www.nuget.org/packages/Compze.UnitOfWork) to take part in
-units of work that they didn't begin. A consumer runs its work with `ExecuteUnitOfWork` and is handed its
-`IUnitOfWorkResolver`, and never needs this package.
+units of work that they didn't begin. A consumer calls `container.ScopeFactory.ExecuteUnitOfWork(...)` and receives
+the `UnitOfWork.IUnitOfWorkResolver` in the callback. That requires only Compze.UnitOfWork.
 
 - **`IUnitOfWorkResolver.ThatBegan(transaction)`:** the unit of work whose runner began a transaction.
 - **`IUnitOfWorkResolver.InTheAmbientTransaction(scopeResolver)`:** a caller's scope as a unit of work, paired with the

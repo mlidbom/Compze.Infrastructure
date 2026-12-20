@@ -24,7 +24,7 @@ public class When_a_component_of_a_unit_of_work_requires_async_disposal
       builder.Registrar.Register(Scoped.For<AsyncOnly>().CreatedBy(() => new AsyncOnly()));
       await using var container = builder.Build();
       var failure = new ApplicationException("The work failed.");
-      Invoking(() => container.ExecuteUnitOfWork(it =>
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(it =>
       {
          it.Resolve<AsyncOnly>();
          throw failure;
@@ -37,7 +37,7 @@ public class When_a_component_of_a_unit_of_work_requires_async_disposal
       var builder = DependencyInjectionContainerFactory.CreateContainerBuilder();
       builder.Registrar.Register(Scoped.For<AsyncOnly>().CreatedBy(() => new AsyncOnly()));
       await using var container = builder.Build();
-      Invoking(() => container.ExecuteUnitOfWork(it => it.Resolve<AsyncOnly>())).Must().Throw<InvalidOperationException>()
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(it => it.Resolve<AsyncOnly>())).Must().Throw<InvalidOperationException>()
          .Which.Message.Must().Contain(nameof(AsyncOnly));
    }
 
@@ -48,7 +48,7 @@ public class When_a_component_of_a_unit_of_work_requires_async_disposal
       builder.Registrar.Register(Scoped.For<AsyncOnly>().CreatedBy(() => new AsyncOnly()));
       await using var container = builder.Build();
       var committed = false;
-      Invoking(() => container.ExecuteUnitOfWork(it =>
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(it =>
       {
          it.OnCommittedSuccessfully(() => committed = true);
          it.Resolve<AsyncOnly>();
@@ -68,7 +68,7 @@ public class When_a_component_of_a_unit_of_work_requires_async_disposal
       }));
       using var container = builder.Build();
       Exception? refusal = null;
-      container.ExecuteUnitOfWork(it => it.OnCommittedSuccessfully(() =>
+      container.ScopeFactory.ExecuteUnitOfWork(it => it.OnCommittedSuccessfully(() =>
          refusal = Invoking(it.Resolve<AsyncOnly>).Must().Throw<Exception>().Which));
 
       calls.Must().Be(0);
@@ -88,7 +88,7 @@ public class When_a_component_of_a_unit_of_work_requires_async_disposal
       })));
       var container = builder.Build();
       Exception? refusal = null;
-      container.ExecuteUnitOfWork(it => it.OnCompleted(() =>
+      container.ScopeFactory.ExecuteUnitOfWork(it => it.OnCompleted(() =>
          refusal = Invoking(it.Resolve<IComponent>).Must().Throw<Exception>().Which));
 
       refusal.Must().NotBeNull().Actual.GetBaseException().Message.Must().Contain(nameof(OpaqueComponent));

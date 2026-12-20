@@ -14,9 +14,9 @@ namespace Compze.UnitOfWork;
 /// execution, for example, is deliberately a scope with no transaction — it changes nothing, so it is not a unit of work.
 ///</remarks>
 ///<remarks>
-/// Never registered in, and never resolvable from, the container: whether a scope is a unit of work is decided by the code<br/>
-/// that begins the scope, not by the container, so only that code can grant this typing: <see cref="IScopeFactoryUnitOfWorkRunner"/>'s<br/>
-/// <c>ExecuteUnitOfWork</c>, and Compze's frameworks where they have asserted that an ambient transaction exists.
+/// The container cannot resolve this interface. <see cref="IScopeFactoryUnitOfWorkRunner"/> extends <see cref="IScopeFactory"/><br/>
+/// and passes the resolver to the work it runs. Compze's frameworks can also pair an existing scope with a transaction<br/>
+/// after verifying that the transaction is ambient.
 ///</remarks>
 public interface IUnitOfWorkResolver : IScopeResolver
 {

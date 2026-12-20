@@ -17,13 +17,13 @@ public class When_executing_a_unit_of_work
       using var container = CreateContainer();
 
       UnitOfWorkId firstUnitOfWorkId = null!;
-      container.ExecuteUnitOfWork(unitOfWork =>
+      container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
       {
          firstUnitOfWorkId = unitOfWork.Id;
          unitOfWork.Id.Must().Be(firstUnitOfWorkId);
       });
 
-      container.ExecuteUnitOfWork(unitOfWork => unitOfWork.Id.Must().NotBe(firstUnitOfWorkId));
+      container.ScopeFactory.ExecuteUnitOfWork(unitOfWork => unitOfWork.Id.Must().NotBe(firstUnitOfWorkId));
    }
 
    [DependencyInjectionContainerMatrix]
@@ -32,7 +32,7 @@ public class When_executing_a_unit_of_work
       using var container = CreateContainer();
 
       var hasRun = false;
-      container.ExecuteUnitOfWork(unitOfWork =>
+      container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
       {
          unitOfWork.OnCommittedSuccessfully(() => hasRun = true);
          hasRun.Must().BeFalse();
@@ -46,7 +46,7 @@ public class When_executing_a_unit_of_work
    {
       using var container = CreateContainer();
 
-      var result = container.ExecuteUnitOfWork(unitOfWork =>
+      var result = container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
       {
          unitOfWork.OnCommittedSuccessfully(container.Dispose);
          return "committed";
@@ -61,7 +61,7 @@ public class When_executing_a_unit_of_work
       using var container = CreateContainer();
 
       var hasRun = false;
-      Invoking(() => container.ExecuteUnitOfWork(unitOfWork =>
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
               {
                  unitOfWork.OnCommittedSuccessfully(() => hasRun = true);
                  throw new Exception("roll back the unit of work");
@@ -77,10 +77,10 @@ public class When_executing_a_unit_of_work
       using var container = CreateContainer();
 
       var completions = 0;
-      container.ExecuteUnitOfWork(unitOfWork => unitOfWork.OnCompleted(() => completions++));
+      container.ScopeFactory.ExecuteUnitOfWork(unitOfWork => unitOfWork.OnCompleted(() => completions++));
       completions.Must().Be(1);
 
-      Invoking(() => container.ExecuteUnitOfWork(unitOfWork =>
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(unitOfWork =>
               {
                  unitOfWork.OnCompleted(() => completions++);
                  throw new Exception("roll back the unit of work");
@@ -94,7 +94,8 @@ public class When_executing_a_unit_of_work
    {
       using var container = CreateContainer();
 
-      Invoking(() => container.ExecuteUnitOfWork(_ => Transaction.Current!.EnlistVolatile(new ParticipantRefusingToPrepare("The participant refuses to commit."), EnlistmentOptions.None)))
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(_ =>
+         Transaction.Current!.EnlistVolatile(new ParticipantRefusingToPrepare("The participant refuses to commit."), EnlistmentOptions.None)))
         .Must().Throw<TransactionAbortedException>()
         .Which.Message.Must().Contain("The participant refuses to commit.");
    }
@@ -105,7 +106,7 @@ public class When_executing_a_unit_of_work
       using var container = CreateContainer();
       using var callersTransactionScope = new TransactionScope();
 
-      Invoking(() => container.ExecuteUnitOfWork(_ => {}))
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(_ => {}))
         .Must().Throw<InvalidOperationException>()
         .Which.Message.Must().Contain("outside any transaction");
    }
@@ -117,7 +118,7 @@ public class When_executing_a_unit_of_work
       using var transaction = BeginReadCommittedTransaction();
       var ran = false;
 
-      Invoking(() => container.ExecuteUnitOfWork(_ => { ran = true; }))
+      Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(_ => { ran = true; }))
         .Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("must own its transaction");
 
       ran.Must().BeFalse();
@@ -128,7 +129,7 @@ public class When_executing_a_unit_of_work
    public void starting_a_second_unit_of_work_inside_the_first_is_refused()
    {
       using var container = CreateContainer();
-      container.ExecuteUnitOfWork(_ =>
+      container.ScopeFactory.ExecuteUnitOfWork(_ =>
          Invoking(() => container.ScopeFactory.ExecuteUnitOfWork(inner => inner.Id))
            .Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("must own its transaction"));
    }
