@@ -44,7 +44,7 @@ was renamed Compze.Infrastructure that evening; the packages kept their ids.
 
 ## With haigents
 
-- **One thing per haigent,** begun with `--root-of Compze.Infrastructure` and a full brief. Ask machine-manager for a place
+- **One thing per haigent,** in a root pow of Compze.Infrastructure, with a full brief. Ask machine-manager for a place
   before each start. Each brief says: don't archive your pow; Magnus decides that.
 
 ## Your records and your context
