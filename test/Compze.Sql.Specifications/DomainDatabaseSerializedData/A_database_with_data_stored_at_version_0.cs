@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -14,11 +15,11 @@ public class A_database_with_data_stored_at_version_0 : BuildsSharingADomainData
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuildOfVersion0()).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
-      _refusal = RefusalOf(() => StoreOf(ABuild()).Read<Receipt>(1));
+      ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
+      _refusal = RefusalOf(() => ABuild().RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1));
       var aBuildThatReadTheVersions = ABuild();
-      _versions = await MigratorOf(aBuildThatReadTheVersions).GetDatabaseVersionsAsync();
-      _refusalAfterReadingTheVersions = RefusalOf(() => StoreOf(aBuildThatReadTheVersions).Read<Receipt>(1));
+      _versions = await aBuildThatReadTheVersions.RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
+      _refusalAfterReadingTheVersions = RefusalOf(() => aBuildThatReadTheVersions.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1));
    }
 
    [EachSqlLayerTheory] public void a_container_of_version_1_refuses_it() => _refusal.Must().NotBeNull();

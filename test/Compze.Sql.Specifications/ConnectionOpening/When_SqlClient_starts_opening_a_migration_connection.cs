@@ -1,5 +1,7 @@
 using System.Diagnostics;
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 using Compze.SystemBX.ReactiveBX;
 using Microsoft.Data.SqlClient.Diagnostics;
@@ -16,7 +18,7 @@ public class When_SqlClient_starts_opening_a_migration_connection : BuildsSharin
    {
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification cancels a connection at SqlClient's open event.");
 
-      var migrator = MigratorOf(ABuild());
+      var migrator = ABuild().RootResolver.Resolve<ISerializedDataMigrator>();
       await migrator.GetDatabaseVersionsAsync(TestContext.Current.CancellationToken);
 
       using var cancellation = new CancellationTokenSource();

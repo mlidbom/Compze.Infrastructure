@@ -19,7 +19,7 @@ public class Cancelling_a_command_at_SqlClients_BeginExecute
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(Cancelling_a_command_at_SqlClients_BeginExecute));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       await pool.ExecuteNonQueryAsync("SELECT 1"); //SqlClient creates its EventSource as it runs its first command.
       var sqlClientsEventSource = EventSource.GetSources().Single(it => it.Name == CancelSqlClientCommandAtBeginExecute.SqlClientsEventSourceName);
       var commandsItReceived = new ConcurrentQueue<EventCommand>();

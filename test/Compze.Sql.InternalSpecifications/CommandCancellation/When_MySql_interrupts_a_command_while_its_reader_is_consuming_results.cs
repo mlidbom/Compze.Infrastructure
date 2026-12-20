@@ -32,7 +32,7 @@ public class When_MySql_interrupts_a_command_while_its_reader_is_consuming_resul
    static async Task InterruptTheNextResultAsync(CancellationTokenSource interruption, CancellationToken callerToken)
    {
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_MySql_interrupts_a_command_while_its_reader_is_consuming_results));
-      var pool = database.Container.Resolve<IMySqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMySqlConnectionPool>();
       const string firstResult = "SELECT 1";
       await using var blocked = await MySqlCommandBlocker.HoldAsync(database.ReservedDatabase, sql => sql == firstResult);
       var reading = pool.UseCommandAsync(async command =>
@@ -52,7 +52,7 @@ public class When_MySql_interrupts_a_command_while_its_reader_is_consuming_resul
    [EachSqlLayerTheory] public async Task an_unrelated_server_error_still_reaches_a_caller_whose_token_is_cancelled()
    {
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_MySql_interrupts_a_command_while_its_reader_is_consuming_results));
-      var pool = database.Container.Resolve<IMySqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMySqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       var reading = pool.UseCommandAsync(async command =>
       {

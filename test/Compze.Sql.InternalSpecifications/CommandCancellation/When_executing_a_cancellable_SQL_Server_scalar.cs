@@ -49,6 +49,6 @@ public class When_executing_a_cancellable_SQL_Server_scalar
    static async Task<TResult> WithCommand<TResult>(Func<SqlCommand, Task<TResult>> execute, CancellationToken token)
    {
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_executing_a_cancellable_SQL_Server_scalar));
-      return await database.Container.Resolve<IMsSqlConnectionPool>().UseCommandAsync(execute, token);
+      return await database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().UseCommandAsync(execute, token);
    }
 }

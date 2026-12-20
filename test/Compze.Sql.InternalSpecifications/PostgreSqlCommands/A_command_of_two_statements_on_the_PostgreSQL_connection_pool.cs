@@ -25,7 +25,7 @@ public class A_command_of_two_statements_on_the_PostgreSQL_connection_pool : IAs
    {
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.PgSql) Assert.Skip("Only PostgreSQL's provider sends a command's later statements from the thread pool.");
       _database ??= DomainDatabaseOnTheCurrentSqlLayer.Named("TwoStatementsDatabase");
-      return _database.Container.Resolve<IPgSqlConnectionPool>();
+      return _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>();
    }
 
    public async ValueTask DisposeAsync()

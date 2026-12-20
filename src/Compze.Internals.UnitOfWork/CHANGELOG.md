@@ -4,6 +4,10 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
+
 ## 0.78.0-alpha
 
 - **The first release: what Compze's frameworks need of Compze.UnitOfWork to take part in units of work that they didn't

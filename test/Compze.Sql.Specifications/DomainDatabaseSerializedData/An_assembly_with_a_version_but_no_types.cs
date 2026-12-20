@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Reflection.Emit;
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -16,9 +17,9 @@ public class An_assembly_with_a_version_but_no_types : BuildsSharingADomainDatab
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(2))).Store(1, "stored by the first build");
-      _versions = await MigratorOf(ABuild()).GetDatabaseVersionsAsync();
-      _refusal = RefusalOf(() => StoreOf(ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(3))).Ids());
+      ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(2)).RootResolver.Resolve<TheSpecificationsStore>().Store(1, "stored by the first build");
+      _versions = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
+      _refusal = RefusalOf(() => ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(3)).RootResolver.Resolve<TheSpecificationsStore>().Ids());
    }
 
    [EachSqlLayerTheory] public void the_database_records_its_version() => _versions!.ByAssemblyName["Orders.Values"].Must().Be(2);

@@ -108,10 +108,15 @@ requires only the caller's **session** (its scope) — a tuery needs nothing mor
 execution additionally demands that the scope be paired with the ambient transaction. Naming the navigator
 `UnitOfWork*` would over-claim for tueries; naming the sender `Session*` would under-claim for everything.
 
-The Independent* interfaces exist because the unit-of-work flavors are scoped, so code outside any scope cannot
-resolve them — it used to hand-build the context from container primitives
-(`ExecuteInIsolatedScope(scope => scope.Resolve<ITeventPublisher>().Publish(fact))`) to say one domain verb.
-An Independent* interface is an ordinary constructor dependency instead.
+The Independent* interfaces let code outside any scope request one operation through an ordinary constructor
+dependency. Otherwise the caller has to create the context and resolve the scoped component. For example,
+to run a tuery in an isolated scope, the caller can pass the scoped navigator to its own `RunTuery` method.
+`IScopeFactoryCE.ExecuteInIsolatedScope` passes the scope's `Abstractions.IScopeResolver` to the callback.
+
+```csharp
+container.ScopeFactory.ExecuteInIsolatedScope(resolver =>
+    RunTuery(resolver.Resolve<ILocalTypermediaNavigatorSession>()));
+```
 
 **Safety lives in asserts, not names.** Each Independent* interface asserts `Transaction.Current == null`: called
 from within an ambient transaction, `TransactionScopeOption.Required` would silently *join* it, making

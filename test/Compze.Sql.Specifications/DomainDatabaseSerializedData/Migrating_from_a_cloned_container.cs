@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -16,13 +17,13 @@ public class Migrating_from_a_cloned_container : BuildsSharingADomainDatabase
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuildOfVersion0()).Store(1, _stored);
+      ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().Store(1, _stored);
 
       var source = ABuild();
       var clone = ACloneOf(source);
-      _migration = await MigratorOf(clone).MigrateAsync();
-      _readBackByTheClone = StoreOf(clone).Read<Receipt>(1);
-      _readBackByTheSource = StoreOf(source).Read<Receipt>(1);
+      _migration = await clone.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
+      _readBackByTheClone = clone.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1);
+      _readBackByTheSource = source.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1);
    }
 
    [EachSqlLayerTheory] public void the_clones_migrator_rewrote_the_stored_value() => _migration!.RewrittenValueCount.Must().Be(1L);

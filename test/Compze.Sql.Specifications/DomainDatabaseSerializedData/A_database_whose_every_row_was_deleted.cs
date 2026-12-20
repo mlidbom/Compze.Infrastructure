@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -14,13 +15,13 @@ public class A_database_whose_every_row_was_deleted : BuildsSharingADomainDataba
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuild()).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
+      ABuild().RootResolver.Resolve<TheSpecificationsStore>().Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
       await DeleteEveryRowAsync();
 
-      var aLaterBuild = ABuild(version: 2);
-      StoreOf(aLaterBuild).Store(2, _stored);
-      _readBack = StoreOf(aLaterBuild).Read<Receipt>(2);
-      _versions = await MigratorOf(ABuild(version: 2)).GetDatabaseVersionsAsync();
+      var laterStore = ABuild(version: 2).RootResolver.Resolve<TheSpecificationsStore>();
+      laterStore.Store(2, _stored);
+      _readBack = laterStore.Read<Receipt>(2);
+      _versions = await ABuild(version: 2).RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
    }
 
    [EachSqlLayerTheory] public void a_container_of_a_later_build_stores_in_it_and_reads_back_what_it_stored() => _readBack.Must().Be(_stored);

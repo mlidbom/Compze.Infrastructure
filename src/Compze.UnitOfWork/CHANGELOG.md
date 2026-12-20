@@ -4,6 +4,10 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
+
 ## 0.78.0-alpha
 
 - **Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure)** from this version on, with no

@@ -16,7 +16,7 @@ public class When_SqlClient_is_writing_a_command_that_has_not_been_sent
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("The first-packet flush is specific to SqlClient.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_is_writing_a_command_that_has_not_been_sent));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       await pool.ExecuteNonQueryAsync("DROP TYPE IF EXISTS dbo.CancellationRows; CREATE TYPE dbo.CancellationRows AS TABLE (Value int)");
       using var cancellation = new CancellationTokenSource();
 
@@ -52,7 +52,7 @@ public class When_SqlClient_is_writing_a_command_that_has_not_been_sent
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("The first-packet flush is specific to SqlClient.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_is_writing_a_command_that_has_not_been_sent));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       var unrelated = new InvalidOperationException("The caller's own invalid operation.");
       var sending = pool.UseCommandAsync<int>(async _ =>

@@ -1,4 +1,6 @@
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 
 namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
@@ -13,14 +15,14 @@ public class A_migration_while_a_store_is_in_use : BuildsSharingADomainDatabase
 
    public override async ValueTask InitializeAsync()
    {
-      var version0 = ABuildOfVersion0();
-      StoreOf(version0).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
-      _jsonBefore = StoreOf(version0).JsonOf(1);
+      var originalStore = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>();
+      originalStore.Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
+      _jsonBefore = originalStore.JsonOf(1);
 
-      await using(StoreOf(version0).HoldItsLock())
-         _failure = await RefusalOfAsync(() => MigratorOf(ABuild()).MigrateAsync());
+      await using(originalStore.HoldItsLock())
+         _failure = await RefusalOfAsync(() => ABuild().RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
 
-      _jsonAfter = StoreOf(ABuildOfVersion0()).JsonOf(1);
+      _jsonAfter = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().JsonOf(1);
    }
 
    [EachSqlLayerTheory] public void the_migration_fails() => _failure.Must().NotBeNull();

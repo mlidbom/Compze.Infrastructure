@@ -1,4 +1,6 @@
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 
 namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
@@ -10,8 +12,8 @@ public class A_database_below_the_builds_minimum_supported_version : BuildsShari
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuild()).Store(1, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
-      _refusal = await RefusalOfAsync(() => MigratorOf(ABuild(version: 3, minimumSupportedVersion: 2)).MigrateAsync());
+      ABuild().RootResolver.Resolve<TheSpecificationsStore>().Store(1, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
+      _refusal = await RefusalOfAsync(() => ABuild(version: 3, minimumSupportedVersion: 2).RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
    }
 
    [EachSqlLayerTheory] public void the_migrator_refuses_it() => _refusal.Must().NotBeNull();

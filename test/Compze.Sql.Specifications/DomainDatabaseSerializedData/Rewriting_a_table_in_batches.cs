@@ -2,6 +2,7 @@ using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 using Compze.Internals.Sql.SerializedData;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 using Compze.TypeIdentifiers;
 
@@ -21,11 +22,11 @@ public class Rewriting_a_table_in_batches : BuildsSharingADomainDatabase
       StoreAFullBatch().Store(1, _next);
       var build = ABuild();
 
-      var result = await MigratorOf(build).MigrateAsync();
+      var result = await build.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
 
       BatchReadsOf(build).Must().SequenceEqual([(null, BatchSize), (0, BatchSize)]);
       result.RewrittenValueCount.Must().Be(BatchSize + 1L);
-      var store = StoreOf(build);
+      var store = build.RootResolver.Resolve<TheSpecificationsStore>();
       store.Read<Receipt>(0).Must().Be(_first);
       store.Read<Receipt>(1).Must().Be(_next);
       (await StoredJsonInIdOrderAsync()).Must().SequenceEqual(Enumerable.Repeat(store.JsonOf(0), BatchSize).Append(store.JsonOf(1)));
@@ -34,14 +35,14 @@ public class Rewriting_a_table_in_batches : BuildsSharingADomainDatabase
    [EachSqlLayerTheory]
    public async Task for_an_empty_table_it_reads_once_and_rewrites_nothing()
    {
-      StoreOf(ABuild()).Ids();
+      ABuild().RootResolver.Resolve<TheSpecificationsStore>().Ids();
       var build = ABuild(version: 2);
 
-      var result = await MigratorOf(build).MigrateAsync();
+      var result = await build.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
 
       BatchReadsOf(build).Must().SequenceEqual([(null, BatchSize)]);
       result.RewrittenValueCount.Must().Be(0L);
-      StoreOf(build).Ids().Must().BeEmpty();
+      build.RootResolver.Resolve<TheSpecificationsStore>().Ids().Must().BeEmpty();
    }
 
    [EachSqlLayerTheory]
@@ -50,11 +51,11 @@ public class Rewriting_a_table_in_batches : BuildsSharingADomainDatabase
       StoreAFullBatch().StoreCopies(firstId: 1, count: BatchSize, _next);
       var build = ABuild();
 
-      var result = await MigratorOf(build).MigrateAsync();
+      var result = await build.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
 
       BatchReadsOf(build).Must().SequenceEqual([(null, BatchSize), (0, BatchSize), (BatchSize, BatchSize)]);
       result.RewrittenValueCount.Must().Be(2L * BatchSize);
-      StoreOf(build).Read<Receipt>(BatchSize).Must().Be(_next);
+      build.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(BatchSize).Must().Be(_next);
    }
 
    [EachSqlLayerTheory]
@@ -64,10 +65,10 @@ public class Rewriting_a_table_in_batches : BuildsSharingADomainDatabase
       store.Store(1, _next);
       var original = store.JsonOf(1);
       var build = ABuild();
-      var typeId = build.Resolve<ITypeMap>().GetId(typeof(Abbreviation)).CanonicalString;
+      var typeId = build.RootResolver.Resolve<ITypeMap>().GetId(typeof(Abbreviation)).CanonicalString;
       store.StoreJson(2, typeId, """{"Text":"Migration"}""");
 
-      var failure = await RefusalOfAsync(() => MigratorOf(build).MigrateAsync());
+      var failure = await RefusalOfAsync(() => build.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
 
       failure!.Message.Must().Contain("the value 2");
       var rows = await StoredJsonInIdOrderAsync();
@@ -77,11 +78,11 @@ public class Rewriting_a_table_in_batches : BuildsSharingADomainDatabase
 
    TheSpecificationsStore StoreAFullBatch()
    {
-      var store = StoreOf(ABuildOfVersion0());
+      var store = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>();
       store.StoreCopies(firstId: 1 - BatchSize, count: BatchSize, _first);
       return store;
    }
 
    static IReadOnlyList<(int? After, int Size)> BatchReadsOf(IDependencyInjectionContainer build) =>
-      build.Resolve<IComponentSet<ISerializedDataStoreMigrator>>().OfType<TheSpecificationsStoresMigrator>().Single().BatchReads;
+      build.RootResolver.Resolve<IComponentSet<ISerializedDataStoreMigrator>>().OfType<TheSpecificationsStoresMigrator>().Single().BatchReads;
 }

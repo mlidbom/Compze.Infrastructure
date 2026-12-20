@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -17,10 +18,10 @@ public class A_new_database : BuildsSharingADomainDatabase
 
    public override async ValueTask InitializeAsync()
    {
-      var build = ABuild();
-      StoreOf(build).Store(1, _stored);
-      _readBack = StoreOf(build).Read<Receipt>(1);
-      _versions = await MigratorOf(ABuild()).GetDatabaseVersionsAsync();
+      var store = ABuild().RootResolver.Resolve<TheSpecificationsStore>();
+      store.Store(1, _stored);
+      _readBack = store.Read<Receipt>(1);
+      _versions = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
    }
 
    [EachSqlLayerTheory] public void a_container_of_a_build_stores_in_it_and_reads_back_what_it_stored() => _readBack.Must().Be(_stored);

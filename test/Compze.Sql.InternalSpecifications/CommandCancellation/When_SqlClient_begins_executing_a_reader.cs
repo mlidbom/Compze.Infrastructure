@@ -17,7 +17,7 @@ public class When_SqlClient_begins_executing_a_reader
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_begins_executing_a_reader));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
       var reading = pool.UseCommandAsync(command => Task.Run(async () =>
@@ -38,7 +38,7 @@ public class When_SqlClient_begins_executing_a_reader
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_begins_executing_a_reader));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       var reading = pool.UseCommandAsync(async command =>
       {
@@ -59,7 +59,7 @@ public class When_SqlClient_begins_executing_a_reader
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_begins_executing_a_reader));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       var reading = pool.UseCommandAsync(async command =>
       {
@@ -80,7 +80,7 @@ public class When_SqlClient_begins_executing_a_reader
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.Named(nameof(When_SqlClient_begins_executing_a_reader));
-      var pool = database.Container.Resolve<IMsSqlConnectionPool>();
+      var pool = database.Container.RootResolver.Resolve<IMsSqlConnectionPool>();
       using var cancellation = new CancellationTokenSource();
       var reading = pool.UseCommandAsync(async command =>
       {

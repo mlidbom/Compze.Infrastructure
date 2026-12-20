@@ -15,7 +15,7 @@ public class When_SqlClient_begins_executing_a_process_locks_take
       if(EachSqlLayerTheoryAttribute.SqlLayer != SqlLayer.MsSql) Assert.Skip("This specification interrupts SqlClient's BeginExecute event.");
 
       await using var database = DomainDatabaseOnTheCurrentSqlLayer.WithItsProcessLocksNamed(nameof(When_SqlClient_begins_executing_a_process_locks_take));
-      var locks = database.Container.Resolve<IDatabaseProcessLocks>();
+      var locks = database.Container.RootResolver.Resolve<IDatabaseProcessLocks>();
       const string lockName = "The lock";
       await CreateTheHolderTableByTakingTheLockOnce();
       var databaseName = await database.NameOnTheServerAsync();

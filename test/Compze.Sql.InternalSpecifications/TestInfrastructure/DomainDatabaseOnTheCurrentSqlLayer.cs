@@ -73,7 +73,7 @@ sealed class DomainDatabaseOnTheCurrentSqlLayer : IAsyncDisposable
    internal IDependencyInjectionContainer Container { get; }
 
    ///<summary>The database the container's test database pool holds for it, as the pool gives it.</summary>
-   internal IReservedDatabase ReservedDatabase => Container.Resolve<IDbPool>().DatabaseFor(_databaseName);
+   internal IReservedDatabase ReservedDatabase => Container.RootResolver.Resolve<IDbPool>().DatabaseFor(_databaseName);
 
    ///<summary>The name the database server knows the database by: the name of the database that the test database pool holds for it.</summary>
    internal async Task<string> NameOnTheServerAsync()
@@ -86,9 +86,9 @@ sealed class DomainDatabaseOnTheCurrentSqlLayer : IAsyncDisposable
    internal int ExecuteNonQuery(string commandText) =>
       EachSqlLayerTheoryAttribute.SqlLayer switch
       {
-         SqlLayer.MsSql => Container.Resolve<IMsSqlConnectionPool>().ExecuteNonQuery(commandText),
-         SqlLayer.MySql => Container.Resolve<IMySqlConnectionPool>().ExecuteNonQuery(commandText),
-         SqlLayer.PgSql => Container.Resolve<IPgSqlConnectionPool>().ExecuteNonQuery(commandText),
+         SqlLayer.MsSql => Container.RootResolver.Resolve<IMsSqlConnectionPool>().ExecuteNonQuery(commandText),
+         SqlLayer.MySql => Container.RootResolver.Resolve<IMySqlConnectionPool>().ExecuteNonQuery(commandText),
+         SqlLayer.PgSql => Container.RootResolver.Resolve<IPgSqlConnectionPool>().ExecuteNonQuery(commandText),
          _              => throw new UnreachableException($"{EachSqlLayerTheoryAttribute.SqlLayer} is not a {nameof(SqlLayer)}.")
       };
 
@@ -96,9 +96,9 @@ sealed class DomainDatabaseOnTheCurrentSqlLayer : IAsyncDisposable
    internal object? ExecuteScalar(string commandText) =>
       EachSqlLayerTheoryAttribute.SqlLayer switch
       {
-         SqlLayer.MsSql => Container.Resolve<IMsSqlConnectionPool>().ExecuteScalar(commandText),
-         SqlLayer.MySql => Container.Resolve<IMySqlConnectionPool>().ExecuteScalar(commandText),
-         SqlLayer.PgSql => Container.Resolve<IPgSqlConnectionPool>().ExecuteScalar(commandText),
+         SqlLayer.MsSql => Container.RootResolver.Resolve<IMsSqlConnectionPool>().ExecuteScalar(commandText),
+         SqlLayer.MySql => Container.RootResolver.Resolve<IMySqlConnectionPool>().ExecuteScalar(commandText),
+         SqlLayer.PgSql => Container.RootResolver.Resolve<IPgSqlConnectionPool>().ExecuteScalar(commandText),
          _              => throw new UnreachableException($"{EachSqlLayerTheoryAttribute.SqlLayer} is not a {nameof(SqlLayer)}.")
       };
 

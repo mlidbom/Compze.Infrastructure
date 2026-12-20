@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -19,20 +20,20 @@ public class Migrating_a_database_with_data_stored_at_version_0 : BuildsSharingA
 
    public override async ValueTask InitializeAsync()
    {
-      var version0 = ABuildOfVersion0();
-      StoreOf(version0).Store(1, _stored);
-      StoreOf(version0).Store(2, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
-      _jsonAtVersion0 = StoreOf(version0).JsonOf(1);
+      var originalStore = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>();
+      originalStore.Store(1, _stored);
+      originalStore.Store(2, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
+      _jsonAtVersion0 = originalStore.JsonOf(1);
 
       var theMigratingBuild = ABuild();
-      _migration = await MigratorOf(theMigratingBuild).MigrateAsync();
-      _readBackByTheMigratingContainer = StoreOf(theMigratingBuild).Read<Receipt>(1);
+      _migration = await theMigratingBuild.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
+      _readBackByTheMigratingContainer = theMigratingBuild.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1);
 
-      var version1 = ABuild();
-      _jsonAfterTheMigration = StoreOf(version1).JsonOf(1);
-      _readBack = StoreOf(version1).Read<Receipt>(1);
-      _versions = await MigratorOf(ABuild()).GetDatabaseVersionsAsync();
-      _secondMigration = await MigratorOf(ABuild()).MigrateAsync();
+      var migratedStore = ABuild().RootResolver.Resolve<TheSpecificationsStore>();
+      _jsonAfterTheMigration = migratedStore.JsonOf(1);
+      _readBack = migratedStore.Read<Receipt>(1);
+      _versions = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
+      _secondMigration = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync();
    }
 
    [EachSqlLayerTheory] public void the_values_were_stored_under_the_names_of_version_0() => _jsonAtVersion0.Must().Contain("\"Offer\"");

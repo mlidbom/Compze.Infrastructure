@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
+
 ## 0.80.1-alpha
 
 - Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.40.0-alpha. Update direct references to the DbPool packages

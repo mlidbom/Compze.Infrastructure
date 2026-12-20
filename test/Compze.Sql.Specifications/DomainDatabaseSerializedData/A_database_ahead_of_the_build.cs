@@ -1,4 +1,6 @@
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 
 namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
@@ -11,9 +13,9 @@ public class A_database_ahead_of_the_build : BuildsSharingADomainDatabase
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuild(version: 2)).Store(1, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
-      _containersRefusal = RefusalOf(() => StoreOf(ABuild()).Read<Receipt>(1));
-      _migratorsRefusal = await RefusalOfAsync(() => MigratorOf(ABuild()).MigrateAsync());
+      ABuild(version: 2).RootResolver.Resolve<TheSpecificationsStore>().Store(1, new Receipt(Guid.NewGuid(), accepted: true, refusalReason: null));
+      _containersRefusal = RefusalOf(() => ABuild().RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1));
+      _migratorsRefusal = await RefusalOfAsync(() => ABuild().RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
    }
 
    [EachSqlLayerTheory] public void a_container_of_the_build_refuses_it() => _containersRefusal.Must().NotBeNull();

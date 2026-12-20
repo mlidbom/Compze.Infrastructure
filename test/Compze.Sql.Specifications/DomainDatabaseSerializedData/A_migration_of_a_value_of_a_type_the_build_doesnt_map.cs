@@ -1,4 +1,6 @@
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 
 namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
@@ -13,14 +15,14 @@ public class A_migration_of_a_value_of_a_type_the_build_doesnt_map : BuildsShari
 
    public override async ValueTask InitializeAsync()
    {
-      var version0 = ABuildOfVersion0();
-      StoreOf(version0).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
-      StoreOf(version0).StoreJson(2, _unmappedTypeId, "{}");
-      _jsonBefore = StoreOf(version0).JsonOf(1);
+      var originalStore = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>();
+      originalStore.Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
+      originalStore.StoreJson(2, _unmappedTypeId, "{}");
+      _jsonBefore = originalStore.JsonOf(1);
 
-      _failure = await RefusalOfAsync(() => MigratorOf(ABuild()).MigrateAsync());
+      _failure = await RefusalOfAsync(() => ABuild().RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
 
-      _jsonAfter = StoreOf(ABuildOfVersion0()).JsonOf(1);
+      _jsonAfter = ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().JsonOf(1);
    }
 
    [EachSqlLayerTheory] public void the_migration_fails() => _failure.Must().NotBeNull();

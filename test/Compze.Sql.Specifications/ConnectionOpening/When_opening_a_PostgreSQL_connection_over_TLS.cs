@@ -35,7 +35,7 @@ public class When_opening_a_PostgreSQL_connection_over_TLS : IAsyncLifetime
       var builder = new MicrosoftContainerBuilder();
       builder.Registrar.PgSqlDomainDatabase("Test", settings.ConnectionString);
       _container = builder.Build();
-      var pool = _container.Resolve<IPgSqlConnectionPool>();
+      var pool = _container.RootResolver.Resolve<IPgSqlConnectionPool>();
       _opening = pool.UseConnectionAsync(_ => Task.FromResult(true), _cancellation.Token);
    }
 

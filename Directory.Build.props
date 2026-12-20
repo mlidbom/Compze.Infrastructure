@@ -6,9 +6,8 @@
     <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
-  <!-- The versions this repository takes of the other Compze fprojs' packages: the versions Compze released these packages with
-       last, 0.75.0-alpha. A package requires each at a minimum, the version named here. Each project's PackageReference names
-       its version by one of these properties, so that a new release is taken in one place. -->
+  <!-- Minimum versions of the other Compze fprojs' packages. Each csproj uses these properties in its PackageReference
+       items so that we can raise a dependency's minimum in one place. -->
   <PropertyGroup>
     <!-- mlidbom/Compze.Utilities -->
     <CompzeContractsVersion>0.8.0</CompzeContractsVersion>
@@ -20,9 +19,8 @@
     <!-- mlidbom/Compze.Threading -->
     <CompzeThreadingVersion>0.30.0</CompzeThreadingVersion>
     <CompzeThreadingTestingVersion>0.29.0-alpha</CompzeThreadingTestingVersion>
-    <!-- mlidbom/Compze.DependencyInjection: one version for all its packages. 0.70.0-alpha at the least, which Compze's last
-         release of Compze.UnitOfWork, 0.77.0-alpha, required. -->
-    <CompzeDependencyInjectionVersion>0.70.0-alpha</CompzeDependencyInjectionVersion>
+    <!-- mlidbom/Compze.DependencyInjection: one version for all its packages. -->
+    <CompzeDependencyInjectionVersion>0.71.0-alpha</CompzeDependencyInjectionVersion>
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->
     <CompzeTypeIdentifiersVersion>0.72.0-alpha</CompzeTypeIdentifiersVersion>
     <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->

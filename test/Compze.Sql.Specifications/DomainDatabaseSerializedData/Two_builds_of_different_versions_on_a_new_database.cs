@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -13,9 +14,9 @@ public class Two_builds_of_different_versions_on_a_new_database : BuildsSharingA
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuild()).Ids();
-      _refusalOfTheLaterBuild = RefusalOf(() => StoreOf(ABuild(version: 2)).Ids());
-      _versions = await MigratorOf(ABuild()).GetDatabaseVersionsAsync();
+      ABuild().RootResolver.Resolve<TheSpecificationsStore>().Ids();
+      _refusalOfTheLaterBuild = RefusalOf(() => ABuild(version: 2).RootResolver.Resolve<TheSpecificationsStore>().Ids());
+      _versions = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
    }
 
    [EachSqlLayerTheory] public void the_later_build_refuses_the_database() => _refusalOfTheLaterBuild.Must().NotBeNull();

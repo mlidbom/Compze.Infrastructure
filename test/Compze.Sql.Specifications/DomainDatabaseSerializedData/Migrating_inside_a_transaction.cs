@@ -1,5 +1,7 @@
 using System.Transactions;
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 
 namespace Compze.Sql.Specifications.DomainDatabaseSerializedData;
@@ -11,8 +13,8 @@ public class Migrating_inside_a_transaction : BuildsSharingADomainDatabase
 
    public override async ValueTask InitializeAsync()
    {
-      StoreOf(ABuildOfVersion0()).Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
-      var migrator = MigratorOf(ABuild());
+      ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().Store(1, new Receipt(Guid.NewGuid(), accepted: false, refusalReason: "Too late"));
+      var migrator = ABuild().RootResolver.Resolve<ISerializedDataMigrator>();
       using var callersTransaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
       _refusal = await RefusalOfAsync(() => migrator.MigrateAsync());
    }

@@ -62,9 +62,9 @@ public class Inside_a_transaction_Compze_opens_on_a_connection_from_the_sql_laye
    string? TheIsolationLevelTheServerReportsForTheTransaction() =>
       ReadCommittedTransaction.Run(() => (string?)(EachSqlLayerTheoryAttribute.SqlLayer switch
       {
-         SqlLayer.MsSql => _database.Container.Resolve<IMsSqlConnectionPool>().ExecuteScalar(MsSqlTheSessionsIsolationLevel),
-         SqlLayer.MySql => _database.Container.Resolve<IMySqlConnectionPool>().ExecuteScalar(MySqlTheActiveTransactionsIsolationLevel),
-         SqlLayer.PgSql => _database.Container.Resolve<IPgSqlConnectionPool>().ExecuteScalar(PgSqlTheTransactionsIsolationLevel),
+         SqlLayer.MsSql => _database.Container.RootResolver.Resolve<IMsSqlConnectionPool>().ExecuteScalar(MsSqlTheSessionsIsolationLevel),
+         SqlLayer.MySql => _database.Container.RootResolver.Resolve<IMySqlConnectionPool>().ExecuteScalar(MySqlTheActiveTransactionsIsolationLevel),
+         SqlLayer.PgSql => _database.Container.RootResolver.Resolve<IPgSqlConnectionPool>().ExecuteScalar(PgSqlTheTransactionsIsolationLevel),
          _ => throw new UnreachableException($"{EachSqlLayerTheoryAttribute.SqlLayer} is not a {nameof(SqlLayer)}.")
       }));
 }

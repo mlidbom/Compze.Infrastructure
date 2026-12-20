@@ -4,6 +4,10 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
+
 ## 0.80.1-alpha
 
 - Requires Compze.DbPool 0.40.0-alpha. Update any direct DbPool references together. A PostgreSQL test connection

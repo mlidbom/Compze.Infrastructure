@@ -4,6 +4,10 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
+
 ## 0.80.1-alpha
 
 - If you cancel the opening of a migration connection, `ISerializedDataMigrator.GetDatabaseVersionsAsync` and

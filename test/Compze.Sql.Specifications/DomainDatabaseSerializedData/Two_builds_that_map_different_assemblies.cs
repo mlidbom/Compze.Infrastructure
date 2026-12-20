@@ -1,3 +1,4 @@
+using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
 using Compze.Must;
 using Compze.Sql.Specifications.TestInfrastructure;
@@ -19,17 +20,17 @@ public class Two_builds_that_map_different_assemblies : BuildsSharingADomainData
 
    public override ValueTask InitializeAsync()
    {
-      var first = ABuild();
-      var second = TheSecondBuild();
-      StoreOf(first).Ids();
-      StoreOf(second).Ids();
-      StoreOf(first).Store(1, _storedByTheFirst);
-      StoreOf(second).Store(2, "stored by the second build");
+      var firstStore = ABuild().RootResolver.Resolve<TheSpecificationsStore>();
+      var secondStore = TheSecondBuild().RootResolver.Resolve<TheSpecificationsStore>();
+      firstStore.Ids();
+      secondStore.Ids();
+      firstStore.Store(1, _storedByTheFirst);
+      secondStore.Store(2, "stored by the second build");
 
       var firstRestarted = ABuild();
       var secondRestarted = TheSecondBuild();
-      _failureOfTheFirstRestarted = RefusalOf(() => _readBackByTheFirst = StoreOf(firstRestarted).Read<Receipt>(1));
-      _failureOfTheSecondRestarted = RefusalOf(() => _readBackByTheSecond = StoreOf(secondRestarted).Read<string>(2));
+      _failureOfTheFirstRestarted = RefusalOf(() => _readBackByTheFirst = firstRestarted.RootResolver.Resolve<TheSpecificationsStore>().Read<Receipt>(1));
+      _failureOfTheSecondRestarted = RefusalOf(() => _readBackByTheSecond = secondRestarted.RootResolver.Resolve<TheSpecificationsStore>().Read<string>(2));
       return ValueTask.CompletedTask;
 
       IDependencyInjectionContainer TheSecondBuild() =>

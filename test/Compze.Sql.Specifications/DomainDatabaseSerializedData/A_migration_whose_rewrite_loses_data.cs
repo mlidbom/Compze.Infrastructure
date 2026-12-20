@@ -1,4 +1,6 @@
+using Compze.DependencyInjection;
 using Compze.Must;
+using Compze.SerializedData;
 using Compze.Sql.Specifications.TestInfrastructure;
 using Compze.TypeIdentifiers;
 
@@ -17,15 +19,15 @@ public class A_migration_whose_rewrite_loses_data : BuildsSharingADomainDatabase
    public override async ValueTask InitializeAsync()
    {
       var typeIdOfAnAbbreviation = new TypeMapBuilder().MapTypesFromAssemblyContaining<Abbreviation>().Build().GetId(typeof(Abbreviation)).CanonicalString;
-      StoreOf(ABuildOfVersion0()).StoreJson(1, typeIdOfAnAbbreviation, """{"Text":"Migration"}""");
+      ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().StoreJson(1, typeIdOfAnAbbreviation, """{"Text":"Migration"}""");
 
       var theMigratingBuild = ABuild();
-      _failure = await RefusalOfAsync(() => MigratorOf(theMigratingBuild).MigrateAsync());
-      _refusalOfTheMigratingContainer = RefusalOf(() => StoreOf(theMigratingBuild).JsonOf(1));
+      _failure = await RefusalOfAsync(() => theMigratingBuild.RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
+      _refusalOfTheMigratingContainer = RefusalOf(() => theMigratingBuild.RootResolver.Resolve<TheSpecificationsStore>().JsonOf(1));
 
-      _refusalOfAContainerOfVersion1 = RefusalOf(() => StoreOf(ABuild()).JsonOf(1));
-      _refusalOfAContainerOfVersion0 = RefusalOf(() => StoreOf(ABuildOfVersion0()).JsonOf(1));
-      _refusalOfAnotherMigration = await RefusalOfAsync(() => MigratorOf(ABuild()).MigrateAsync());
+      _refusalOfAContainerOfVersion1 = RefusalOf(() => ABuild().RootResolver.Resolve<TheSpecificationsStore>().JsonOf(1));
+      _refusalOfAContainerOfVersion0 = RefusalOf(() => ABuildOfVersion0().RootResolver.Resolve<TheSpecificationsStore>().JsonOf(1));
+      _refusalOfAnotherMigration = await RefusalOfAsync(() => ABuild().RootResolver.Resolve<ISerializedDataMigrator>().MigrateAsync());
    }
 
    [EachSqlLayerTheory] public void the_migration_fails() => _failure.Must().NotBeNull();
