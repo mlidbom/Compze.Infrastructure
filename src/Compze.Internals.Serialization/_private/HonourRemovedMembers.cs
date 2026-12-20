@@ -16,7 +16,7 @@ static class HonourRemovedMembers
 
       foreach(var name in RemovedMembersAttribute.NamesRemovedFrom(typeInfo.Type))
       {
-         State.Assert(typeInfo.Properties.All(it => it.Name != name || Skips(it)), $"{typeInfo.Type.FullName} names {name} as a removed member, and still has a member of that name.");
+         State.Assert(!StillHasAMemberNamed(typeInfo, name), $"{typeInfo.Type.FullName} names {name} as a removed member, and still has a member of that name.");
          Skip(typeInfo, name);
       }
    }
@@ -24,12 +24,16 @@ static class HonourRemovedMembers
    ///<summary>Skips a stored member of <paramref name="name"/> when reading the type of <paramref name="typeInfo"/>, unless it is skipped already.</summary>
    internal static void Skip(JsonTypeInfo typeInfo, string name)
    {
-      if(typeInfo.Properties.Any(it => it.Name == name && Skips(it))) return;
+      if(SkipsAMemberNamed(typeInfo, name)) return;
       typeInfo.Properties.Add(typeInfo.CreateJsonPropertyInfo(typeof(RemovedMember), name));
    }
 
    ///<summary>Whether <paramref name="property"/> is one that skips a removed member.</summary>
    internal static bool Skips(JsonPropertyInfo property) => property.PropertyType == typeof(RemovedMember);
+
+   static bool StillHasAMemberNamed(JsonTypeInfo typeInfo, string name) => typeInfo.Properties.Any(it => it.Name == name && !Skips(it));
+
+   static bool SkipsAMemberNamed(JsonTypeInfo typeInfo, string name) => typeInfo.Properties.Any(it => it.Name == name && Skips(it));
 
    static class RemovedMember;
 }

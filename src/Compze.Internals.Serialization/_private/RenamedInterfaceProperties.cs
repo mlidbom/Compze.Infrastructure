@@ -18,19 +18,25 @@ sealed class RenamedInterfaceProperties
              : [..type.GetInterfaces()
                       .Where(it => it.GetProperties().Any(IsRenamed))
                       .Select(type.GetInterfaceMap)
-                      .SelectMany(map => map.InterfaceType.GetProperties()
-                                            .Where(IsRenamed)
-                                            .Select(property => (Implementation: ImplementationOf(map, property.GetMethod ?? property.SetMethod), property))
-                                            .Where(it => it.Implementation is not null)
-                                            .Select(it => (it.Implementation!, it.property)))]);
+                      .SelectMany(RenamedPropertiesImplementedIn)]);
 
    ///<summary>The renamed interface properties that <paramref name="member"/> implements.</summary>
    internal IEnumerable<PropertyInfo> ImplementedBy(MemberInfo member) =>
-      member is PropertyInfo property && (property.GetMethod ?? property.SetMethod) is {} accessor
+      member is PropertyInfo property && AccessorOf(property) is {} accessor
          ? _implemented.Where(it => it.Implementation.HasSameMetadataDefinitionAs(accessor)).Select(it => it.InterfaceProperty)
          : [];
 
+   ///<summary>Each renamed property of <paramref name="map"/>'s interface, with the accessor of the type that implements it.</summary>
+   static IEnumerable<(MethodInfo Implementation, PropertyInfo InterfaceProperty)> RenamedPropertiesImplementedIn(InterfaceMapping map)
+   {
+      foreach(var property in map.InterfaceType.GetProperties().Where(IsRenamed))
+         if(ImplementationOf(map, AccessorOf(property)) is {} implementation) yield return (implementation, property);
+   }
+
    static bool IsRenamed(PropertyInfo property) => property.IsDefined(typeof(RenamedFromAttribute), inherit: false);
+
+   ///<summary>The accessor that tells which property implements <paramref name="property"/>: its getter, or its setter where it has none.</summary>
+   static MethodInfo? AccessorOf(PropertyInfo property) => property.GetMethod ?? property.SetMethod;
 
    static MethodInfo? ImplementationOf(InterfaceMapping map, MethodInfo? interfaceAccessor) =>
       interfaceAccessor is not null && Array.IndexOf(map.InterfaceMethods, interfaceAccessor) is var index and >= 0 ? map.TargetMethods[index] : null;

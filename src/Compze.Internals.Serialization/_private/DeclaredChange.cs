@@ -52,15 +52,14 @@ sealed class DeclaredChange : IEquatable<DeclaredChange>
       var assemblyName = Assembly.GetName().Name;
       var declaredVersion = Assembly.GetCustomAttribute<SerializedDataVersionAttribute>()?.Version;
       State.Assert(declaredVersion != null,
-                   () => $"{Declaration} declares a change in version {Version}, and its assembly, {assemblyName}, declares no serialized data version. "
-                       + $"Declare the version of the assembly's latest change: [assembly: SerializedDataVersion({Math.Max(Version, 1)})]");
+                   $"{Declaration} declares a change in version {Version}, and its assembly, {assemblyName}, declares no serialized data version. "
+                 + $"Declare the version of the assembly's latest change: [assembly: SerializedDataVersion({Math.Max(Version, 1)})]");
       State.Assert(Version >= 1,
-                   () => $"{Declaration} declares a change in version {Version}, and a version is 1 or above. "
-                       + $"Declare the version of {assemblyName}'s serialized data that the change was made in.");
+                   $"{Declaration} declares a change in version {Version}, and a version is 1 or above. "
+                 + $"Declare the version of {assemblyName}'s serialized data that the change was made in.");
       State.Assert(Version <= declaredVersion,
-                   () => $"{Declaration} declares a change in version {Version}, above the version that its assembly, {assemblyName}, declares: "
-                       + $"{declaredVersion}. Raise the assembly's version to that of its latest change, [assembly: SerializedDataVersion({Version})], "
-                       + "or correct the declaration's version.");
+                   $"{Declaration} declares a change in version {Version}, above the version that its assembly, {assemblyName}, declares: {declaredVersion}. "
+                 + $"Raise the assembly's version to that of its latest change, [assembly: SerializedDataVersion({Version})], or correct the declaration's version.");
    }
 
    public bool Equals(DeclaredChange? other) => other is not null && Name == other.Name && Version == other.Version && Assembly == other.Assembly;

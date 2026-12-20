@@ -16,15 +16,15 @@ sealed class TypesInStoredJson
    internal const string ItemsPropertyName = "$values";
 
    readonly ITypeMap _typeMap;
-   readonly JsonSerializerOptions _contracts;
-   readonly JsonSerializerOptions _currentContracts;
+   readonly JsonSerializerOptions _contractsAtTheStoredVersions;
+   readonly JsonSerializerOptions _contractsAtTheBuildsVersions;
    readonly bool _skipsUnknownMembers;
 
-   TypesInStoredJson(ITypeMap typeMap, JsonSerializerOptions contracts, bool skipsUnknownMembers)
+   TypesInStoredJson(ITypeMap typeMap, JsonSerializerOptions contractsAtTheStoredVersions, bool skipsUnknownMembers)
    {
       _typeMap = typeMap;
-      _contracts = contracts;
-      _currentContracts = CompzesJsonSerializerOptions.For(typeMap);
+      _contractsAtTheStoredVersions = contractsAtTheStoredVersions;
+      _contractsAtTheBuildsVersions = CompzesJsonSerializerOptions.For(typeMap);
       _skipsUnknownMembers = skipsUnknownMembers;
    }
 
@@ -40,24 +40,30 @@ sealed class TypesInStoredJson
       new(typeMap, CompzesJsonSerializerOptions.SkippingUnknownMembersAt(versions, typeMap), skipsUnknownMembers: true);
 
    ///<summary>How Compze's serializer writes a <paramref name="type"/> at the versions the JSON was stored at: its members, or its items.</summary>
-   internal JsonTypeInfo ContractOf(Type type) => _contracts.GetTypeInfo(type);
+   internal JsonTypeInfo ContractOf(Type type) => _contractsAtTheStoredVersions.GetTypeInfo(type);
 
    ///<summary>Whether the reader skips <paramref name="member"/>, stored in an object of a <paramref name="type"/>, on purpose: a member the<br/>
    /// type declares removed, or, for a reader that skips them, a member the type doesn't have.</summary>
    internal bool SkipsStoredMember(Type type, string member) =>
       KindOf(type) == JsonTypeInfoKind.Object
-   && (StoredPropertyOf(type, member) is {} property
-          ? HonourRemovedMembers.Skips(property)
-          : _skipsUnknownMembers && !ContractOf(type).Properties.Any(it => it.IsExtensionData));
+   && (StoredPropertyOf(type, member) is {} property ? HonourRemovedMembers.Skips(property) : SkipsMembersTheTypeDoesntHave(type));
 
    ///<summary>The name the build serializes <paramref name="member"/>, stored in an object of a <paramref name="type"/>, as now: its current<br/>
    /// name, for a member renamed since the JSON was stored.</summary>
    internal string CurrentNameOf(Type type, string member) =>
-      KindOf(type) == JsonTypeInfoKind.Object && (StoredPropertyOf(type, member)?.AttributeProvider as MemberInfo) is {} clrMember
-         ? _currentContracts.GetTypeInfo(type).Properties.FirstOrDefault(it => (it.AttributeProvider as MemberInfo)?.HasSameMetadataDefinitionAs(clrMember) == true)?.Name ?? member
+      KindOf(type) == JsonTypeInfoKind.Object && StoredPropertyOf(type, member)?.AttributeProvider is MemberInfo declared
+         ? PropertyAtTheBuildsVersionsOf(type, declared)?.Name ?? member
          : member;
 
    JsonPropertyInfo? StoredPropertyOf(Type type, string member) => ContractOf(type).Properties.FirstOrDefault(it => it.Name == member && !it.IsExtensionData);
+
+   ///<summary>The property that the build serializes <paramref name="declared"/>, a member of a <paramref name="type"/>, as.</summary>
+   JsonPropertyInfo? PropertyAtTheBuildsVersionsOf(Type type, MemberInfo declared) =>
+      _contractsAtTheBuildsVersions.GetTypeInfo(type).Properties.FirstOrDefault(it => it.AttributeProvider is MemberInfo member && member.HasSameMetadataDefinitionAs(declared));
+
+   ///<summary>Whether the reader skips a stored member that a <paramref name="type"/> doesn't have: a reader that skips them, of a type that<br/>
+   /// doesn't keep them in its extension data.</summary>
+   bool SkipsMembersTheTypeDoesntHave(Type type) => _skipsUnknownMembers && !ContractOf(type).Properties.Any(it => it.IsExtensionData);
 
    ///<summary>The type of <paramref name="json"/>, a value where a <paramref name="declared"/> is declared: the one its <c>$type</c> resolves to,<br/>
    /// where it has one.</summary>

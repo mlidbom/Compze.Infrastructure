@@ -27,9 +27,6 @@ sealed class HonourSerializedDataDeclarations
       if(typeInfo.Kind != JsonTypeInfoKind.Object || DeclaredChangesOfAType.Of(typeInfo) is not {} changes) return;
 
       changes.RefuseAmbiguousNamesAtEachSupportedVersion();
-      if(_readAt is null) return;
-
-      changes.RefuseAmbiguousNamesAt(_readAt);
-      changes.ApplyAt(typeInfo, _readAt);
+      if(_readAt is not null) changes.ApplyAt(_readAt);
    }
 }

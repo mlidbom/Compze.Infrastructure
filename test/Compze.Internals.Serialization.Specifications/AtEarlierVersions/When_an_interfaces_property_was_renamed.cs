@@ -1,4 +1,5 @@
 using Compze.SerializedData;
+using JetBrains.Annotations;
 using static Compze.Must.MustActions;
 
 namespace Compze.Internals.Serialization.Specifications.AtEarlierVersions;
@@ -7,7 +8,7 @@ namespace Compze.Internals.Serialization.Specifications.AtEarlierVersions;
 /// every class that implements the interface.</summary>
 public class When_an_interfaces_property_was_renamed : SerializerAtVersionsTest
 {
-   public interface IRegistered
+   [UsedImplicitly(ImplicitUseTargetFlags.WithMembers)] public interface IRegistered
    {
       [RenamedFrom("Mail", version: 3)] string Email { get; }
    }
