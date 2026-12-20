@@ -5,7 +5,7 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.1-alpha
 
 - Cancelling an asynchronous open for a process lock or migration now gives you `System.OperationCanceledException` with
   your token even when SqlClient omits it.

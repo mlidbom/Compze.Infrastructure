@@ -4,7 +4,7 @@ All notable changes to Compze.Sql.MySql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.1-alpha
 
 - Requires Compze.DbPool and Compze.DbPool.MySql 0.40.0-alpha. Update direct references to the DbPool packages
   together. The service protocol is unchanged.

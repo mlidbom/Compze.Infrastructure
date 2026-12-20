@@ -4,7 +4,7 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.1-alpha
 
 - Requires Compze.DbPool 0.40.0-alpha. Update any direct DbPool references together. A PostgreSQL test connection
   cancelled during the TLS handshake now reports `System.OperationCanceledException` with the caller's token.

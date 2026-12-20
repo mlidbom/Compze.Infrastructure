@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.1-alpha
 
 - If you cancel the opening of a migration connection, `ISerializedDataMigrator.GetDatabaseVersionsAsync` and
   `ISerializedDataMigrator.MigrateAsync` report `System.OperationCanceledException` with your token, including during

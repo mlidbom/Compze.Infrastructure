@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.MicrosoftSql now, are in Compze.Internals.Sql.Micro
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.1-alpha
+
+- When you cancel a connection open for a process lock or migration, the domain database now reports
+  `System.OperationCanceledException` with your token even when SqlClient omits it.
+
 ## 0.80.0-alpha
 
 - No code changes.
