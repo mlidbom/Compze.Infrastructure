@@ -10,8 +10,10 @@ namespace Compze.SerializedData;
 /// any other database as it first uses it, with a message that says which versions the database and the build are at.</remarks>
 ///<remarks><see cref="ISerializedDataMigrator"/> migrates a database to the build's versions: it reads the stored data as the<br/>
 /// declarations say it was serialized at the database's versions, rewrites it as the types are now, and records the build's versions.<br/>
-/// Nothing else reads the declarations: when a container serializes, they are ignored. They are deleted from the code once every<br/>
-/// database the application uses has been migrated: see <see cref="MinimumSupportedVersion"/>.</remarks>
+/// When a container serializes, valid declarations are ignored, and an invalid one is refused, with a message that says what to correct:<br/>
+/// one whose version is below 1 or above its assembly's, one in an assembly that declares no version, and declarations that would give two<br/>
+/// members of a type one name at a version from <see cref="MinimumSupportedVersion"/> to <see cref="Version"/>. The declarations are<br/>
+/// deleted from the code once every database the application uses has been migrated: see <see cref="MinimumSupportedVersion"/>.</remarks>
 ///<remarks>An assembly that declares no version is at version 0.</remarks>
 [AttributeUsage(AttributeTargets.Assembly)]
 public sealed class SerializedDataVersionAttribute : Attribute

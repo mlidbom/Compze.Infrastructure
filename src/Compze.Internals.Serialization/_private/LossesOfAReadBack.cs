@@ -7,11 +7,13 @@ using System.Text.Json.Serialization.Metadata;
 namespace Compze.Internals.Serialization._private;
 
 ///<summary>What JSON written again, from what was read of stored JSON, has lost of it: each member the stored JSON holds with a value that<br/>
-/// the rewritten JSON doesn't hold with an equal value, nested members and the items of arrays included.</summary>
-///<remarks>No loss: member order and formatting; members stored as null; members only the rewritten JSON holds; and members the type of<br/>
-/// their object names as removed with <see cref="RemovedMembersAttribute"/>, which the reader skips on purpose. Items of arrays are<br/>
-/// compared in order, numbers by their value, and the <c>$type</c>s by the types they resolve to, so that a retired type id and the id of the<br/>
-/// type it is read as are the same.</remarks>
+/// the rewritten JSON doesn't hold with an equal value, nested members and the items of arrays included. The stored JSON is at the<br/>
+/// versions <see cref="TypesInStoredJson"/> reads it at, and the rewritten JSON at the versions the build declares.</summary>
+///<remarks>No loss: member order and formatting; members stored as null; members only the rewritten JSON holds; a member renamed since the<br/>
+/// JSON was stored, which the rewritten JSON holds under its current name; and members the reader skips on purpose: those the type of their<br/>
+/// object declares removed, and, for a reader that skips them, those the type doesn't have. Items of arrays are compared in order, numbers<br/>
+/// by their value, and the <c>$type</c>s by the types they resolve to, so that a retired type id and the id of the type it is read as are<br/>
+/// the same.</remarks>
 sealed class LossesOfAReadBack
 {
    static readonly JsonSerializerOptions ReadableInMessages = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -58,13 +60,12 @@ sealed class LossesOfAReadBack
       if(type != _types.TypeOf(rewrittenObject, declared))
          losses.Add($"{PathOf(path, TypesInStoredJson.TypeIdPropertyName)}: stored as a {type.FullName}, read back as a {_types.TypeOf(rewrittenObject, declared).FullName}");
 
-      var removed = _types.KindOf(type) == JsonTypeInfoKind.Object ? RemovedMembersAttribute.NamesRemovedFrom(type) : new HashSet<string>();
       foreach(var (member, value) in stored)
       {
-         if(value is null || member == TypesInStoredJson.TypeIdPropertyName || removed.Contains(member)) continue;
+         if(value is null || member == TypesInStoredJson.TypeIdPropertyName || _types.SkipsStoredMember(type, member)) continue;
 
          var memberPath = PathOf(path, member);
-         if(!rewrittenObject.TryGetPropertyValue(member, out var rewrittenValue)) losses.Add(Lost(memberPath, value, rewritten: null));
+         if(!rewrittenObject.TryGetPropertyValue(_types.CurrentNameOf(type, member), out var rewrittenValue)) losses.Add(Lost(memberPath, value, rewritten: null));
          else Compare(_types.TypeOfMember(type, member), value, rewrittenValue, memberPath, losses);
       }
    }

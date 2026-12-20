@@ -12,6 +12,11 @@
       <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
       <PackageReference Include="JetBrains.Annotations.Sources" Version="2025.2.4" PrivateAssets="all" />
    </ItemGroup>
+   <!-- Compiles assemblies of their own for the specifications of serializing at earlier versions: types whose assembly declares a
+        serialized data version of its own, or none. -->
+   <ItemGroup>
+      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+   </ItemGroup>
    <ItemGroup>
       <PackageReference Include="Compze.Underscore" Version="$(CompzeUnderscoreVersion)" />
       <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />

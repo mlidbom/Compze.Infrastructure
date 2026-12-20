@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization.Metadata;
 using Compze.Internals.Serialization._private;
+using Compze.SerializedData;
 using Compze.TypeIdentifiers;
 
 namespace Compze.Internals.Serialization;
@@ -14,6 +15,11 @@ namespace Compze.Internals.Serialization;
 /// removed with <see cref="RemovedMembersAttribute"/>.</remarks>
 ///<remarks>What a serializer builds for a type, its contract, is built once for each <see cref="ITypeMap"/> and set of rules, and shared by<br/>
 /// every serializer of them, for as long as the type map is used.</remarks>
+///<remarks><b>Serialized data versions:</b> <see cref="For"/> and <see cref="SkippingUnknownMembers"/> serialize each type as it is now,<br/>
+/// at the versions its build declares with <see cref="SerializedDataVersionAttribute"/>. <see cref="At"/> and<br/>
+/// <see cref="SkippingUnknownMembersAt"/> serialize it as it was at earlier versions, as a migration reads what was stored before a change<br/>
+/// that <see cref="RenamedFromAttribute"/> or <see cref="RemovedMemberAttribute"/> declares. Each of them refuses an invalid declaration as it<br/>
+/// builds a type's contract, with a message that says what to correct.</remarks>
 public interface ICompzeSerializer
 {
    //review-naming: ICompzeSerializer, "Compze's serializer" in the docs. Not a bare ISerializer, which consumers' code is full of.
@@ -28,6 +34,21 @@ public interface ICompzeSerializer
    ///<summary>A serializer of <paramref name="typeMap"/>'s types that skips a stored member the type doesn't have, where <see cref="For"/>'s<br/>
    /// refuses it: for what another process may have written with a newer version of a type, such as a tevent it published.</summary>
    static ICompzeSerializer SkippingUnknownMembers(ITypeMap typeMap) => CompzesSystemTextJsonSerializer.SkippingUnknownMembers(typeMap);
+
+   ///<summary>A serializer of <paramref name="typeMap"/>'s types that reads and writes each type as it was serialized at <paramref name="versions"/>,<br/>
+   /// with <paramref name="rules"/> as <see cref="For"/> takes them: for a migration, which reads what a store holds with it, and for<br/>
+   /// serialization samples, which were stored at the versions of their time.</summary>
+   ///<remarks>At the version that <paramref name="versions"/> gives an assembly, a change declared in a later version of that assembly is not<br/>
+   /// yet made: a member renamed in a later version, with <see cref="RenamedFromAttribute"/>, is read and written as the name it had then, and<br/>
+   /// a stored member removed in a later version, with <see cref="RemovedMemberAttribute"/>, is skipped. A change declared in that version or<br/>
+   /// an earlier one is made, so at the versions the build declares, the serializer serializes as <see cref="For"/>'s does.</remarks>
+   static ICompzeSerializer At(SerializedDataVersions versions, ITypeMap typeMap, params Action<JsonTypeInfo>[] rules) =>
+      CompzesSystemTextJsonSerializer.At(versions, typeMap, rules);
+
+   ///<summary>As <see cref="At"/>, and skips a stored member that the type doesn't have, as <see cref="SkippingUnknownMembers"/>'s does: for<br/>
+   /// the migrator of an endpoint's inbox, which reads a tevent that another endpoint published as the inbox itself reads it.</summary>
+   static ICompzeSerializer SkippingUnknownMembersAt(SerializedDataVersions versions, ITypeMap typeMap) =>
+      CompzesSystemTextJsonSerializer.SkippingUnknownMembersAt(versions, typeMap);
 
    ///<summary>The JSON of <paramref name="value"/>, written as its own type.</summary>
    string Serialize(object value);

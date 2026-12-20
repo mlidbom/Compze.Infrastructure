@@ -1,12 +1,15 @@
+using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
+using Compze.SerializedData;
 using Compze.TypeIdentifiers;
 
 namespace Compze.Internals.Serialization._private;
 
 ///<summary>The .NET type of each value in stored JSON, followed down from the type the whole value is stored as: through each member's<br/>
-/// declared type, each collection's items' type and each <c>$type</c>, as Compze's serializer writes them.</summary>
+/// declared type, each collection's items' type and each <c>$type</c>, as Compze's serializer writes them at the versions the JSON was<br/>
+/// stored at. And what became of each stored member: the name the build serializes it as now, or that the reader skips it.</summary>
 sealed class TypesInStoredJson
 {
    internal const string TypeIdPropertyName = "$type";
@@ -14,15 +17,47 @@ sealed class TypesInStoredJson
 
    readonly ITypeMap _typeMap;
    readonly JsonSerializerOptions _contracts;
+   readonly JsonSerializerOptions _currentContracts;
+   readonly bool _skipsUnknownMembers;
 
-   internal TypesInStoredJson(ITypeMap typeMap)
+   TypesInStoredJson(ITypeMap typeMap, JsonSerializerOptions contracts, bool skipsUnknownMembers)
    {
       _typeMap = typeMap;
-      _contracts = CompzesJsonSerializerOptions.For(typeMap);
+      _contracts = contracts;
+      _currentContracts = CompzesJsonSerializerOptions.For(typeMap);
+      _skipsUnknownMembers = skipsUnknownMembers;
    }
 
-   ///<summary>How Compze's serializer writes a <paramref name="type"/>: its members, or its items.</summary>
+   ///<summary>In JSON stored at the versions the build declares.</summary>
+   internal static TypesInStoredJson AtTheBuildsVersions(ITypeMap typeMap) => new(typeMap, CompzesJsonSerializerOptions.For(typeMap), skipsUnknownMembers: false);
+
+   ///<summary>In JSON stored at <paramref name="versions"/>.</summary>
+   internal static TypesInStoredJson At(SerializedDataVersions versions, ITypeMap typeMap) =>
+      new(typeMap, CompzesJsonSerializerOptions.At(versions, typeMap), skipsUnknownMembers: false);
+
+   ///<summary>In JSON stored at <paramref name="versions"/>, read by a reader that skips a stored member the type doesn't have.</summary>
+   internal static TypesInStoredJson SkippingUnknownMembersAt(SerializedDataVersions versions, ITypeMap typeMap) =>
+      new(typeMap, CompzesJsonSerializerOptions.SkippingUnknownMembersAt(versions, typeMap), skipsUnknownMembers: true);
+
+   ///<summary>How Compze's serializer writes a <paramref name="type"/> at the versions the JSON was stored at: its members, or its items.</summary>
    internal JsonTypeInfo ContractOf(Type type) => _contracts.GetTypeInfo(type);
+
+   ///<summary>Whether the reader skips <paramref name="member"/>, stored in an object of a <paramref name="type"/>, on purpose: a member the<br/>
+   /// type declares removed, or, for a reader that skips them, a member the type doesn't have.</summary>
+   internal bool SkipsStoredMember(Type type, string member) =>
+      KindOf(type) == JsonTypeInfoKind.Object
+   && (StoredPropertyOf(type, member) is {} property
+          ? HonourRemovedMembers.Skips(property)
+          : _skipsUnknownMembers && !ContractOf(type).Properties.Any(it => it.IsExtensionData));
+
+   ///<summary>The name the build serializes <paramref name="member"/>, stored in an object of a <paramref name="type"/>, as now: its current<br/>
+   /// name, for a member renamed since the JSON was stored.</summary>
+   internal string CurrentNameOf(Type type, string member) =>
+      KindOf(type) == JsonTypeInfoKind.Object && (StoredPropertyOf(type, member)?.AttributeProvider as MemberInfo) is {} clrMember
+         ? _currentContracts.GetTypeInfo(type).Properties.FirstOrDefault(it => (it.AttributeProvider as MemberInfo)?.HasSameMetadataDefinitionAs(clrMember) == true)?.Name ?? member
+         : member;
+
+   JsonPropertyInfo? StoredPropertyOf(Type type, string member) => ContractOf(type).Properties.FirstOrDefault(it => it.Name == member && !it.IsExtensionData);
 
    ///<summary>The type of <paramref name="json"/>, a value where a <paramref name="declared"/> is declared: the one its <c>$type</c> resolves to,<br/>
    /// where it has one.</summary>

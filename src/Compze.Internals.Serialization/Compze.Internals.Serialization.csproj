@@ -11,4 +11,7 @@
       <PackageReference Include="Compze.SystemBX" Version="$(CompzeSystemBXVersion)" />
       <PackageReference Include="Compze.Threading" Version="$(CompzeThreadingVersion)" />
    </ItemGroup>
+   <ItemGroup>
+      <ProjectReference Include="..\Compze.SerializedData\Compze.SerializedData.csproj" />
+   </ItemGroup>
 </Project>

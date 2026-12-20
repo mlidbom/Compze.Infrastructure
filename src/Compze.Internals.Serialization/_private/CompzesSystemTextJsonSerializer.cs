@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
+using Compze.SerializedData;
 using Compze.TypeIdentifiers;
 
 namespace Compze.Internals.Serialization._private;
@@ -13,6 +14,12 @@ sealed class CompzesSystemTextJsonSerializer : ICompzeSerializer
 
    internal static CompzesSystemTextJsonSerializer SkippingUnknownMembers(ITypeMap typeMap) =>
       new(CompzesJsonSerializerOptions.SkippingUnknownMembers(typeMap));
+
+   internal static CompzesSystemTextJsonSerializer At(SerializedDataVersions versions, ITypeMap typeMap, Action<JsonTypeInfo>[] rulesOfTheSerializer) =>
+      new(CompzesJsonSerializerOptions.At(versions, typeMap, rulesOfTheSerializer));
+
+   internal static CompzesSystemTextJsonSerializer SkippingUnknownMembersAt(SerializedDataVersions versions, ITypeMap typeMap) =>
+      new(CompzesJsonSerializerOptions.SkippingUnknownMembersAt(versions, typeMap));
 
    ///<summary>A serializer of <paramref name="typeMap"/>'s types, with <paramref name="rulesOfTheSerializer"/>: see <see cref="CompzesJsonSerializerOptions.For"/>.</summary>
    internal CompzesSystemTextJsonSerializer(ITypeMap typeMap, params Action<JsonTypeInfo>[] rulesOfTheSerializer)

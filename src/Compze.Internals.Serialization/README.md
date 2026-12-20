@@ -34,6 +34,12 @@ store's, which leaves out what it keeps in columns of its own: `ICompzeSerialize
 newer version of another process may have written, such as a received tevent, skips the members its type doesn't have:
 `ICompzeSerializer.SkippingUnknownMembers(typeMap)`.
 
+A migration of a domain database, and Compze.Serialization.Testing's samples, read what was stored at earlier serialized
+data versions, as the declarations of [Compze.SerializedData](https://www.nuget.org/packages/Compze.SerializedData/) say:
+`ICompzeSerializer.At(versions, typeMap)` reads a member renamed since by the name it had then, and skips a member removed
+since. `IStoredJson.At(versions, typeMap, …)` compares what was stored with its rewrite at the build's versions. Every
+serializer refuses an invalid declaration as it first meets its type.
+
 ## C# union members
 
 Declare a member or collection item as its C# union type. Compze's serializer writes the active value's canonical `TypeId` in `$type` and serializes the value itself in `$value`. For example, a `Destination(StreetAddress, CollectAtDepot)` has these representations.

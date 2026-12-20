@@ -34,12 +34,13 @@ Compze is a .NET framework for building expressive domains through **Teventive p
   taken, to rewrite the database's stored data at the versions its build declares. `SerializedDataMigrationResult` says what
   it did, and `SerializedDataVersions` holds the versions of a build or a database.
 
-When the application runs, the declarations are ignored: only a migration reads them. Once every database the application
-uses is migrated past a version, the declarations of that version and earlier ones are deleted from the code, and
+When the application runs, valid declarations are ignored: only a migration applies them. An invalid one, such as one
+above its assembly's version, is refused as soon as Compze's serializer meets its type, with a message that says what to
+correct, so that the mistake fails the application's tests and not a migration. Once every database the application uses
+is migrated past a version, the declarations of that version and earlier ones are deleted from the code, and
 `SerializedDataVersionAttribute.MinimumSupportedVersion` is raised to it.
 
-The migration itself comes in later releases of Compze's packages. Until then, nothing reads the declarations, and nothing
-implements `ISerializedDataMigrator`.
+The migration itself comes in later releases of Compze's packages. Until then, nothing implements `ISerializedDataMigrator`.
 
 ## License
 

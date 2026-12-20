@@ -30,10 +30,12 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     of a consumer's types: tevents, tessages, documents and taggregate snapshots. Each component builds its serializer of
     its own on `ICompzeSerializer`, with rules of its own if it needs any, such as the tevent store leaving out what it keeps
     in columns. A polymorphic value's `$type` is its id in the `ITypeMap` of Compze.TypeIdentifiers, so a consumer renames
-    its types freely. `IStoredJson` reads stored JSON for Compze.Serialization.Testing's samples, and
-    `RemovedMembersAttribute` names the members a type no longer has, which Cloyt uses. Compze's components, the tevent
-    store, the document db, the memory image state store and Tessaging's endpoints, use it; Cloyt, Deskmancer and JAStudio
-    get it through them.
+    its types freely. `ICompzeSerializer.At` reads data stored at earlier serialized data versions, as Compze.SerializedData's
+    declarations say, for a migration and the serialization samples. `IStoredJson` reads stored JSON for
+    Compze.Serialization.Testing's samples and a migration's checks, and `RemovedMembersAttribute` names the members a type no
+    longer has, which Cloyt uses until it moves to `RemovedMemberAttribute`. Compze's components, the tevent store, the
+    document db, the memory image state store and Tessaging's endpoints, use it; Cloyt, Deskmancer and JAStudio get it
+    through them. It requires Compze.SerializedData at a minimum.
 - **The SerializedData line:**
   - **Compze.SerializedData:** what an application's own assemblies declare about the data Compze stores of their types:
     `[assembly: SerializedDataVersion(14)]`, and `RenamedFromAttribute` and `RemovedMemberAttribute` with the version each

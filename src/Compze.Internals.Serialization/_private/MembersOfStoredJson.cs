@@ -4,7 +4,8 @@ using System.Text.Json.Serialization.Metadata;
 namespace Compze.Internals.Serialization._private;
 
 ///<summary>Each member stored JSON holds, of the type it is a member of, wherever that type sits: as a member, in a collection, or behind<br/>
-/// an interface. A dictionary's keys are its data, not members.</summary>
+/// an interface. A dictionary's keys are its data, not members. A member renamed since the JSON was stored is listed by its current name,<br/>
+/// at the path of the stored names.</summary>
 sealed class MembersOfStoredJson
 {
    readonly TypesInStoredJson _types;
@@ -49,7 +50,7 @@ sealed class MembersOfStoredJson
          if(member == TypesInStoredJson.TypeIdPropertyName) continue;
 
          var memberType = _types.TypeOfMember(type, member);
-         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, member, Within(path, member), HoldsAValue(memberValue, memberType)));
+         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, _types.CurrentNameOf(type, member), Within(path, member), HoldsAValue(memberValue, memberType)));
          Collect(memberType, memberValue, PathOf(kind, path, member), members);
       }
    }

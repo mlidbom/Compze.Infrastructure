@@ -4,6 +4,27 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Reading data stored at earlier serialized data versions:** `ICompzeSerializer.At(versions, typeMap, rules)` and
+  `ICompzeSerializer.SkippingUnknownMembersAt(versions, typeMap)` read and write each type as it was serialized at
+  `versions`, as Compze.SerializedData's declarations say: a member renamed in a later version, with `RenamedFromAttribute`,
+  as the name it had then, and a stored member removed in a later version, with `RemovedMemberAttribute`, skipped. For a
+  migration of a domain database, and for serialization samples. At the versions the build declares, they serialize as
+  `ICompzeSerializer.For` does.
+- **Every serializer refuses an invalid declaration** as it builds a type's contract, `For` and `SkippingUnknownMembers`
+  included, which otherwise ignore the declarations: one whose version is below 1 or above the version its assembly
+  declares, one in an assembly that declares no `SerializedDataVersionAttribute`, and declarations that would give two
+  members of a type one name at a version from the assembly's `MinimumSupportedVersion` to its version. The message says
+  what to correct, so the mistake fails the first test that touches the type, not a migration.
+- **`IStoredJson.At` and `IStoredJson.SkippingUnknownMembersAt`** compare JSON stored at earlier versions with a rewrite at
+  the build's versions: a renamed member is compared under its current name, and a member removed since is no loss, nor,
+  for the second, a member the type doesn't have. `MembersIn` lists a renamed member by its current name, at the path of
+  the names it is stored under.
+- **`RemovedMembersAttribute` is replaced** by Compze.SerializedData's `RemovedMemberAttribute`, which says the version a
+  member was removed in. It still works as before, and a later release removes it.
+- Requires Compze.SerializedData 0.1.0-alpha, a new dependency.
+
 ## 0.77.0-alpha
 
 - Requires Compze.TypeIdentifiers 0.70.2-alpha (previously 0.70.1-alpha), which grants internal access to

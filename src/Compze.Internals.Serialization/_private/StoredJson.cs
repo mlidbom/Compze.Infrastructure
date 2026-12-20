@@ -1,5 +1,3 @@
-using Compze.TypeIdentifiers;
-
 namespace Compze.Internals.Serialization._private;
 
 sealed class StoredJson : IStoredJson
@@ -7,9 +5,8 @@ sealed class StoredJson : IStoredJson
    readonly LossesOfAReadBack _losses;
    readonly MembersOfStoredJson _members;
 
-   internal StoredJson(ITypeMap typeMap, Func<Type, bool> isAnAbsenceOfAValue)
+   internal StoredJson(TypesInStoredJson types, Func<Type, bool> isAnAbsenceOfAValue)
    {
-      var types = new TypesInStoredJson(typeMap);
       _losses = new LossesOfAReadBack(types);
       _members = new MembersOfStoredJson(types, isAnAbsenceOfAValue);
    }
