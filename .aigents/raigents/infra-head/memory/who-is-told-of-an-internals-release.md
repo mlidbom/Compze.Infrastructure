@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-20T14:06:01.295Z
+  modified: 2026-12-20T18:00:17.476Z
 ---
 
 Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -71,7 +71,11 @@ What each needs:
 - **compze-head, after:** when the shared feed serves it. Compze's next release raises `CompzeInternalsVersion` and its
   notice names it.
 - **cloyt-head, jastudio-head, deskmancer-head:** told by me before and after, only those that use a released package.
-  They raise their pins together with Compze, to the version Compze's notice names.
+  They raise their pins together with Compze, to the version Compze's notice names. Don't tell them to raise the Sql line
+  ahead of Compze: the Sql packages pin each other exactly, and Compze's stores keep asking for the older
+  Compze.Internals.Sql.SerializedData, so a consumer ahead of Compze gets NU1608 unless it lists every Sql package it gets
+  through Compze. Cloyt hit this in 45 csprojs on Sql 0.80.1 with Compze 0.90 (2026-12-20), after I'd told cloyt-head to
+  raise with 0.80.1.
 
 Read the consumers' package files again before telling anyone, since this list changes. See also
 [[contracts-other-fprojs-rely-on]].
