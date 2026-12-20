@@ -14,8 +14,8 @@ Compze.DependencyInjection provides the scope. Both synchronous and asynchronous
 `Abstractions.IScopeFactory`. From a container, start a unit of work with
 `container.ScopeFactory.ExecuteUnitOfWork(...)` or `container.ScopeFactory.ExecuteUnitOfWorkAsync(...)`.
 
-The synchronous runner uses `IScopeFactoryCE.ExecuteInIsolatedScope` to manage the lifetime of the scope.
-Before committing, it calls `IScopeResolverCE.RequireSynchronousDisposeMethodOfAllResolvedComponents` so it can
+The synchronous runner uses `IScopeFactoryMI.ExecuteInIsolatedScope` to manage the lifetime of the scope.
+Before committing, it calls `IScopeResolverMI.RequireSynchronousDisposeMethodOfAllResolvedComponents` so it can
 roll back if a component needs asynchronous disposal.
 
 ## The three execution-context kinds
@@ -118,7 +118,7 @@ execution additionally demands that the scope be paired with the ambient transac
 The Independent* interfaces let code outside any scope request one operation through an ordinary constructor
 dependency. Otherwise the caller has to create the context and resolve the scoped component. For example,
 to run a tuery in an isolated scope, the caller can pass the scoped navigator to its own `RunTuery` method.
-`IScopeFactoryCE.ExecuteInIsolatedScope` passes the scope's `Abstractions.IScopeResolver` to the callback.
+`IScopeFactoryMI.ExecuteInIsolatedScope` passes the scope's `Abstractions.IScopeResolver` to the callback.
 
 ```csharp
 container.ScopeFactory.ExecuteInIsolatedScope(resolver =>
