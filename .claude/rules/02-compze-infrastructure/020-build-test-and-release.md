@@ -42,14 +42,17 @@ build with `-p:CompzeDbPoolService=192.168.0.11:7531`.
 
 Each package belongs to the version line immediately after `Compze.` or `Compze.Internals.` in its package id. For
 example, both Compze.Sql.Testing and Compze.Internals.Sql.Common belong to Sql. The packages of a line release together
-at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Logging, Serialization, Sql,
-TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization and Compze.UnitOfWork last at 0.77.0-alpha,
+at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Logging, Serialization,
+SerializedData, Sql, TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization and Compze.UnitOfWork last at 0.77.0-alpha,
 before they moved here, and their tags came with their history: this repository's first release of each is above the
 last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
 release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `infra-head`
 decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
 waits until Compze is ready to upgrade. Once the shared feed serves the release, `infra-head` tells those heads it
 is available. Its memory keeps track of which fprojs use each package.
+
+Between releases, a change writes what it changes for a consumer under `## Unreleased`, at the top of each changed
+package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version, keeping the notes.
 
 1. **Prepare on the work branch,** after its last merge of main: `C-Prepare-Release -Line <line>`, such as
    `-Line Sql`, raises the line's version, minor by default, `-Patch` for fixes alone, and gives

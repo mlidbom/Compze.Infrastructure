@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <!-- What an application's own assemblies reference to declare changes to their serialized data, so it depends on nothing but
+        the BCL: a dependency here would be one of every assembly that declares a version. -->
+   <PropertyGroup>
+      <Nullable>enable</Nullable>
+      <Description>What an application declares about the data that Compze stores of its types: each assembly's serialized data version, and each member renamed or removed in a version. A migration of a domain database reads the declarations to read what was stored at earlier versions, and rewrites it as the types are now. Nothing else reads them.</Description>
+   </PropertyGroup>
+</Project>

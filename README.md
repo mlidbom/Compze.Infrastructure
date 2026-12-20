@@ -11,6 +11,7 @@ This repository was called Compze.Internals until December 2026; the packages ke
 | Compze.Internals.Logging | `CompzeLogger`, the logging Compze's components write through, to the backend the host chooses. |
 | Compze.Internals.Logging.Serilog | A backend that writes Compze's log through Serilog. |
 | Compze.Internals.Serialization | Compze's serializer, on System.Text.Json, which each Compze component that keeps or sends a consumer's types builds its own serializer on: polymorphism through the type map, so renaming a type is free, and domain types as they are. |
+| Compze.SerializedData | What an application's assemblies declare about the data Compze stores of their types: each assembly's serialized data version, and each member renamed or removed in a version, which a migration of a domain database reads to rewrite what was stored at earlier versions. |
 | Compze.Internals.Sql.Common | The building blocks of Compze's SQL backends: connection pools, commands, schema contributions, process locks and test pools. |
 | Compze.Internals.Sql.MicrosoftSql, .MySql and .PostgreSql | Those building blocks on SQL Server, MySQL and PostgreSQL. |
 | Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |

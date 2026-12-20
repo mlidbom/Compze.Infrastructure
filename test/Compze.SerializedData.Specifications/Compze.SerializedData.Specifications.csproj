@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+      <Nullable>enable</Nullable>
+      <IsPackable>false</IsPackable>
+   </PropertyGroup>
+   <ItemGroup>
+      <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+      <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1">
+         <PrivateAssets>all</PrivateAssets>
+         <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      </PackageReference>
+      <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
+   </ItemGroup>
+   <ItemGroup>
+      <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />
+      <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
+   </ItemGroup>
+   <ItemGroup>
+      <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
+   </ItemGroup>
+</Project>

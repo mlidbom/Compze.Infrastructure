@@ -1,0 +1,46 @@
+# Compze.SerializedData
+
+What an application declares about the data that [Compze](https://github.com/mlidbom/Compze) stores of its types: each
+assembly's serialized data version, and each member renamed or removed in a version. A migration of the application's
+domain database reads the declarations, and rewrites what was stored at earlier versions as the types are now. So a
+stored member can be renamed without keeping its old name for good with `[JsonPropertyName]`.
+
+## What is Compze?
+
+Compze is a .NET framework for building expressive domains through **Teventive programming** and **Typermedia APIs**. [Learn more](https://compze.net/)
+
+## What's in this package?
+
+- **`SerializedDataVersionAttribute`:** an assembly's serialized data version, a number its developers increase with each
+  change that previously stored data doesn't match.
+
+  ```csharp
+  [assembly: SerializedDataVersion(14)]
+  ```
+
+- **`RenamedFromAttribute`:** on a renamed member, the name it was stored as before the version it was renamed in.
+
+  ```csharp
+  [RenamedFrom("WhyRefused", version: 14)] public string? RefusalReason { get; }
+  ```
+
+- **`RemovedMemberAttribute`:** on a type, a member it had before the version it was removed in.
+
+  ```csharp
+  [RemovedMember("Discount", version: 14)] public class OrderSnapshot { … }
+  ```
+
+- **`ISerializedDataMigrator`:** what an application's migration program runs, with the application stopped and a backup
+  taken, to rewrite the database's stored data at the versions its build declares. `SerializedDataMigrationResult` says what
+  it did, and `SerializedDataVersions` holds the versions of a build or a database.
+
+When the application runs, the declarations are ignored: only a migration reads them. Once every database the application
+uses is migrated past a version, the declarations of that version and earlier ones are deleted from the code, and
+`SerializedDataVersionAttribute.MinimumSupportedVersion` is raised to it.
+
+The migration itself comes in later releases of Compze's packages. Until then, nothing reads the declarations, and nothing
+implements `ISerializedDataMigrator`.
+
+## License
+
+Apache-2.0

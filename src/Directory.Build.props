@@ -5,6 +5,7 @@
   <PropertyGroup Label="VersionLines">
     <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.77.0-alpha</CompzeInternalsSerializationVersion>
+    <CompzeInternalsSerializedDataVersion>0.1.0-alpha</CompzeInternalsSerializedDataVersion>
     <CompzeInternalsSqlVersion>0.77.0-alpha</CompzeInternalsSqlVersion>
     <CompzeInternalsTransactionsBXVersion>0.78.0-alpha</CompzeInternalsTransactionsBXVersion>
     <CompzeInternalsUnitOfWorkVersion>0.78.0-alpha</CompzeInternalsUnitOfWorkVersion>
@@ -15,6 +16,7 @@
     <CompzeVersionLine>$(MSBuildProjectName.Replace('Compze.Internals.', 'Compze.').Split('.')[1])</CompzeVersionLine>
     <Version Condition="'$(CompzeVersionLine)' == 'Logging'">$(CompzeInternalsLoggingVersion)</Version>
     <Version Condition="'$(CompzeVersionLine)' == 'Serialization'">$(CompzeInternalsSerializationVersion)</Version>
+    <Version Condition="'$(CompzeVersionLine)' == 'SerializedData'">$(CompzeInternalsSerializedDataVersion)</Version>
     <Version Condition="'$(CompzeVersionLine)' == 'Sql'">$(CompzeInternalsSqlVersion)</Version>
     <Version Condition="'$(CompzeVersionLine)' == 'TransactionsBX'">$(CompzeInternalsTransactionsBXVersion)</Version>
     <Version Condition="'$(CompzeVersionLine)' == 'UnitOfWork'">$(CompzeInternalsUnitOfWorkVersion)</Version>

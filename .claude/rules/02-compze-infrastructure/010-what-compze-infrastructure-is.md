@@ -17,7 +17,7 @@ Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster
 > than Compze's, but what they make public is designed to the library design rules all the same.
 
-## Packages, in five version lines
+## Packages, in six version lines
 
 Each line's packages share one version, in `src/Directory.Build.props`, and are released together (Magnus, 2026-12-19).
 
@@ -34,6 +34,14 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     `RemovedMembersAttribute` names the members a type no longer has, which Cloyt uses. Compze's components, the tevent
     store, the document db, the memory image state store and Tessaging's endpoints, use it; Cloyt, Deskmancer and JAStudio
     get it through them.
+- **The SerializedData line:**
+  - **Compze.SerializedData:** what an application's own assemblies declare about the data Compze stores of their types:
+    `[assembly: SerializedDataVersion(14)]`, and `RenamedFromAttribute` and `RemovedMemberAttribute` with the version each
+    change was made in. A migration of a domain database, run by `ISerializedDataMigrator`, reads what was stored at earlier
+    versions as the declarations say, and rewrites it as the types are now; at run time the declarations are ignored. New
+    on 2026-12-20, by the design of
+    [Automated data-upgrade migrations](cloyt:topic?id=52f340630065403485558b65c688653a). It depends on nothing but the
+    BCL, since every assembly that declares a version references it.
 - **The Sql line:**
   - **Compze.Internals.Sql.Common**, **.MicrosoftSql**, **.MySql** and **.PostgreSql:** the building blocks of Compze's SQL
     backends and the interning backends of Compze.TypeIdentifiers. They share connection pools, commands, schema
@@ -65,6 +73,7 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `src/<package>`: each package, with its README.md (the package's readme on nuget.org) and its CHANGELOG.md.
 - `test/Compze.Internals.Logging.Specifications`: Logging's specifications.
 - `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
+- `test/Compze.SerializedData.Specifications`: the specifications of Compze.SerializedData's `SerializedDataVersions`.
 - `test/Compze.Internals.TransactionsBX.Specifications` and `test/Compze.UnitOfWork.Specifications`: their packages'
   specifications, the unit of work's on both dependency injection containers.
 - `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications, on each sql layer and container that
