@@ -4,6 +4,15 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.83.0-alpha
+
+Requires exactly Compze.Internals.Sql.Common 0.83.0-alpha and at least Compze.DbPool 0.42.0-alpha
+and Compze.DependencyInjection 0.73.0-alpha. Both new and shared reservations now use
+`IDbPool.GetDatabase`. A 0.41.0-alpha DbPool service can still serve these clients.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.82.0-alpha
 
 **Breaking API renames.** Update explicit schema choices and recompile. The pool still creates schemas by default.

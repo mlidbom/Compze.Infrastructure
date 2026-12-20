@@ -3,12 +3,12 @@
   <!-- Each package belongs to the line after Compze. or Compze.Internals. in its id. C-Pack, C-Prepare-Release
        and check_the_release.py read the lines here. The packages of a line share a version and are released together. -->
   <PropertyGroup Label="VersionLines">
-    <CompzeInternalsLoggingVersion>0.75.0-alpha</CompzeInternalsLoggingVersion>
+    <CompzeInternalsLoggingVersion>0.76.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.80.0-alpha</CompzeInternalsSerializationVersion>
-    <CompzeInternalsSerializedDataVersion>0.2.0-alpha</CompzeInternalsSerializedDataVersion>
-    <CompzeInternalsSqlVersion>0.82.0-alpha</CompzeInternalsSqlVersion>
-    <CompzeInternalsTransactionsBXVersion>0.78.0-alpha</CompzeInternalsTransactionsBXVersion>
-    <CompzeInternalsUnitOfWorkVersion>0.80.0-alpha</CompzeInternalsUnitOfWorkVersion>
+    <CompzeInternalsSerializedDataVersion>0.3.0-alpha</CompzeInternalsSerializedDataVersion>
+    <CompzeInternalsSqlVersion>0.83.0-alpha</CompzeInternalsSqlVersion>
+    <CompzeInternalsTransactionsBXVersion>0.79.0-alpha</CompzeInternalsTransactionsBXVersion>
+    <CompzeInternalsUnitOfWorkVersion>0.81.0-alpha</CompzeInternalsUnitOfWorkVersion>
   </PropertyGroup>
   <PropertyGroup>
     <!-- refactor: C-Prepare-Release.ps1 and check_the_release.py repeat this rule for finding a package's version line.

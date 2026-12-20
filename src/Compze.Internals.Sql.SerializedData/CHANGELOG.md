@@ -4,6 +4,15 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.83.0-alpha
+
+Requires exactly Compze.Internals.Sql.Common 0.83.0-alpha and at least Compze.TypeIdentifiers
+0.73.0-alpha, Compze.SerializedData 0.3.0-alpha, Compze.DependencyInjection 0.73.0-alpha and
+Compze.Threading 0.32.0. The stored data format is unchanged.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.82.0-alpha
 
 **Breaking API renames.** Recompile store migrators with Compze.Internals.Serialization 0.80.0-alpha

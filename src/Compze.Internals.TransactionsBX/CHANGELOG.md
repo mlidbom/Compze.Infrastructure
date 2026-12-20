@@ -4,6 +4,14 @@ All notable changes to Compze.Internals.TransactionsBX will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+Requires Compze.Threading 0.32.0 or later. Earlier builds of the asynchronous transaction helpers
+refer to awaitables that 0.32.0 renamed.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.78.0-alpha
 
 - **The first release: Compze's helpers for `System.Transactions`, out of Compze.Internals.SystemBX.** `TransactionScopeBX`,

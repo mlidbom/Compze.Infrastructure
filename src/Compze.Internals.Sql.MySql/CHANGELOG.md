@@ -5,6 +5,14 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.83.0-alpha
+
+Requires exactly Compze.Internals.Sql.Common 0.83.0-alpha, which now requires at least
+Compze.DependencyInjection 0.73.0-alpha and Compze.Threading 0.32.0.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.82.0-alpha
 
 No code changes. Through Compze.Internals.Sql.Common, this release requires Compze.SerializedData 0.2.0-alpha or later.

@@ -4,6 +4,14 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+Requires Compze.Internals.Logging 0.76.0-alpha or later and Compze.Threading 0.32.0 or later.
+The Serilog configuration is unchanged.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

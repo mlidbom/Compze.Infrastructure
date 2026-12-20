@@ -4,6 +4,14 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.76.0-alpha
+
+Requires Compze.Threading 0.32.0 or later. Earlier builds of the asynchronous logging methods
+refer to awaitables that 0.32.0 renamed.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.75.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

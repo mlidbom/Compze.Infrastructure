@@ -4,11 +4,14 @@ All notable changes to Compze.SerializedData will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.3.0-alpha
 
 - **Breaking for named arguments.** When constructing `SerializedData.SerializedDataMigrationResult`,
   change `from:` to `sourceVersions:` and `to:` to `targetVersions:`. Positional calls and compiled callers
   continue to work.
+- Compze.SerializedData still has no package dependencies. If you use Compze's SQL packages,
+  upgrade them to 0.83.0-alpha together with this package, Compze.Threading 0.32.0 and the
+  corresponding Compze release.
 
 ## 0.2.0-alpha
 

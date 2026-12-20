@@ -4,6 +4,15 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.81.0-alpha
+
+Requires at least Compze.DependencyInjection 0.73.0-alpha, Compze.Internals.TransactionsBX 0.79.0-alpha
+and Compze.Threading 0.32.0. If you also use Compze.Internals.UnitOfWork, upgrade it to 0.81.0-alpha
+at the same time.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.80.0-alpha
 
 - The public API of Compze.UnitOfWork is unchanged. If you also use Compze.Internals.UnitOfWork,

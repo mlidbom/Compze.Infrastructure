@@ -5,6 +5,15 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.83.0-alpha
+
+Requires at least Compze.Threading 0.32.0, Compze.DependencyInjection 0.73.0-alpha,
+Compze.Internals.Logging 0.76.0-alpha, Compze.Internals.TransactionsBX 0.79.0-alpha and
+Compze.SerializedData 0.3.0-alpha. The default lock timeout is unchanged.
+
+Upgrade this package and the Compze packages you use together with Compze.Threading 0.32.0.
+Rebuild assemblies that call `ConfigureAwaitBX.caf` because its return types changed.
+
 ## 0.82.0-alpha
 
 - Requires Compze.SerializedData 0.2.0-alpha or later. Its API renames affect callers that read serialized data
