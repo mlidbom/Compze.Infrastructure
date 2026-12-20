@@ -68,8 +68,10 @@ where the ambient transaction has drifted.
 The container cannot resolve `UnitOfWork.IUnitOfWorkResolver`. A scope alone does not establish that a
 transaction is ambient. `UnitOfWork.IScopeFactoryUnitOfWorkRunner` starts the transaction and passes the
 resolver to the work. To participate in a caller's transaction, Compze's frameworks use
-`IUnitOfWorkResolver.InTheAmbientTransaction(scopeResolver)` from Compze.Internals.UnitOfWork.
-`UnitOfWorkResolver.From` verifies that the transaction exists before wrapping the scope's resolver.
+`IUnitOfWorkResolver.JoinAmbientTransaction(scopeResolver)` from Compze.Internals.UnitOfWork.
+`UnitOfWorkResolver.JoinAmbientTransaction` verifies that the transaction exists before wrapping the scope's resolver.
+The caller's transaction gives `UnitOfWorkId.Current` its value even when no runner manages that transaction.
+In that case `IUnitOfWorkResolver.FindManaging(transaction)` returns null.
 The local typermedia navigator checks for a transaction before dispatching an `IStrictlyLocalTommand`,
 and the unit-of-work tevent publisher checks before routing a tevent.
 

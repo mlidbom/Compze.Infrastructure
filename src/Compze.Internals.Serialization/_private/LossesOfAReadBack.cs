@@ -23,7 +23,7 @@ sealed class LossesOfAReadBack
    internal LossesOfAReadBack(TypesInStoredJson types) => _types = types;
 
    ///<summary>A line for each member of <paramref name="stored"/>, JSON of a <paramref name="type"/>, that <paramref name="rewritten"/> lost.</summary>
-   internal IReadOnlyList<string> Between(Type type, string stored, string rewritten)
+   internal IReadOnlyList<string> DescribeLosses(Type type, string stored, string rewritten)
    {
       var losses = new List<string>();
       Compare(type, JsonNode.Parse(stored), JsonNode.Parse(rewritten), path: "", losses);

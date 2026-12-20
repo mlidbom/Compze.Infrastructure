@@ -10,7 +10,7 @@ namespace Compze.Internals.Sql.SerializedData;
 /// <see cref="SerializedDataStoreRegistrar.SerializedDataStore"/>.</remarks>
 public interface ISerializedDataStoreMigrator
 {
-   //review-naming: ISerializedDataStoreMigrator, with StoreName, TakeExclusiveUseAsync, VerifyStoredTypesAreMappedAsync and MigrateAsync.
+   //review-naming: ISerializedDataStoreMigrator and ISerializedDataStoreMigrator.StoreName.
 
    ///<summary>The name that messages identify the store by, such as <c>the tevent store</c>.</summary>
    string StoreName { get; }
@@ -25,9 +25,9 @@ public interface ISerializedDataStoreMigrator
    /// Called for every store before any store rewrites anything.</summary>
    Task VerifyStoredTypesAreMappedAsync(ISerializedDataMigration migration, CancellationToken cancellationToken);
 
-   ///<summary>Rewrites every value that the store has in the database: reads it with a serializer at <see cref="ISerializedDataMigration.From"/>,<br/>
-   /// writes it with the store's own serializer, which serializes at <see cref="ISerializedDataMigration.To"/>, and reports each rewritten<br/>
-   /// value to <see cref="ISerializedDataMigration.VerifyRewrittenValue"/>. Use <see cref="ISerializedDataMigration.RewriteInBatchesAsync{TKey,TRow}"/><br/>
+   ///<summary>Reads every stored value at <see cref="ISerializedDataMigration.SourceVersions"/> and rewrites it at<br/>
+   /// <see cref="ISerializedDataMigration.TargetVersions"/> with the store's serializer. Reports each rewritten value to<br/>
+   /// <see cref="ISerializedDataMigration.VerifyRewrittenValue"/>. Use <see cref="ISerializedDataMigration.RewriteInBatchesAsync{TKey,TRow}"/><br/>
    /// for each table.</summary>
    ///<remarks>It changes rows only, never the shape of a table.</remarks>
    Task MigrateAsync(ISerializedDataMigration migration, CancellationToken cancellationToken);

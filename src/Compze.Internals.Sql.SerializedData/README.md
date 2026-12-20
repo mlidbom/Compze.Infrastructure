@@ -12,8 +12,9 @@ serialized data versions, which an application declares with
   `ISerializedDataMigrator`.
 - **`ISerializedDataStoreMigrator`:** a store's part in a migration: it takes the locks the store's users take, refuses a
   row of a type the container doesn't map, and rewrites every value.
-- **`ISerializedDataMigration`:** one migration, as a store's migrator takes part in it: the versions it migrates from and
-  to, its batches, each in a database transaction of its own, and the verification of each rewritten value.
+- A store reads at `ISerializedDataMigration.SourceVersions` and rewrites at `ISerializedDataMigration.TargetVersions`.
+  Pass a stable, unique row key to `ISerializedDataMigration.RewriteInBatchesAsync` through its `keySelector`.
+  Each batch runs in its own transaction. Check each rewritten value with `ISerializedDataMigration.VerifyRewrittenValue`.
 
 ## License
 

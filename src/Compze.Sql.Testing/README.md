@@ -1,10 +1,11 @@
 # Compze.Sql.Testing
 
-What Compze's SQL testing packages share: `TestDatabaseSchemas`, which says who sets up the schemas of the test databases that a root
-container's named domain databases reserve from a [DbPool](https://www.nuget.org/packages/Compze.DbPool).
+By default, the [DbPool](https://www.nuget.org/packages/Compze.DbPool) creates the schema when it reserves a test
+database (`TestDatabaseSchemas.CreatedByPool`). Choose `TestDatabaseSchemas.CreatedByUsers` to have the containers
+that use the database create the schema as they do in production.
 
-And `OverrideSerializedDataVersionOfAssemblyContaining<T>(version, minimumSupportedVersion)`, which runs a container as an
-earlier or a later build of an assembly, as it checks its domain database's serialized data versions and migrates it: see
+Use `SerializedDataVersionOverrideRegistrar.OverrideSerializedDataVersionOfAssemblyContaining<T>` to run a container as an
+earlier or a later build of an assembly when checking or migrating its domain database. See
 [Compze.SerializedData](https://www.nuget.org/packages/Compze.SerializedData).
 
 Take the package of your database instead, which brings this one:

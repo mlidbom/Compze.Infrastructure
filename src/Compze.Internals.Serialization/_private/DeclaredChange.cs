@@ -45,7 +45,7 @@ sealed class DeclaredChange : IEquatable<DeclaredChange>
 
    ///<summary>Whether data serialized at <paramref name="versions"/> was serialized before the change: <see cref="Version"/> is above the<br/>
    /// version that <paramref name="versions"/> gives <see cref="Assembly"/>.</summary>
-   internal bool AppliesAt(SerializedDataVersions versions) => Version > versions.VersionOf(Assembly);
+   internal bool AppliesAt(SerializedDataVersions versions) => Version > versions.GetVersion(Assembly);
 
    void AssertValid()
    {

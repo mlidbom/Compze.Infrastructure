@@ -11,7 +11,7 @@ namespace Compze.UnitOfWork._internal;
 /// with an ambient transaction — by refusing to be created when no ambient transaction is present.
 ///</summary>
 ///<remarks>
-/// <see cref="From"/> verifies that a transaction is ambient before it wraps the <see cref="IScopeResolver"/>.<br/>
+/// <see cref="JoinAmbientTransaction"/> verifies that a transaction is ambient before it wraps the <see cref="IScopeResolver"/>.<br/>
 /// <see cref="IScopeFactoryUnitOfWorkRunner"/> starts a new transaction for a fresh scope. Framework code can also<br/>
 /// pair a caller's scope with an existing transaction.
 ///</remarks>
@@ -25,7 +25,7 @@ sealed class UnitOfWorkResolver : IUnitOfWorkResolver
 {
    ///<summary>Grants unit-of-work typing to <paramref name="scopeResolver"/>. Asserts that an ambient transaction is present —<br/>
    /// a scope alone is not a unit of work; the pairing with a transaction is what makes it one.</summary>
-   internal static IUnitOfWorkResolver From(IScopeResolver scopeResolver)
+   internal static IUnitOfWorkResolver JoinAmbientTransaction(IScopeResolver scopeResolver)
    {
       State.Assert(Transaction.Current != null,
                    () => $"A unit of work is a scope paired with an ambient transaction, and there is no ambient transaction. Run the work through ExecuteUnitOfWork, which begins scope and transaction together — or, if this context deliberately has no transaction, accept an {nameof(IScopeResolver)} instead of claiming a unit of work.");

@@ -42,7 +42,7 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
    readonly IDependencyInjectionContainer _root;
    readonly List<IDependencyInjectionContainer> _builds = [];
 
-   protected BuildsSharingADomainDatabase(TestDatabaseSchemas schemas = TestDatabaseSchemas.SetUpByThePool)
+   protected BuildsSharingADomainDatabase(TestDatabaseSchemas schemas = TestDatabaseSchemas.CreatedByPool)
    {
       var builder = NewContainerBuilder();
       _ = EachSqlLayerTheoryAttribute.SqlLayer switch

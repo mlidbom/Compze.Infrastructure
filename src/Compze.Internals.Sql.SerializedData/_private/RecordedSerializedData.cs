@@ -40,9 +40,9 @@ sealed class RecordedSerializedData
    /// else at the build's version, which the database records once it is used.</summary>
    internal DatabaseVersions ComparedWith(SerializedDataOfTheBuild build, bool unrecordedAreAtZero)
    {
-      return new DatabaseVersions(SerializedDataVersions.From(build.AssemblyNames.Select(assemblyName => KeyValuePair.Create(assemblyName, VersionOf(assemblyName)))), build);
+      return new DatabaseVersions(SerializedDataVersions.From(build.AssemblyNames.Select(assemblyName => KeyValuePair.Create(assemblyName, GetVersion(assemblyName)))), build);
 
-      int VersionOf(string assemblyName) =>
+      int GetVersion(string assemblyName) =>
          Versions.ByAssemblyName.TryGetValue(assemblyName, out var recorded) ? recorded
        : unrecordedAreAtZero                                                 ? 0
                                                                                : build.Versions.ByAssemblyName.GetValueOrDefault(assemblyName);

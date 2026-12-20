@@ -46,14 +46,14 @@ sealed class AssembliesOfDeclaredChanges
    ///<summary>The assemblies' <paramref name="versions"/>, as messages name them: <c>version 4 of Orders.Domain's serialized data and version 3<br/>
    /// of Orders.Tapi's serialized data</c>.</summary>
    internal string Describe(SerializedDataVersions versions) =>
-      string.Join(" and ", _assemblies.Select(it => $"version {versions.VersionOf(it)} of {it.GetName().Name}'s serialized data"));
+      string.Join(" and ", _assemblies.Select(it => $"version {versions.GetVersion(it)} of {it.GetName().Name}'s serialized data"));
 
    ///<summary>How to correct declarations refused at <paramref name="versions"/>, for a message: correct them, or raise the minimum supported<br/>
    /// version past <paramref name="versions"/> once no database is at them any longer.</summary>
    internal string HowToCorrect(SerializedDataVersions versions) =>
       _assemblies is [var assembly]
          ? "Correct the declarations, or, once every database is migrated past that version, raise the assembly's minimum supported version past it: "
-         + $"[assembly: SerializedDataVersion({DeclaredVersionOf(assembly).Version}, MinimumSupportedVersion = {versions.VersionOf(assembly) + 1})]"
+         + $"[assembly: SerializedDataVersion({DeclaredVersionOf(assembly).Version}, MinimumSupportedVersion = {versions.GetVersion(assembly) + 1})]"
          : "Correct the declarations, or, once every database is migrated past that version, raise the assemblies' minimum supported versions past it.";
 
    ///<summary>The versions that <paramref name="assembly"/> supports at which a member's name may differ from its name at the version above:<br/>

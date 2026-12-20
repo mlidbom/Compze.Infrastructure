@@ -4,7 +4,15 @@ All notable changes to Compze.SerializedData will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.2.0-alpha
+
+**Breaking API renames.** Update callers and recompile. If you use Compze.Internals.Serialization,
+upgrade it to 0.80.0-alpha or later at the same time. Earlier builds call the removed
+`SerializedDataVersions.VersionOf` when applying declared changes.
+
+- `SerializedDataVersions.VersionOf` → `SerializedDataVersions.GetVersion`.
+- `SerializedDataMigrationResult.From` → `SerializedDataMigrationResult.SourceVersions`.
+- `SerializedDataMigrationResult.To` → `SerializedDataMigrationResult.TargetVersions`.
 
 - Clarified the documentation of `SerializedData.SerializedDataVersionAttribute`. The database checks the assemblies
   in the container's `ITypeMap.Assemblies`, including those whose mappers map no types.

@@ -16,15 +16,15 @@ sealed class SerializedDataMigration : ISerializedDataMigration
    ISerializedDataStoreMigrator? _storeBeingMigrated;
    long _rewrittenValueCount;
 
-   internal SerializedDataMigration(SerializedDataVersions from, SerializedDataVersions to, MigrationSession session)
+   internal SerializedDataMigration(SerializedDataVersions sourceVersions, SerializedDataVersions targetVersions, MigrationSession session)
    {
-      From = from;
-      To = to;
+      SourceVersions = sourceVersions;
+      TargetVersions = targetVersions;
       _session = session;
    }
 
-   public SerializedDataVersions From { get; }
-   public SerializedDataVersions To { get; }
+   public SerializedDataVersions SourceVersions { get; }
+   public SerializedDataVersions TargetVersions { get; }
 
    ///<summary>Runs <paramref name="store"/>'s migrator in this migration.</summary>
    internal async Task MigrateAsync(ISerializedDataStoreMigrator store, CancellationToken cancellationToken)
@@ -49,11 +49,11 @@ sealed class SerializedDataMigration : ISerializedDataMigration
    public void VerifyRewrittenValue(string description, Type declaredType, string stored, string rewritten, IStoredJson asRead)
    {
       State.Assert(_storeBeingMigrated is not null, () => $"{nameof(VerifyRewrittenValue)} verifies a value that a store's {nameof(ISerializedDataStoreMigrator.MigrateAsync)} rewrote: it is called while that runs.");
-      var lost = asRead.WhatTheRewriteLost(declaredType, stored, rewritten);
-      if(lost.Count > 0)
+      var losses = asRead.DescribeLosses(declaredType, stored, rewritten);
+      if(losses.Count > 0)
          throw new InvalidOperationException(
             $"The migration of {_storeBeingMigrated!.StoreName} lost data of {description}, a {declaredType.FullName}:{Environment.NewLine}" +
-            $"{string.Join(Environment.NewLine, lost)}{Environment.NewLine}" +
+            $"{string.Join(Environment.NewLine, losses)}{Environment.NewLine}" +
             "The domain database is partly migrated, and marked as being migrated. Restore the backup taken before the migration, correct the " +
             "declarations of the type's changes, or the store's migrator, and run the migration again.");
 

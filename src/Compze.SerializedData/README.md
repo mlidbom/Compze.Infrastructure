@@ -30,9 +30,10 @@ Compze is a .NET framework for building expressive domains through **Teventive p
   [RemovedMember("Discount", version: 14)] public class OrderSnapshot { … }
   ```
 
-- **`ISerializedDataMigrator`:** what an application's migration program runs, with the application stopped and a backup
-  taken, to rewrite the database's stored data at the versions its build declares. `SerializedDataMigrationResult` says what
-  it did, and `SerializedDataVersions` holds the versions of a build or a database.
+- With the application stopped and a backup taken, run `ISerializedDataMigrator.MigrateAsync` to rewrite the database's
+  stored data at the versions the build declares. `SerializedDataMigrationResult.SourceVersions` and
+  `SerializedDataMigrationResult.TargetVersions` give the versions before and after the migration.
+  Call `SerializedDataVersions.GetVersion(assembly)` on either to get one assembly's version.
 
 When the application runs, valid declarations are ignored: only a migration applies them. An invalid one, such as one
 above its assembly's version, is refused as soon as Compze's serializer meets its type, with a message that says what to

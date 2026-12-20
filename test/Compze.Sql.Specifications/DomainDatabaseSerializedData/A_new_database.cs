@@ -30,7 +30,7 @@ public class A_new_database : BuildsSharingADomainDatabase
 
    public class whose_schema_its_users_create : A_new_database
    {
-      public whose_schema_its_users_create() : base(TestDatabaseSchemas.CreatedByTheirUsers) {}
+      public whose_schema_its_users_create() : base(TestDatabaseSchemas.CreatedByUsers) {}
 
       [EachSqlLayerTheory] public void it_stores_and_reads_back_the_value() => a_container_of_a_build_stores_in_it_and_reads_back_what_it_stored();
 

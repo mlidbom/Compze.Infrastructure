@@ -8,7 +8,7 @@ one." The same day he ruled that a unit of work refuses to start inside an exist
   and its forms do. Such code refuses an ambient transaction that it didn't begin, with a `State` assertion, an
   `InvalidOperationException`, saying to start outside any transaction.
 - **Taking part doesn't refuse one:** a participant joins whatever transaction is ambient, such as Sql.Common's connection
-  pools, `TransactionScopeBX` with `TransactionScopeOption.Required`, and `IUnitOfWorkResolver.InTheAmbientTransaction`, through
+  pools, `TransactionScopeBX` with `TransactionScopeOption.Required`, and `IUnitOfWorkResolver.JoinAmbientTransaction`, through
   which Compze.Tessaging's scoped publisher and sender work in a caller's own transaction. Magnus: "the DocumentDb session
   is not responsible for managing transactions. It just takes part."
 

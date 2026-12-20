@@ -13,9 +13,9 @@ public class When_reading_the_versions_that_assemblies_declare
 
    readonly SerializedDataVersions _versions = SerializedDataVersions.FromAssemblies([ThisAssembly, NoVersionDeclared]);
 
-   [XF] public void an_assembly_that_declares_a_version_is_at_that_version() => _versions.VersionOf(ThisAssembly).Must().Be(3);
+   [XF] public void an_assembly_that_declares_a_version_is_at_that_version() => _versions.GetVersion(ThisAssembly).Must().Be(3);
 
-   [XF] public void an_assembly_that_declares_no_version_is_at_version_0() => _versions.VersionOf(NoVersionDeclared).Must().Be(0);
+   [XF] public void an_assembly_that_declares_no_version_is_at_version_0() => _versions.GetVersion(NoVersionDeclared).Must().Be(0);
 
    [XF] public void only_an_assembly_above_version_0_is_listed_by_its_name() =>
       _versions.ByAssemblyName.Must().SequenceEqual([KeyValuePair.Create("Compze.SerializedData.Specifications", 3)]);

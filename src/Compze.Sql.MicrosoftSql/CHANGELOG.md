@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.MicrosoftSql now, are in Compze.Internals.Sql.Micro
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.82.0-alpha
+
+No code changes. Through Compze.Internals.Sql.Common, this release requires Compze.SerializedData 0.2.0-alpha or later.
+If you use Compze.Internals.Serialization, upgrade it to 0.80.0-alpha or later at the same time.
+
 ## 0.81.0-alpha
 
 - No code changes.

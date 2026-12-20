@@ -4,6 +4,21 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+**Breaking API renames.** Recompile callers with Compze.SerializedData 0.2.0-alpha or later.
+If you use Compze.Internals.Sql.SerializedData, upgrade it to 0.82.0-alpha or later at the same time.
+Earlier builds call the removed `IStoredJson.WhatTheRewriteLost` during migration.
+These changes leave the stored JSON format unchanged.
+
+- `IStoredJson.WhatTheRewriteLost` → `IStoredJson.DescribeLosses`.
+- `IStoredJson.MembersIn` → `IStoredJson.GetStoredMembers`.
+- `IStoredJson.Of` → `IStoredJson.For`.
+- For `IStoredJson.For`, `IStoredJson.At` and `IStoredJson.SkippingUnknownMembersAt`,
+  update the named argument `isAnAbsenceOfAValue:` → `isNoneType:`.
+- `StoredMember.HoldsAValue` → `StoredMember.HasValue`.
+- `StoredMember.OfItsType` → `StoredMember.FullName`.
+
 ## 0.79.0-alpha
 
 - **Breaking change.** Use `ITypeMap.Assemblies` in place of the removed `ITypeMapCE.AssembliesOfItsTypes()`.

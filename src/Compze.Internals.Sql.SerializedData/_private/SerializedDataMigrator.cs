@@ -81,7 +81,7 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
          }, cancellationToken).caf();
       }
 
-      return new SerializedDataMigrationResult(migration.From, migration.To, migration.RewrittenValueCount);
+      return new SerializedDataMigrationResult(migration.SourceVersions, migration.TargetVersions, migration.RewrittenValueCount);
    }
 
    ///<summary>The versions the database is at of the assemblies the build declares. An assembly that the database records no version of<br/>

@@ -41,13 +41,13 @@ sealed class TheSpecificationsStoresMigrator : ISerializedDataStoreMigrator
 
    public Task MigrateAsync(ISerializedDataMigration migration, CancellationToken cancellationToken)
    {
-      var asStored = ICompzeSerializer.At(migration.From, _typeMap);
+      var asStored = ICompzeSerializer.At(migration.SourceVersions, _typeMap);
       var asTheBuildWritesIt = ICompzeSerializer.For(_typeMap);
-      var asRead = IStoredJson.At(migration.From, _typeMap, isAnAbsenceOfAValue: _ => false);
+      var asRead = IStoredJson.At(migration.SourceVersions, _typeMap, isNoneType: _ => false);
       return migration.RewriteInBatchesAsync(
          prepareRead: PrepareRead,
          readRow: reader => (Id: reader.GetInt32(0), TypeId: reader.GetString(1), Json: reader.GetString(2)),
-         keyOf: row => row.Id,
+         keySelector: row => row.Id,
          prepareUpdate: (command, row) =>
          {
             var type = _typeMap.GetId(row.TypeId).Type;

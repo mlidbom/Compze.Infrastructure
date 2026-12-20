@@ -8,7 +8,6 @@ namespace Compze.SerializedData;
 /// assembly with no <see cref="SerializedDataVersionAttribute"/> is.</remarks>
 public sealed class SerializedDataVersions : IEquatable<SerializedDataVersions>
 {
-   //review-naming: SerializedDataVersions, and its members Zero, FromAssemblies, From, ByAssemblyName and VersionOf.
    readonly SortedDictionary<string, int> _byAssemblyName;
 
    SerializedDataVersions(IEnumerable<KeyValuePair<string, int>> versionByAssemblyName)
@@ -36,7 +35,7 @@ public sealed class SerializedDataVersions : IEquatable<SerializedDataVersions>
    public IReadOnlyDictionary<string, int> ByAssemblyName { get; }
 
    ///<summary>The version of <paramref name="assembly"/>.</summary>
-   public int VersionOf(Assembly assembly) => _byAssemblyName.GetValueOrDefault(NameOf(assembly));
+   public int GetVersion(Assembly assembly) => _byAssemblyName.GetValueOrDefault(NameOf(assembly));
 
    ///<inheritdoc/>
    public bool Equals(SerializedDataVersions? other) =>

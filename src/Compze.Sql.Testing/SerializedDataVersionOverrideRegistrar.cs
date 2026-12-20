@@ -22,7 +22,6 @@ public static class SerializedDataVersionOverrideRegistrar
       ///<typeparam name="T">Any type of the assembly.</typeparam>
       public IComponentRegistrar OverrideSerializedDataVersionOfAssemblyContaining<T>(int version, int minimumSupportedVersion = 0)
       {
-         //review-naming: OverrideSerializedDataVersionOfAssemblyContaining, after RequireMappedTypesFromAssemblyContaining of Compze.TypeIdentifiers.DependencyInjection.
          //todo: In a container where no store calls SerializedDataStore, nothing reads the override, and it does nothing without a word.
          return @this.Register(Singleton.ForSet<SerializedDataVersionOverride>().Instance(new SerializedDataVersionOverride(typeof(T).Assembly, version, minimumSupportedVersion)));
       }

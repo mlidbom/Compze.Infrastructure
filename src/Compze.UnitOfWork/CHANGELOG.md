@@ -4,6 +4,11 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+- The public API of Compze.UnitOfWork is unchanged. If you also use Compze.Internals.UnitOfWork,
+  upgrade both packages together and recompile against the renamed participation extensions.
+
 ## 0.79.0-alpha
 
 - **Breaking:** Removed `UnitOfWork.IDependencyInjectionContainerUnitOfWorkRunner`. Replace

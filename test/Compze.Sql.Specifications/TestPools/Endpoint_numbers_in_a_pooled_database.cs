@@ -23,7 +23,7 @@ public class Endpoint_numbers_in_a_pooled_database : BuildsSharingADomainDatabas
 
    public class When_the_pool_leaves_schema_creation_to_the_application : BuildsSharingADomainDatabase
    {
-      public When_the_pool_leaves_schema_creation_to_the_application() : base(TestDatabaseSchemas.CreatedByTheirUsers) {}
+      public When_the_pool_leaves_schema_creation_to_the_application() : base(TestDatabaseSchemas.CreatedByUsers) {}
 
       [EachSqlLayerTheory] public void no_endpoint_number_is_assigned() =>
          ABuild().RootResolver.Resolve<PooledDomainDatabase>().GetOrAssignEndpointNumber(Guid.NewGuid()).Must().BeNull();

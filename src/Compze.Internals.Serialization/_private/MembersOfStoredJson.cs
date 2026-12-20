@@ -9,19 +9,19 @@ namespace Compze.Internals.Serialization._private;
 sealed class MembersOfStoredJson
 {
    readonly TypesInStoredJson _types;
-   readonly Func<Type, bool> _isAnAbsenceOfAValue;
+   readonly Func<Type, bool> _isNoneType;
 
    ///<param name="types">The types of the values in the JSON.</param>
-   ///<param name="isAnAbsenceOfAValue">Whether a value of a type, which its <c>$type</c> names, is an absence of a value, as Compze's<br/>
+   ///<param name="isNoneType">Whether a value of a type, which its <c>$type</c> names, is an absence of a value, as Compze's<br/>
    /// <c>Option&lt;T&gt;.None</c> is: a member that holds one holds no value.</param>
-   internal MembersOfStoredJson(TypesInStoredJson types, Func<Type, bool> isAnAbsenceOfAValue)
+   internal MembersOfStoredJson(TypesInStoredJson types, Func<Type, bool> isNoneType)
    {
       _types = types;
-      _isAnAbsenceOfAValue = isAnAbsenceOfAValue;
+      _isNoneType = isNoneType;
    }
 
    ///<summary>The members of <paramref name="json"/>, stored as a <paramref name="type"/>.</summary>
-   internal IReadOnlyList<StoredMember> In(Type type, string json)
+   internal IReadOnlyList<StoredMember> GetStoredMembers(Type type, string json)
    {
       var members = new List<StoredMember>();
       Collect(type, JsonNode.Parse(json), path: "", members);
@@ -33,7 +33,7 @@ sealed class MembersOfStoredJson
       switch(json)
       {
          case JsonObject value:
-            CollectTheMembersOf(_types.TypeOf(value, declared), value, path, members);
+            CollectMembers(_types.TypeOf(value, declared), value, path, members);
             break;
          case JsonArray items:
             var itemType = _types.ItemTypeOf(declared);
@@ -42,7 +42,7 @@ sealed class MembersOfStoredJson
       }
    }
 
-   void CollectTheMembersOf(Type type, JsonObject value, string path, List<StoredMember> members)
+   void CollectMembers(Type type, JsonObject value, string path, List<StoredMember> members)
    {
       var kind = _types.KindOf(type);
       foreach(var (member, memberValue) in value)
@@ -50,25 +50,25 @@ sealed class MembersOfStoredJson
          if(member == TypesInStoredJson.TypeIdPropertyName) continue;
 
          var memberType = _types.TypeOfMember(type, member);
-         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, _types.CurrentNameOf(type, member), Within(path, member), HoldsAValue(memberValue, memberType)));
+         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, _types.CurrentNameOf(type, member), Within(path, member), HasValue(memberValue, memberType)));
          Collect(memberType, memberValue, PathOf(kind, path, member), members);
       }
    }
 
    ///<summary>Whether <paramref name="value"/>, where a <paramref name="declared"/> is declared, holds a value: not null, not an absence of<br/>
    /// a value, and not a collection with no items.</summary>
-   bool HoldsAValue(JsonNode? value, Type declared) =>
+   bool HasValue(JsonNode? value, Type declared) =>
       value switch
       {
          null => false,
          JsonArray items => items.Count > 0,
          JsonObject members when members[TypesInStoredJson.ItemsPropertyName] is JsonArray items => items.Count > 0,
          JsonObject members when _types.TypeIdIn(members) is null && _types.KindOf(declared) == JsonTypeInfoKind.Dictionary => members.Count > 0,
-         JsonObject members => !IsAnAbsenceOfAValue(members),
+         JsonObject members => !IsNone(members),
          _ => true
       };
 
-   bool IsAnAbsenceOfAValue(JsonObject value) => _types.TypeIdIn(value) is {} type && _isAnAbsenceOfAValue(type);
+   bool IsNone(JsonObject value) => _types.TypeIdIn(value) is {} type && _isNoneType(type);
 
    ///<summary>The path of what <paramref name="member"/> holds, in an object of a <paramref name="kind"/> at <paramref name="path"/>: a<br/>
    /// member's own path, a dictionary's values as its items, and the items a collection's <c>$type</c> is written beside as the collection.</summary>

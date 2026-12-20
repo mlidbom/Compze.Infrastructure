@@ -8,10 +8,10 @@ public enum TestDatabaseSchemas
    /// before the reservation: an endpoint as it is built. An exactly-once endpoint's tables are named by its number in its database, such<br/>
    /// as <c>E1_InboxTessages</c>, rather than by its name, so that the databases of most tests have one schema.</summary>
    ///<remarks>A container that joins a database after it is reserved, such as an endpoint of a host started after another host started<br/>
-   /// on the database, throws as it declares tables the database lacks: such a test needs <see cref="CreatedByTheirUsers"/>.</remarks>
-   SetUpByThePool,
+   /// on the database, throws as it declares tables the database lacks: such a test needs <see cref="CreatedByUsers"/>.</remarks>
+   CreatedByPool,
 
    ///<summary>The databases' users create them, as in production, and an exactly-once endpoint's tables are named after it. For the<br/>
    /// specifications of what production does.</summary>
-   CreatedByTheirUsers
+   CreatedByUsers
 }

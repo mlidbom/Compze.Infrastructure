@@ -4,6 +4,15 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.82.0-alpha
+
+**Breaking API renames.** Recompile store migrators with Compze.Internals.Serialization 0.80.0-alpha
+and Compze.SerializedData 0.2.0-alpha or later.
+
+- `ISerializedDataMigration.From` → `ISerializedDataMigration.SourceVersions`.
+- `ISerializedDataMigration.To` → `ISerializedDataMigration.TargetVersions`.
+- In calls to `ISerializedDataMigration.RewriteInBatchesAsync`, update the named argument `keyOf:` → `keySelector:`.
+
 ## 0.81.0-alpha
 
 - No code changes.

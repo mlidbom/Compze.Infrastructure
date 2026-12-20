@@ -4,6 +4,15 @@ All notable changes to Compze.Sql.PostgreSql.Testing will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.82.0-alpha
+
+**Breaking API renames.** Update explicit schema choices and recompile. The pool still creates schemas by default.
+Through Compze.Internals.Sql.Common, this release requires Compze.SerializedData 0.2.0-alpha or later.
+If you use Compze.Internals.Serialization, upgrade it to 0.80.0-alpha or later at the same time.
+
+- `TestDatabaseSchemas.SetUpByThePool` → `TestDatabaseSchemas.CreatedByPool`.
+- `TestDatabaseSchemas.CreatedByTheirUsers` → `TestDatabaseSchemas.CreatedByUsers`.
+
 ## 0.81.0-alpha
 
 - No code changes.

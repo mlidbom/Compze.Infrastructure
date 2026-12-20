@@ -38,9 +38,9 @@ public class Migrating_a_database_with_data_stored_at_version_0 : BuildsSharingA
 
    [EachSqlLayerTheory] public void the_values_were_stored_under_the_names_of_version_0() => _jsonAtVersion0.Must().Contain("\"Offer\"");
 
-   [EachSqlLayerTheory] public void the_migration_was_from_version_0() => _migration!.From.ByAssemblyName.ContainsKey(StoredTypes.AssemblyName).Must().BeFalse();
+   [EachSqlLayerTheory] public void the_migration_was_from_version_0() => _migration!.SourceVersions.ByAssemblyName.ContainsKey(StoredTypes.AssemblyName).Must().BeFalse();
 
-   [EachSqlLayerTheory] public void the_migration_was_to_version_1() => _migration!.To.ByAssemblyName[StoredTypes.AssemblyName].Must().Be(1);
+   [EachSqlLayerTheory] public void the_migration_was_to_version_1() => _migration!.TargetVersions.ByAssemblyName[StoredTypes.AssemblyName].Must().Be(1);
 
    [EachSqlLayerTheory] public void it_rewrote_both_stored_values() => _migration!.RewrittenValueCount.Must().Be(2L);
 

@@ -25,6 +25,7 @@
       <PackageReference Include="Compze.DependencyInjection.Microsoft" Version="$(CompzeDependencyInjectionVersion)" />
    </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.Internals.UnitOfWork\Compze.Internals.UnitOfWork.csproj" />
     <ProjectReference Include="..\..\src\Compze.UnitOfWork\Compze.UnitOfWork.csproj" />
   </ItemGroup>
 </Project>

@@ -8,12 +8,12 @@ namespace Compze.Internals.Serialization;
 /// with no items, whose items' members nothing then guards.</remarks>
 public sealed class StoredMember
 {
-   internal StoredMember(Type type, string name, string path, bool holdsAValue)
+   internal StoredMember(Type type, string name, string path, bool hasValue)
    {
       Type = type;
       Name = name;
       Path = path;
-      HoldsAValue = holdsAValue;
+      HasValue = hasValue;
    }
 
    ///<summary>The type it is a member of.</summary>
@@ -26,8 +26,8 @@ public sealed class StoredMember
    public string Path { get; }
 
    ///<summary>Whether it holds a value where it sits.</summary>
-   public bool HoldsAValue { get; }
+   public bool HasValue { get; }
 
    ///<summary>The member of the type, wherever the type sits: <c>Namespace.Type.Member</c>.</summary>
-   public string OfItsType => $"{Type.FullName}.{Name}";
+   public string FullName => $"{Type.FullName}.{Name}";
 }

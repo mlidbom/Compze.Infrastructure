@@ -4,6 +4,16 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+**Breaking API renames.** Recompile callers with Compze.UnitOfWork 0.80.0-alpha exactly.
+
+- `IUnitOfWorkResolver.InTheAmbientTransaction` → `IUnitOfWorkResolver.JoinAmbientTransaction`.
+- `IUnitOfWorkResolver.ThatBegan` → `IUnitOfWorkResolver.FindManaging`.
+- `UnitOfWorkId.OfTheAmbientTransaction()` → `UnitOfWorkId.Current`. Read the static extension property
+  without parentheses. It returns null outside a transaction.
+- `UnitOfWorkId.TryReportAfterCommit` → `UnitOfWorkId.TryReportPostCommitFailure`.
+
 ## 0.79.0-alpha
 
 - Requires Compze.UnitOfWork 0.79.0-alpha exactly. Replace `container.ExecuteUnitOfWork(...)` with

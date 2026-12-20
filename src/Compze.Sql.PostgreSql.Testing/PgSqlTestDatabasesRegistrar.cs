@@ -23,7 +23,7 @@ public static class PgSqlTestDatabasesRegistrar
       /// empty connection string builder. The pool decides the server, the database and the login.</param>
       ///<param name="durability">Whether a commit to the databases returns before or after the server has it on disk:<br/>
       /// <see cref="CommitDurability.Fastest"/>, the fastest the DbPool service can give, unless given. A performance test that measures what production would see asks for <see cref="CommitDurability.Full"/>.</param>
-      public IComponentRegistrar PgSqlTestDatabases(TestDatabaseSchemas schemas = TestDatabaseSchemas.SetUpByThePool, Action<NpgsqlConnectionStringBuilder>? connectionSettings = null,
+      public IComponentRegistrar PgSqlTestDatabases(TestDatabaseSchemas schemas = TestDatabaseSchemas.CreatedByPool, Action<NpgsqlConnectionStringBuilder>? connectionSettings = null,
                                                    CommitDurability durability = CommitDurability.Fastest) =>
          TestDatabases.RegisterReservingEachDatabase(@this, reservationLength: null, schemas, connectionSettings, durability);
 
@@ -36,7 +36,7 @@ public static class PgSqlTestDatabasesRegistrar
       /// empty connection string builder. The pool decides the server, the database and the login.</param>
       ///<param name="durability">Whether a commit to the databases returns before or after the server has it on disk:<br/>
       /// <see cref="CommitDurability.Fastest"/>, the fastest the DbPool service can give, unless given. A performance test that measures what production would see asks for <see cref="CommitDurability.Full"/>.</param>
-      public IComponentRegistrar PgSqlTestDatabases(TimeSpan reservationLength, TestDatabaseSchemas schemas = TestDatabaseSchemas.SetUpByThePool, Action<NpgsqlConnectionStringBuilder>? connectionSettings = null,
+      public IComponentRegistrar PgSqlTestDatabases(TimeSpan reservationLength, TestDatabaseSchemas schemas = TestDatabaseSchemas.CreatedByPool, Action<NpgsqlConnectionStringBuilder>? connectionSettings = null,
                                                    CommitDurability durability = CommitDurability.Fastest) =>
          TestDatabases.RegisterReservingEachDatabase(@this, reservationLength, schemas, connectionSettings, durability);
 

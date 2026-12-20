@@ -24,8 +24,8 @@ sealed class RunOfAUnitOfWork : IDisposable
    ///<summary>The run's unit of work, inside its transaction scope: its scope paired with the ambient transaction.</summary>
    internal IUnitOfWorkResolver UnitOfWorkInItsTransaction()
    {
-      var unitOfWork = UnitOfWorkResolver.From(_resolver);
-      _registration = AmbientUnitOfWork.Began(unitOfWork);
+      var unitOfWork = UnitOfWorkResolver.JoinAmbientTransaction(_resolver);
+      _registration = AmbientUnitOfWork.RegisterManager(unitOfWork);
       return unitOfWork;
    }
 

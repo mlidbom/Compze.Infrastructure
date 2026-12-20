@@ -76,8 +76,8 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     together by `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` and its forms, which hand the work its
     `IUnitOfWorkResolver`. Every Tessaging handler receives one. Used by Compze's frameworks, Cloyt and JAStudio.
   - **Compze.Internals.UnitOfWork:** what Compze's frameworks need to take part in units of work that they didn't begin:
-    `IUnitOfWorkResolver.ThatBegan`, `IUnitOfWorkResolver.InTheAmbientTransaction`, `UnitOfWorkId.OfTheAmbientTransaction`
-    and `UnitOfWorkId.TryReportAfterCommit`. Used by Compze.Tessaging and Compze.Teventive. It is the only package that gets
+    `IUnitOfWorkResolver.FindManaging`, `IUnitOfWorkResolver.JoinAmbientTransaction`, `UnitOfWorkId.Current`
+    and `UnitOfWorkId.TryReportPostCommitFailure`. Used by Compze.Tessaging and Compze.Teventive. It is the only package that gets
     Compze.UnitOfWork's internals, and requires its exact version.
 
 ## Layout

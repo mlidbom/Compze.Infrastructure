@@ -17,17 +17,17 @@ sealed class AmbientUnitOfWork : IDisposable
    static readonly ConcurrentDictionary<string, AmbientUnitOfWork> UnitsOfWorkByTransaction = new();
 
    readonly IUnitOfWorkResolver _unitOfWork;
-   FailureGatherer? _failuresAfterCommit;
+   FailureGatherer? _postCommitFailures;
 
    AmbientUnitOfWork(IUnitOfWorkResolver unitOfWork) => _unitOfWork = unitOfWork;
 
    ///<summary>The unit of work that began <paramref name="transaction"/>, or null for a caller's own transaction.</summary>
-   internal static IUnitOfWorkResolver? Of(Transaction transaction) =>
+   internal static IUnitOfWorkResolver? FindManaging(Transaction transaction) =>
       UnitsOfWorkByTransaction.GetValueOrDefault(transaction.TransactionInformation.LocalIdentifier)?._unitOfWork;
 
    ///<summary>Records <paramref name="unitOfWork"/> as the one that began the ambient transaction, until the registration it returns<br/>
    /// is disposed, as the unit of work's run ends.</summary>
-   internal static IDisposable Began(IUnitOfWorkResolver unitOfWork)
+   internal static IDisposable RegisterManager(IUnitOfWorkResolver unitOfWork)
    {
       var registration = new AmbientUnitOfWork(unitOfWork);
       var key = unitOfWork.Id.TransactionIdentifier;
@@ -39,16 +39,16 @@ sealed class AmbientUnitOfWork : IDisposable
    /// Returns false if the transaction has no owning runner.</summary>
    ///<remarks>Only for use inside a successful commit's <see cref="Transaction.TransactionCompleted"/> handlers. They run<br/>
    /// one at a time. Throwing from one would skip the others, including the release of database connections.</remarks>
-   internal static bool TryReportAfterCommit(UnitOfWorkId id, Exception failure)
+   internal static bool TryReportPostCommitFailure(UnitOfWorkId id, Exception failure)
    {
       if(!UnitsOfWorkByTransaction.TryGetValue(id.TransactionIdentifier, out var registration)) return false;
-      (registration._failuresAfterCommit ??= new FailureGatherer()).Add(failure);
+      (registration._postCommitFailures ??= new FailureGatherer()).Add(failure);
       return true;
    }
 
    public void Dispose()
    {
       UnitsOfWorkByTransaction.TryRemove(_unitOfWork.Id.TransactionIdentifier, out _);
-      _failuresAfterCommit?.ThrowIfAny("Several failures occurred after the unit of work committed.");
+      _postCommitFailures?.ThrowIfAny("Several failures occurred after the unit of work committed.");
    }
 }

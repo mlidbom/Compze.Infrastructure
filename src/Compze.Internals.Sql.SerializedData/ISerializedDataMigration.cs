@@ -9,13 +9,11 @@ namespace Compze.Internals.Sql.SerializedData;
 ///<summary>One migration of a domain database, as each <see cref="ISerializedDataStoreMigrator"/> takes part in it.</summary>
 public interface ISerializedDataMigration
 {
-   //review-naming: ISerializedDataMigration, with From, To, ExecuteBatchAsync and VerifyRewrittenValue.
-
    ///<summary>The versions that the database is at, and its stored values are read at.</summary>
-   SerializedDataVersions From { get; }
+   SerializedDataVersions SourceVersions { get; }
 
    ///<summary>The versions that the build declares, and the stored values are rewritten at.</summary>
-   SerializedDataVersions To { get; }
+   SerializedDataVersions TargetVersions { get; }
 
    ///<summary>Runs <paramref name="batch"/> on the migration's database session, in a database transaction of its own: commits it when<br/>
    /// <paramref name="batch"/> returns, and rolls it back when it throws. Every command that <paramref name="batch"/> creates on the<br/>
@@ -35,19 +33,19 @@ public interface ISerializedDataMigration
    /// set up the command to select the next batch of rows strictly after that key in ascending key order. Select a full batch<br/>
    /// unless fewer rows remain. A short or empty batch ends the rewrite.</param>
    ///<param name="readRow">Read the current row of the result.</param>
-   ///<param name="keyOf">The unique, stable key of a row by which <paramref name="prepareRead"/> orders the rows.</param>
+   ///<param name="keySelector">The unique, stable key of a row by which <paramref name="prepareRead"/> orders the rows.</param>
    ///<param name="prepareUpdate">Given a command and one row, rewrite its values, report each to <see cref="VerifyRewrittenValue"/><br/>
    /// and set up the command to update that row without changing its key. The migration executes the command.</param>
    ///<param name="cancellationToken">Cancels the reads and updates and the transactions they run in.</param>
    async Task RewriteInBatchesAsync<TKey, TRow>(Action<DbCommand, TKey?, int> prepareRead,
                                                 Func<DbDataReader, TRow> readRow,
-                                                Func<TRow, TKey> keyOf,
+                                                Func<TRow, TKey> keySelector,
                                                 Action<DbCommand, TRow> prepareUpdate,
                                                 CancellationToken cancellationToken) where TKey : struct
    {
       Argument.NotNull(prepareRead);
       Argument.NotNull(readRow);
-      Argument.NotNull(keyOf);
+      Argument.NotNull(keySelector);
       Argument.NotNull(prepareUpdate);
 
       const int rowsPerBatch = 1000;
@@ -62,7 +60,7 @@ public interface ISerializedDataMigration
          var after = nextBatchAfter;
          var rows = await session.ReadRowsAsync(command => prepareRead(command, after, rowsPerBatch), readRow, cancellationToken).caf();
          State.Assert(rows.Count <= rowsPerBatch, () => $"The read returned {rows.Count} rows for a batch of at most {rowsPerBatch}.");
-         nextBatchAfter = rows.Count == rowsPerBatch ? keyOf(rows[^1]) : null;
+         nextBatchAfter = rows.Count == rowsPerBatch ? keySelector(rows[^1]) : null;
          State.Assert(nextBatchAfter is null || !Nullable.Equals(nextBatchAfter, after), () => $"The read returned another full batch ending at the same key {after}.");
 
          foreach(var row in rows)
@@ -81,7 +79,7 @@ public interface ISerializedDataMigration
    ///<param name="declaredType">The type the value is stored as.</param>
    ///<param name="stored">The value's JSON as it was stored.</param>
    ///<param name="rewritten">The value's JSON as the store rewrote it.</param>
-   ///<param name="asRead">The stored JSON as the store read it: <see cref="IStoredJson.At"/> at <see cref="From"/>, or<br/>
+   ///<param name="asRead">The stored JSON as the store read it: <see cref="IStoredJson.At"/> at <see cref="SourceVersions"/>, or<br/>
    /// <see cref="IStoredJson.SkippingUnknownMembersAt"/> for a value read skipping the members its type doesn't have, as an endpoint's<br/>
    /// inbox reads a tevent that another endpoint published.</param>
    ///<remarks>Member order, formatting, members stored as null, renamed members under their new names and removed members are no loss.</remarks>

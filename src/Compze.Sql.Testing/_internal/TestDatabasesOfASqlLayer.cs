@@ -28,7 +28,7 @@ sealed class TestDatabasesOfASqlLayer<TConnection, TSettings>(Func<TimeSpan?, Co
    internal IComponentRegistrar RegisterReservingEachDatabase(IComponentRegistrar registrar, TimeSpan? reservationLength, TestDatabaseSchemas schemas, Action<TSettings>? connectionSettings,
                                                               CommitDurability durability) =>
       Register(registrar, reservationLength, durability, (pool, reservationName) => pool.DatabaseFor(reservationName),
-               declareSchemas: schemas == TestDatabaseSchemas.SetUpByThePool ? pool => pool.DeclareSchema : null,
+               declareSchemas: schemas == TestDatabaseSchemas.CreatedByPool ? pool => pool.DeclareSchema : null,
                connectionSettings);
 
    ///<summary>Installs, in the root <paramref name="registrar"/>, a pool that joins the database another process's pool shares through<br/>

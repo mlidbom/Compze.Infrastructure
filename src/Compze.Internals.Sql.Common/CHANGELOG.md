@@ -5,6 +5,12 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.82.0-alpha
+
+- Requires Compze.SerializedData 0.2.0-alpha or later. Its API renames affect callers that read serialized data
+  versions and migration results. If you use Compze.Internals.Serialization, upgrade it to 0.80.0-alpha
+  or later at the same time. The schema and stored versions are unchanged.
+
 ## 0.81.0-alpha
 
 **Breaking API renames.** Rebuild callers against the new Sql packages. The stored handover request lock key

@@ -5,13 +5,13 @@ sealed class StoredJson : IStoredJson
    readonly LossesOfAReadBack _losses;
    readonly MembersOfStoredJson _members;
 
-   internal StoredJson(TypesInStoredJson types, Func<Type, bool> isAnAbsenceOfAValue)
+   internal StoredJson(TypesInStoredJson types, Func<Type, bool> isNoneType)
    {
       _losses = new LossesOfAReadBack(types);
-      _members = new MembersOfStoredJson(types, isAnAbsenceOfAValue);
+      _members = new MembersOfStoredJson(types, isNoneType);
    }
 
-   public IReadOnlyList<string> WhatTheRewriteLost(Type type, string stored, string rewritten) => _losses.Between(type, stored, rewritten);
+   public IReadOnlyList<string> DescribeLosses(Type type, string stored, string rewritten) => _losses.DescribeLosses(type, stored, rewritten);
 
-   public IReadOnlyList<StoredMember> MembersIn(Type type, string json) => _members.In(type, json);
+   public IReadOnlyList<StoredMember> GetStoredMembers(Type type, string json) => _members.GetStoredMembers(type, json);
 }
