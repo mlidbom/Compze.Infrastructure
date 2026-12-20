@@ -4,8 +4,12 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.2-alpha
 
+- Requires Compze.DbPool 0.41.0-alpha. Upgrade the database-specific Sql testing packages together to get the
+  matching DbPool adapters and avoid NuGet warning NU1608 about a version conflict.
+- When you cancel an asynchronous connection open, DbPool now preserves your cancellation token even if the
+  driver reports a different one, as SqlClient can on SQL Server.
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 
 ## 0.80.1-alpha

@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.2-alpha
 
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 

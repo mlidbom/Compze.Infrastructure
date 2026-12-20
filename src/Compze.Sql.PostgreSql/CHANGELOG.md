@@ -5,6 +5,10 @@ what is Compze.Internals.Sql.PostgreSql now, are in Compze.Internals.Sql.Postgre
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.2-alpha
+
+- No code changes. Compze.Internals.Sql.Common now requires Compze.DependencyInjection 0.71.0-alpha or later.
+
 ## 0.80.1-alpha
 
 - When you cancel an asynchronous connection open during the TLS handshake, the domain database now reports

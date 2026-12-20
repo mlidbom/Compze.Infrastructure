@@ -5,6 +5,10 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.2-alpha
+
+- No code changes. Compze.Internals.Sql.Common now requires Compze.DependencyInjection 0.71.0-alpha or later.
+
 ## 0.80.1-alpha
 
 - Cancelling a connection during the TLS handshake now gives you `System.OperationCanceledException` with your token.

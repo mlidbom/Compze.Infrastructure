@@ -5,6 +5,10 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.2-alpha
+
+- No code changes. Compze.Internals.Sql.Common now requires Compze.DependencyInjection 0.71.0-alpha or later.
+
 ## 0.80.1-alpha
 
 - No change to the domain database API. Uses Compze.Internals.Sql.Common 0.80.1-alpha for connection opens.

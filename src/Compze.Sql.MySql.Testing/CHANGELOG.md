@@ -4,8 +4,12 @@ All notable changes to Compze.Sql.MySql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.80.2-alpha
 
+- Requires Compze.DbPool and Compze.DbPool.MySql 0.41.0-alpha. You can now reference Compze.DbPool
+  0.41.0-alpha directly without NuGet warning NU1608 about the adapter's version constraint.
+- When you cancel an asynchronous connection open, DbPool now preserves your cancellation token even if the
+  driver reports a different one.
 - Requires Compze.DependencyInjection 0.71.0-alpha at a minimum.
 
 ## 0.80.1-alpha
