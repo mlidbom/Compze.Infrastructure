@@ -1,3 +1,4 @@
 - [Who is told of an Internals release](who-is-told-of-an-internals-release.md) — compze-head before and after every release, breaking ones wait for its move; cloyt, jastudio and deskmancer heads by package
 - [Contracts other fprojs rely on](contracts-other-fprojs-rely-on.md) — the Compze.Sql.Specifications listener (compze-head), SqlClient upgrades (ti-head), no TypeIdentifiers dependency in the Sql packages it references
 - [nuget.org Trusted Publishing names the new repository](nuget-org-trusted-publishing-names-the-new-repository.md) — when nuget.org unlocks, the policy for publish.yml trusts mlidbom/Compze.Infrastructure
+- [Upstream renames break our compiled packages](upstream-renames-break-our-compiled-packages.md) — a rename we call, caf()'s awaitables included, needs our release on it first; NuGet warns of nothing
