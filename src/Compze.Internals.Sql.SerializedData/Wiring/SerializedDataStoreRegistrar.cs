@@ -22,7 +22,7 @@ public static class SerializedDataStoreRegistrar
       /// database's schema. A store that can't be migrated yet registers a migrator that refuses every migration. A container none of<br/>
       /// whose stores calls it is not checked, and has no <see cref="ISerializedDataMigrator"/>.</remarks>
       ///<remarks>The container must declare its domain database first, such as with <c>PgSqlDomainDatabase(...)</c>, and have an<br/>
-      /// <see cref="ITypeMap"/>: the assemblies it maps types of are those whose versions it checks.</remarks>
+      /// <see cref="ITypeMap"/>. It checks the versions of all <see cref="ITypeMap.Assemblies"/>, even those that map no types.</remarks>
       ///<remarks>A container cloned from it uses its check and its migrator, as it uses its schema manager: a migrator resolved from the clone<br/>
       /// has the check wait that the schema manager makes, and the first use after the migration, through either container, is checked.</remarks>
       ///<param name="migrator">The store's migrator, registered as a member of a set: <c>Singleton.ForSet&lt;ISerializedDataStoreMigrator&gt;().CreatedBy(...)</c>.</param>

@@ -7,7 +7,7 @@ using Compze.Threading.ResourceAccess;
 namespace Compze.Internals.Sql.SerializedData._private;
 
 ///<summary>The check a container makes, as it first uses its domain database, that the database's serialized data is at the versions the<br/>
-/// container's build declares of the assemblies it maps types of. It refuses a database that is behind the build, ahead of it, or marked<br/>
+/// container's build declares for the assemblies in its type map. It refuses a database that is behind the build, ahead of it, or marked<br/>
 /// as being migrated, saying what to do.</summary>
 ///<remarks>An assembly that the database records a version of is at that version: a container of a build that declares another refuses<br/>
 /// the database, whether or not it contains stored data. One that it records none of is at the build's version if the database contains<br/>

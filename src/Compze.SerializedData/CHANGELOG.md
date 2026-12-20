@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
+- Clarified the documentation of `SerializedData.SerializedDataVersionAttribute`. The database checks the assemblies
+  in the container's `ITypeMap.Assemblies`, including those whose mappers map no types.
 - **`ISerializedDataMigrator` is implemented,** by Compze.Internals.Sql.SerializedData, and each of Compze's stores in a domain
   database registers it as of a later release of Compze: until then, no container resolves it. Its documentation now says
   that a migration program runs it before anything else uses the database through its container, and that the container

@@ -37,9 +37,8 @@ sealed class DeclaredChangesOfAType
       return renamesOfMembers.Count == 0 && removals.Count == 0 ? null : new DeclaredChangesOfAType(typeInfo, renamesOfMembers, removals);
    }
 
-   ///<summary>Refuses declarations of an assembly that isn't one of <paramref name="assembliesOfTheTypeMap"/>, the assemblies the type map<br/>
-   /// has types of: a domain database records the versions of those alone, so it would record none that the declarations are of.</summary>
-   internal void RefuseAssembliesTheTypeMapHasNoTypeOf(IReadOnlySet<Assembly> assembliesOfTheTypeMap) =>
+   ///<summary>A domain database can record a declaration's version only if its assembly is among <paramref name="assembliesOfTheTypeMap"/>.</summary>
+   internal void RefuseAssembliesOutsideTheTypeMap(IReadOnlySet<Assembly> assembliesOfTheTypeMap) =>
       _assemblies.RefuseThoseNotAmong(assembliesOfTheTypeMap, _typeInfo.Type);
 
    ///<summary>Refuses declarations that give two members of the type one name at a version its assemblies support: from each one's<br/>

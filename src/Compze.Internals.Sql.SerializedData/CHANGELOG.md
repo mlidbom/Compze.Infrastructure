@@ -4,6 +4,17 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.TypeIdentifiers 0.72.0-alpha and Compze.Internals.Serialization 0.79.0-alpha or later.
+- **The database now records and checks the version of every assembly in `ITypeMap.Assemblies`**, including an
+  assembly whose mapper maps no types. The serializer honours its declarations. An assembly with no declared
+  version stays at version 0 and adds no row.
+- **On upgrade**, if the database contains data and has no recorded version for such an assembly, the container
+  treats that assembly as version 0. It refuses first use until migration if the build declares a positive version.
+  Before migrating, verify that the assembly's data really is at version 0 or set its actual source version by
+  hand. Reading newer data as version 0 can silently change values.
+
 ## 0.79.0-alpha
 
 - **A store can rewrite a table in key order with `ISerializedDataMigration.RewriteInBatchesAsync`.** The store

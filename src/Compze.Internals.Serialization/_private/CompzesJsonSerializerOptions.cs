@@ -68,7 +68,7 @@ static class CompzesJsonSerializerOptions
                         }
                      };
       foreach(var rule in rules.OfTheSerializer) resolver.Modifiers.Add(rule);
-      resolver.Modifiers.Add(new HonourSerializedDataDeclarations(typeMap.AssembliesOfItsTypes(), rules.ReadAt).Modify);
+      resolver.Modifiers.Add(new HonourSerializedDataDeclarations(typeMap.Assemblies, rules.ReadAt).Modify);
       resolver.Modifiers.Add(BindMembers);
       if(rules.RefusesUnknownMembers) resolver.Modifiers.Add(RefuseMembersTheTypeDoesntHave.Modify);
       var types = new TypesTheTypeMapLists(typeMap);

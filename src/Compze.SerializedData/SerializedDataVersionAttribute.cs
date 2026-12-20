@@ -6,13 +6,13 @@ namespace Compze.SerializedData;
 ///<remarks>Each such change is declared where it is made, with the version it was made in: <see cref="RenamedFromAttribute"/> on a<br/>
 /// renamed member, <see cref="RemovedMemberAttribute"/> on a type that a member was removed from.</remarks>
 ///<remarks>A domain database records the version of each assembly that all serialized data in it is at. A container uses a database<br/>
-/// only when it is at the versions that the container's build declares, of the assemblies that the container maps types of. It refuses<br/>
+/// only when it is at the versions the build declares for the assemblies in the container's <c>ITypeMap.Assemblies</c>. It refuses<br/>
 /// any other database as it first uses it, with a message that says which versions the database and the build are at.</remarks>
 ///<remarks><see cref="ISerializedDataMigrator"/> migrates a database to the build's versions: it reads the stored data as the<br/>
 /// declarations say it was serialized at the database's versions, rewrites it as the types are now, and records the build's versions.<br/>
 /// When a container serializes, valid declarations are ignored, and an invalid one is refused, with a message that says what to correct:<br/>
 /// one whose version is below 1 or above its assembly's, one in an assembly that declares no version, one in an assembly that the<br/>
-/// container's type map has no type of, whose version the database would then not record, and declarations that would give two members of<br/>
+/// container's type map omits, whose version the database would then not record, and declarations that would give two members of<br/>
 /// a type one name at a version from <see cref="MinimumSupportedVersion"/> to <see cref="Version"/>. The declarations are<br/>
 /// deleted from the code once every database the application uses has been migrated: see <see cref="MinimumSupportedVersion"/>.</remarks>
 ///<remarks>An assembly that declares no version is at version 0.</remarks>

@@ -82,7 +82,7 @@ public class When_an_interface_in_another_assembly_had_its_property_renamed
       Invoking(() => Serializer.Serialize(Activator.CreateInstance(Domain.GetType("Orders.Profile")!)!)).Must().Throw<InvalidOperationException>()
                                                                                                          .Which.Message.Must().Contain("At version 4 of Orders.Domain's serialized data and version 3 of Orders.Tapi's");
 
-   [XF] public void with_a_type_map_that_has_no_type_of_the_interfaces_assembly_a_class_that_implements_it_is_refused_saying_so() =>
+   [XF] public void without_the_interfaces_assembly_in_the_type_map_a_class_that_implements_it_is_refused_saying_so() =>
       Invoking(() => ICompzeSerializer.For(new TypeMapBuilder().MapTypesFromAssembly(Domain).Build()).Serialize(Activator.CreateInstance(Registered)!))
-        .Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("the type map has no type of Orders.Tapi");
+        .Must().Throw<InvalidOperationException>().Which.Message.Must().Contain("the type map does not include Orders.Tapi");
 }

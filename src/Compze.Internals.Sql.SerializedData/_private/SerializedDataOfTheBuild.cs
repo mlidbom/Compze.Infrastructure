@@ -1,42 +1,39 @@
 using System.Reflection;
 using Compze.Contracts;
-using Compze.Internals.Serialization;
 using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.SerializedData;
 using Compze.TypeIdentifiers;
 
 namespace Compze.Internals.Sql.SerializedData._private;
 
-///<summary>What a container's build declares of the serialized data of the assemblies the container maps types of: each one's version and<br/>
-/// the oldest version it can migrate from, as its <see cref="SerializedDataVersionAttribute"/> declares them, unless a specification<br/>
-/// overrides them.</summary>
+///<summary>For each assembly in <see cref="ITypeMap.Assemblies"/>, the serialized data version the build declares and the oldest version<br/>
+/// it can migrate from. A specification can override the assembly's <see cref="SerializedDataVersionAttribute"/>.</summary>
 sealed class SerializedDataOfTheBuild
 {
    readonly IReadOnlyDictionary<string, Declaration> _declarationByAssemblyName;
 
    internal SerializedDataOfTheBuild(ITypeMap typeMap, IEnumerable<SerializedDataVersionOverride> overrides)
    {
-      var mappedAssemblies = typeMap.AssembliesOfItsTypes();
       var overridden = overrides.ToList();
       var overriddenTwice = overridden.GroupBy(it => it.Assembly).FirstOrDefault(it => it.Count() > 1);
       Argument.Assert(overriddenTwice is null,
                       () => $"The container overrides the serialized data version of {NameOf(overriddenTwice!.Key)} {overriddenTwice.Count()} times: override it once.");
       var overrideByAssembly = overridden.ToDictionary(it => it.Assembly);
       foreach(var assembly in overrideByAssembly.Keys)
-         Argument.Assert(mappedAssemblies.Contains(assembly),
-                         () => $"The container overrides the serialized data version of {NameOf(assembly)}, whose types it doesn't map: map them, or override the version of an assembly that it maps.");
+         Argument.Assert(typeMap.Assemblies.Contains(assembly),
+                         () => $"The container overrides the serialized data version of {NameOf(assembly)}. Include that assembly in the container's type map or remove the override.");
 
-      _declarationByAssemblyName = mappedAssemblies.Select(assembly => overrideByAssembly.TryGetValue(assembly, out var declaredInstead)
-                                                                          ? new Declaration(NameOf(assembly), declaredInstead.Version, declaredInstead.MinimumSupportedVersion)
-                                                                          : Declaration.Of(assembly))
-                                                   .ToDictionary(it => it.AssemblyName, StringComparer.Ordinal);
+      _declarationByAssemblyName = typeMap.Assemblies.Select(assembly => overrideByAssembly.TryGetValue(assembly, out var declaredInstead)
+                                                                           ? new Declaration(NameOf(assembly), declaredInstead.Version, declaredInstead.MinimumSupportedVersion)
+                                                                           : Declaration.Of(assembly))
+                                                    .ToDictionary(it => it.AssemblyName, StringComparer.Ordinal);
       Versions = SerializedDataVersions.From(_declarationByAssemblyName.Values.Select(it => KeyValuePair.Create(it.AssemblyName, it.Version)));
    }
 
-   ///<summary>The name of each assembly the container maps types of.</summary>
+   ///<summary>Each assembly in <see cref="ITypeMap.Assemblies"/> by name, including those at version zero.</summary>
    internal IEnumerable<string> AssemblyNames => _declarationByAssemblyName.Keys;
 
-   ///<summary>The version the build declares of each assembly the container maps types of.</summary>
+   ///<summary>The versions the build declares for <see cref="ITypeMap.Assemblies"/>.</summary>
    internal SerializedDataVersions Versions { get; }
 
    ///<summary>The oldest version of the assembly named <paramref name="assemblyName"/> that the build can migrate from.</summary>

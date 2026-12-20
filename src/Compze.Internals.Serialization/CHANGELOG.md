@@ -4,6 +4,18 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Breaking change.** Use `ITypeMap.Assemblies` in place of the removed `ITypeMapCE.AssembliesOfItsTypes()`.
+  Requires Compze.TypeIdentifiers 0.72.0-alpha or later.
+- **The serializer now honours changes declared in an assembly in the type map even when its mapper maps no types.**
+  This includes values stored only as members of other types. Compze.Internals.Sql.SerializedData 0.80.0-alpha
+  records and checks the assembly's serialized data version.
+- **Before migrating an existing database**, check the data for any such assembly with no recorded version.
+  If the database contains data and the assembly declares a positive version, the container refuses first use
+  until migration. The migration reads that assembly's data as version 0. Verify that it really is at version 0
+  or set its actual source version by hand first. Reading newer data as version 0 can silently change values.
+
 ## 0.78.0-alpha
 
 - **Reading data stored at earlier serialized data versions:** `ICompzeSerializer.At(versions, typeMap, rules)` and

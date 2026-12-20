@@ -19,7 +19,7 @@ sealed class TypesTheTypeMapLists
    internal TypesTheTypeMapLists(ITypeMap typeMap)
    {
       _typeMap = typeMap;
-      var valueTypes = typeMap.TypesMappedToAGuidOfTheirOwn.Concat(typeMap.TypesOfTheAssembliesDeclaredStableNamed)
+      var valueTypes = typeMap.MappedTypes.Concat(typeMap.StableNamedAssemblyTypes)
                                .Where(it => it is { IsAbstract: false, IsInterface: false, ContainsGenericParameters: false } && typeMap.TryGetId(it, out _))
                                .ToLookup(IsWrittenAsNoObject);
       _typesThatCanBeWrittenWithTheirTypeId = [..valueTypes[false]];
@@ -42,8 +42,8 @@ sealed class TypesTheTypeMapLists
    /// Nor when one of the types it identifies is written as no object, but as a collection or through a converter of its own: that one is<br/>
    /// written wrapped beside its <c>$type</c>, which System.Text.Json's polymorphism doesn't do.</remarks>
    internal bool ListsTheTypesOfEveryValueDeclaredAs(Type declaredType) =>
-      !_typeMap.KeepsTheNameOf(declaredType)
-   && !_typeMap.OpenGenericTypesMappedToAGuidOfTheirOwn.Any(it => SomeConstructionOf(it, declaredType))
+      !_typeMap.IsStableNamed(declaredType)
+   && !_typeMap.MappedOpenGenericTypes.Any(it => SomeConstructionOf(it, declaredType))
    && !_typesWrittenAsNoObject.Any(declaredType.IsAssignableFrom)
    && AssignableTo(declaredType).Length > 0;
 

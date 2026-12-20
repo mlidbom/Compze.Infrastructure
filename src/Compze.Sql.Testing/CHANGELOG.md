@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- With Compze.Internals.Sql.SerializedData 0.80.0-alpha, `SerializedDataVersionOverrideRegistrar.OverrideSerializedDataVersionOfAssemblyContaining<T>`
+  accepts any assembly in the container's `ITypeMap.Assemblies`, even when its mapper maps no types.
+
 ## 0.79.0-alpha
 
 - No code changes.
