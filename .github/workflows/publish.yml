@@ -1,7 +1,7 @@
 # Releases each version line whose packages no release has tagged at its version, from the approved commit on main, whose
-# CI run passed. Run by hand through C-Release. The lines, Logging, Serialization, Sql, TransactionsBX and UnitOfWork, and their versions are in
-# src/Directory.Build.props: a line is released whole, and one tagged only in part stops the run before upload. Once the shared
-# feed serves the release, each package gets a GitHub release with its own tag and notes. The nuget.org job is paused.
+# CI run passed. Run by hand through C-Release. The lines and their versions are in src/Directory.Build.props: a line is
+# released whole, and one tagged only in part stops the run before upload. Once the shared feed serves the release, each
+# package gets a GitHub release with its own tag and notes. The nuget.org job is paused.
 name: Publish
 
 on:
