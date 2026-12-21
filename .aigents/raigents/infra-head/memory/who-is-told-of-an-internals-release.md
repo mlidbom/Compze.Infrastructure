@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 7002e048-37d4-4d18-8458-28babf192448
-  modified: 2026-12-20T18:00:17.476Z
+  modified: 2026-12-21T00:11:23.336Z
 ---
 
 Who uses Compze.Infrastructure's packages (compze-head's handover, read in each consumer's `Directory.Packages.props`
@@ -25,7 +25,9 @@ Who uses Compze.Infrastructure's packages (compze-head's handover, read in each 
   backends build on `Compze.Internals.Sql.*`, in place of its own copies. Since Compze.Internals.Sql no longer
   references its interning, the dependency at the fproj level runs both ways: the Sql line is upstream of TypeIdentifiers,
   and Serialization downstream. A breaking Sql release goes in this order: Compze.Infrastructure, then TypeIdentifiers, then
-  Compze.
+  Compze. Its backends require the Sql line only as a minimum, through `CompzeInternalsSqlVersion`, so a Sql release
+  that leaves Sql.Common's engine API alone needs no TypeIdentifiers release, and Compze doesn't wait for one: only its
+  specifications raise Sql, DbPool and the service tool (ti-head, 2026-12-21, Sql 0.83.0-alpha).
 - **None:** DbPool, Utilities, Threading, DI, Loynks.
 - **Compze.Internals.Sql.SerializedData** (Sql line, first released at 0.78.0-alpha on 2026-12-20): the data
   migrations' check and migrator. Only Compze's stores reference it, and it alone in the Sql line depends on
@@ -48,7 +50,8 @@ Serialization 0.78.0-alpha, which requires it at a minimum:
 - **compze-head:** through Compze.Internals.Serialization, and directly once its stores implement the migrations
   (the data migrations' step 4) and its samples read at earlier versions (step 5).
 - **deskmancer-head:** pins Compze.SerializedData directly (deskmancer-head, 2026-12-20), and raises it only with Compze.
-- **cloyt-head, jastudio-head:** through Serialization only, until their own assemblies declare
+- **cloyt-head:** references Compze.SerializedData directly (seen 2026-12-21).
+- **jastudio-head:** through Serialization only, until its own assemblies declare
   serialized data versions. Cloyt moves off `RemovedMembersAttribute` to `RemovedMemberAttribute` in a later release:
   tell it well before the release that removes the old attribute.
 
@@ -58,9 +61,11 @@ Compze.Internals.Sql.Common depends on TransactionsBX from Sql 0.77.0-alpha:
 
 - **compze-head:** all three. Tessaging and Teventive run on the unit of work and its internals' package; Compze uses
   the transaction helpers throughout.
-- **cloyt-head:** Compze.UnitOfWork, and the transaction helpers directly in 4 files.
+- **cloyt-head:** Compze.UnitOfWork and Compze.Internals.UnitOfWork, and the transaction helpers directly in 4 files
+  (Internals.UnitOfWork seen 2026-12-21).
 - **jastudio-head:** Compze.UnitOfWork.
-- **deskmancer-head:** Compze.UnitOfWork and Compze.Internals.UnitOfWork, pinned directly (deskmancer-head, 2026-12-20).
+- **deskmancer-head:** Compze.UnitOfWork, Compze.Internals.UnitOfWork and Compze.Internals.TransactionsBX, pinned
+  directly (deskmancer-head, 2026-12-20; TransactionsBX seen 2026-12-21).
 - A mix of Compze.UnitOfWork from this repository with an older Compze's Tessaging fails at run time, so its breaking
   releases go with Compze's release, which the others follow.
 
