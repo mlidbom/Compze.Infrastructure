@@ -72,7 +72,8 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
    release, and publishes it to the shared feed with this repository's deploy key, the Actions secret
    `NUGET_FEED_DEPLOY_KEY`. Once the shared feed serves the release, it creates each package's GitHub release and tag.
 5. **Follow it:** `C-Release` returns once the shared feed serves the release; then tell `infra-head`. When following
-   is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. Nothing waits for nuget.org: it has locked
+   is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. When GitHub hasn't started the run in 3
+   minutes, `C-Release` fails and says so: run it again (Magnus, 2026-12-21). Nothing waits for nuget.org: it has locked
    Magnus's account since 2026-12-10, so the `nuget-org` job is paused (Magnus, 2026-12-19), and a run doesn't try it.
 
 `C-Pack` packs every package at a trial version for a consumer to try before release. Select one line with

@@ -8,7 +8,10 @@ function C-Wait-ForReleaseToFinishPublishing {
     github-releases jobs have succeeded. Every package released then has its GitHub release and is available on the
     shared feed. Nothing waits for the paused nuget-org job.
 
-    Throws with the run's URL when a job it waits on fails or is skipped, or after 15 minutes.
+    Throws with the run's URL when a job it waits on fails or is skipped, or after 15 minutes. Throws after 3 minutes when
+    GitHub hasn't started the run, which then has no jobs. Start the release again: on 2026-12-21 GitHub started two such
+    runs about 40 minutes late, and the runs started after them at once. A late run finds the packages tagged by then, and
+    ends without releasing anything. A run that waits for another Publish run to finish has no jobs either, but isn't late.
 
     It writes which run it follows, with its URL, at the start, and the reason when it fails, to the information stream,
     which *> captures, never to the output stream.
@@ -28,9 +31,14 @@ function C-Wait-ForReleaseToFinishPublishing {
     $elapsed = [System.Diagnostics.Stopwatch]::StartNew()
 
     function Get-PublishRun {
-        $run = Invoke-GitHubRead 'run', 'view', $RunId, '--repo', $script:GitHubRepository, '--json', 'workflowName,url,status,jobs,headSha,createdAt' | ConvertFrom-Json
+        $run = Invoke-GitHubRead 'run', 'view', $RunId, '--repo', $script:GitHubRepository, '--json', 'workflowName,url,status,jobs,headSha,createdAt,startedAt' | ConvertFrom-Json
         if ($run.workflowName -cne 'Publish') { throw "$($run.url) is a '$($run.workflowName)' run. Expected Publish." }
         $run
+    }
+
+    # GitHub's status for a run that waits for another in its concurrency group is 'pending', not 'queued'.
+    function Test-GitHubIsLateToStart($Run) {
+        $Run.status -eq 'queued' -and -not $Run.jobs -and ([DateTimeOffset]::UtcNow - [DateTimeOffset]$Run.startedAt).TotalMinutes -ge 3
     }
 
     try {
@@ -54,6 +62,7 @@ function C-Wait-ForReleaseToFinishPublishing {
             $pending = @('shared-feed / publish', 'github-releases' | Where-Object { $_ -cnotin $succeeded })
             if (-not $pending) { return }
             if ($run.status -eq 'completed') { throw "$($run.url) completed without success for $($pending -join ', ')." }
+            if (Test-GitHubIsLateToStart $run) { throw "GitHub hasn't started $($run.url) in 3 minutes. Start the release again: C-Release -Commit $($run.headSha)" }
             if ($elapsed.Elapsed.TotalMinutes -ge 15) { throw "Timed out after 15 minutes waiting for $($pending -join ', ') in $($run.url)." }
             Start-Sleep -Seconds 10
             $run = Get-PublishRun
