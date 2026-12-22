@@ -69,7 +69,7 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
 4. **The go:** send `infra-head` the SHA, each line and version, and the evidence. On its go, infra-head
    fast-forwards main to the SHA and pushes it, and the release runs with `C-Release -Commit <SHA>`. It runs
    `.github/workflows/publish.yml` on main, which requires main at the SHA and a passed CI run of it, packs and checks the
-   release, and publishes it to the shared feed, nuget.deskmancer.com, with the feed's key, the Actions secret
+   release, and publishes it to the shared feed, nuget.compze.net, with the feed's key, the Actions secret
    `NUGET_FEED_KEY`. Once the shared feed serves the release, it creates each package's GitHub release and tag.
 5. **Follow it:** `C-Release` returns once the shared feed serves the release; then tell `infra-head`. When following
    is interrupted, `C-Wait-ForReleaseToFinishPublishing` takes it up again. When GitHub hasn't started the run in 3
