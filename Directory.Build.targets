@@ -57,4 +57,10 @@
       <_CompzeInternalsVisibleToGrantees Include="$(MSBuildProjectFullPath)" Grantees=";@(InternalsVisibleTo);" />
     </ItemGroup>
   </Target>
+  <!-- Local Debug builds compile nothing that names the commit, so that a commit compiles no project again. Release builds,
+       which make the packages, and CI builds still name it. As in Compze, whose Directory.Build.targets says more. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' And '$(CI)' != 'true'">
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <EnableSourceLink>false</EnableSourceLink>
+  </PropertyGroup>
 </Project>
