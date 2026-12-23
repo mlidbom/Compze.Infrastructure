@@ -16,5 +16,6 @@ of my post on `ISerializedDataMigrator.GetDatabaseVersionsAsync`: "this logicall
 starts with a conclusion totally without context", and "in this case I think the context just does nat come at all. Like what is that method?"
 He had told libgit-head the same the day before, and had removed the rules that prescribed it.
 
-**How to apply:** before posting, read the first two sentences as if knowing nothing of the matter: do they say what it is about? This goes
-before what my role says of posts, "the headline first" and "led by your recommendation", for as long as it says so.
+**How to apply:** before posting, read the first two sentences as if knowing nothing of the matter: do they say what it is about? The roles
+that prescribed "the headline first" no longer do: Magnus removed those sections himself, 2026-12-23. An older hsession, or an old checkout,
+may still hold the words; this goes before them.
