@@ -5,6 +5,11 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- The documentation of `SessionScopedLock.RunWithLockHeld` says that the work's commands don't commit together, and how to
+  store several rows whole. No code changes.
+
 ## 0.83.0-alpha
 
 Requires at least Compze.Threading 0.32.0, Compze.DependencyInjection 0.73.0-alpha,

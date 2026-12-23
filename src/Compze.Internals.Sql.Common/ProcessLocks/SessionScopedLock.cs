@@ -30,6 +30,9 @@ public sealed class SessionScopedLock<TConnection> where TConnection : IPoolable
 
    ///<summary>Runs <paramref name="work"/> on the session that holds the lock, outside any ambient transaction, and returns its result<br/>
    /// once the lock has been released. Finish all work synchronously and leave the session open for the release command.</summary>
+   ///<remarks>The lock keeps others out. It doesn't make the commands of <paramref name="work"/> commit together: if the process is killed<br/>
+   /// between two of them, what the first wrote stays. Write rows that must be stored together in one statement, or in one command whose<br/>
+   /// SQL begins and commits a transaction.</remarks>
    public TResult RunWithLockHeld<TResult>(Func<TConnection, TResult> work) =>
       _monitor.Locked(() => TransactionScopeBX.SuppressAmbient(() =>
       {
