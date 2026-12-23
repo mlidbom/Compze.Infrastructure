@@ -50,7 +50,8 @@ Serialization 0.78.0-alpha, which requires it at a minimum:
 - **compze-head:** through Compze.Internals.Serialization, and directly once its stores implement the migrations
   (the data migrations' step 4) and its samples read at earlier versions (step 5).
 - **deskmancer-head:** pins Compze.SerializedData directly (deskmancer-head, 2026-12-20), and raises it only with Compze.
-- **cloyt-head:** references Compze.SerializedData directly (seen 2026-12-21).
+- **cloyt-head:** references Compze.SerializedData directly (seen 2026-12-21), and is the only application that runs
+  `ISerializedDataMigrator`, at each publish (seen 2026-12-23): ask it before changing what the migrator does.
 - **jastudio-head:** through Serialization only, until its own assemblies declare
   serialized data versions. Cloyt moves off `RemovedMembersAttribute` to `RemovedMemberAttribute` in a later release:
   tell it well before the release that removes the old attribute.
