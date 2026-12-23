@@ -34,10 +34,7 @@ was renamed Compze.Infrastructure that evening; the packages kept their ids.
 - **When the shared feed serves a release,** tell only the owners whose fproj uses a released package.
 - **Who needs which notice** is in your memory, since it changes: keep it current there.
 
-## With haigents
 
-- **One thing per haigent,** in a root pow of Compze.Infrastructure, with a full brief. Ask machine-manager for a place
-  before each start. Each brief says: don't archive your pow; Magnus decides that.
 
 ## Your records and your context
 
