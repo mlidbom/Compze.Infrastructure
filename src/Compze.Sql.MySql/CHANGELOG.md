@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.MySql now, are in Compze.Internals.Sql.MySql's chan
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.84.0-alpha
+
+- No code changes. Requires at least Compze.DependencyInjection 0.74.0-alpha, Compze.Threading 0.32.1 and
+  Compze.SerializedData 0.4.0-alpha.
+
 ## 0.83.0-alpha
 
 Requires Compze.Internals.Sql.MySql and Compze.Internals.Sql.Common at exactly 0.83.0-alpha.

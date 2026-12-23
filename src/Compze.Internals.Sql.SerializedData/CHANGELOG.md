@@ -4,6 +4,25 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.84.0-alpha
+
+**Breaking behavior.** `ISerializedDataMigrator.GetDatabaseVersionsAsync` and `ISerializedDataMigrator.MigrateAsync` throw
+`System.InvalidOperationException` when the database records the version of an assembly that isn't in the container's type map.
+Nothing in the database is changed. The message names each such assembly and says what to do:
+
+- If the application still has the assembly, add it to the type map of the container that migrates.
+- If a later build of the application has used the database, run that build, or restore the backup from before it.
+- If the assembly was renamed, rename its record in the table `SerializedDataVersion`.
+- If it was removed, and nothing of its types is stored any more, remove its record.
+
+The message gives the SQL for the last two. **When a build renames or removes an assembly, include that statement in its deployment.**
+
+`ISerializedDataMigrator.GetDatabaseVersionsAsync` now returns the versions of the assemblies in the type map only. Containers of
+endpoints use a database that records other assemblies as before.
+
+Requires at least Compze.SerializedData 0.4.0-alpha, Compze.DependencyInjection 0.74.0-alpha and Compze.Threading 0.32.1. The
+stored data format is unchanged.
+
 ## 0.83.0-alpha
 
 Requires exactly Compze.Internals.Sql.Common 0.83.0-alpha and at least Compze.TypeIdentifiers

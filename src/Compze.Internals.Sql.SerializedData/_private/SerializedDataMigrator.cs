@@ -38,10 +38,8 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
       using var checkWaits = _check.WaitingWhileTheContainerMigrates();
       var session = await OpenTheMigrationsSessionAsync(cancellationToken).caf();
       await using var _ = session.caf();
-      var recorded = await SerializedDataRecord.ReadAsync(session, cancellationToken).caf();
-      recorded.AssertNoMigrationIsUnderWay();
-      var versions = await VersionsOfTheDatabaseAsync(session, recorded, cancellationToken).caf();
-      return SerializedDataVersions.From([..recorded.Versions.ByAssemblyName.Where(it => !_build.AssemblyNames.Contains(it.Key)), ..versions.OfTheBuildsAssemblies.ByAssemblyName]);
+      var recorded = await ReadTheRecordAsync(session, cancellationToken).caf();
+      return (await VersionsOfTheDatabaseAsync(session, recorded, cancellationToken).caf()).OfTheBuildsAssemblies;
    }
 
    public async Task<SerializedDataMigrationResult> MigrateAsync(CancellationToken cancellationToken = default)
@@ -53,8 +51,7 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
       await using var _ = session.caf();
       //review: It reads the record before the stores' exclusive use is taken: a container of an earlier build that starts meanwhile, and
       //   stores data, isn't seen. The design runs a migration with the application stopped.
-      var recorded = await SerializedDataRecord.ReadAsync(session, cancellationToken).caf();
-      recorded.AssertNoMigrationIsUnderWay();
+      var recorded = await ReadTheRecordAsync(session, cancellationToken).caf();
       var versions = await VersionsOfTheDatabaseAsync(session, recorded, cancellationToken).caf();
       if(versions.AreTheBuilds)
       {
@@ -82,6 +79,16 @@ sealed class SerializedDataMigrator : ISerializedDataMigrator
       }
 
       return new SerializedDataMigrationResult(migration.SourceVersions, migration.TargetVersions, migration.RewrittenValueCount);
+   }
+
+   ///<summary>What the database records of its serialized data. Throws when a migration of it did not complete, and when it records an<br/>
+   /// assembly that the build doesn't have: the build can then say nothing of what the database needs.</summary>
+   async Task<RecordedSerializedData> ReadTheRecordAsync(MigrationSession session, CancellationToken cancellationToken)
+   {
+      var recorded = await SerializedDataRecord.ReadAsync(session, cancellationToken).caf();
+      recorded.AssertNoMigrationIsUnderWay();
+      recorded.AssertTheBuildHasEveryRecordedAssembly(_build);
+      return recorded;
    }
 
    ///<summary>The versions the database is at of the assemblies the build declares. An assembly that the database records no version of<br/>

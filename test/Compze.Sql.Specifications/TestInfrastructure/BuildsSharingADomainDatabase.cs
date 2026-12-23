@@ -161,6 +161,15 @@ public abstract class BuildsSharingADomainDatabase : IAsyncLifetime
       }
    }
 
+   ///<summary>Executes <paramref name="statement"/> in the database, as an administrator would by hand.</summary>
+   protected async Task ExecuteByHandAsync(string statement)
+   {
+      await using var connection = await _root.RootResolver.Resolve<IDbPool>().GetDatabase(DatabaseName).OpenConnectionAsync(CancellationToken.None);
+      await using var command = connection.CreateCommand();
+      command.SetCommandText(statement);
+      await command.ExecuteNonQueryAsync();
+   }
+
    ///<summary>Reads the store's rows directly, even when a failed migration has left the database marked and no new container can use it.</summary>
    protected async Task<IReadOnlyList<string>> StoredJsonInIdOrderAsync()
    {

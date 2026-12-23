@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.84.0-alpha
+
+- No code changes. Requires at least Compze.DependencyInjection 0.74.0-alpha, Compze.Threading 0.32.1 and
+  Compze.SerializedData 0.4.0-alpha.
+
 ## 0.83.0-alpha
 
 Requires exactly Compze.Internals.Sql.Common 0.83.0-alpha and at least Compze.DbPool 0.42.0-alpha

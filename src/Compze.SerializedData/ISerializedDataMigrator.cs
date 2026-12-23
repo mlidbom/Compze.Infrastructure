@@ -13,11 +13,18 @@ namespace Compze.SerializedData;
 /// database, as every container does.</remarks>
 ///<remarks>The container that runs the migration needs more than any one endpoint's container has: a domain database can be shared by<br/>
 /// several endpoints, each with stored tessages of types that the others don't map.</remarks>
+///<remarks><b>It refuses a database that records an assembly that the container's type map lacks,</b> before it changes anything: it can't<br/>
+/// know whether the assembly is missing by mistake, was renamed or removed, or belongs to a later build that has used the database.<br/>
+/// The <see cref="InvalidOperationException"/> names the assembly and says what to do in each case. So the deployment of a build that<br/>
+/// renames or removes an assembly renames or removes its record in the database too.</remarks>
 public interface ISerializedDataMigrator
 {
    //review-naming: ISerializedDataMigrator, with GetDatabaseVersionsAsync and MigrateAsync.
 
-   ///<summary>The versions that the database records its serialized data to be at.</summary>
+   ///<summary>The version that the database's serialized data is at, of each assembly in the container's type map. A migration is required<br/>
+   /// unless they equal the build's: <see cref="SerializedDataVersions.FromAssemblies"/> of the type map's assemblies.</summary>
+   ///<remarks>Throws when the database records an assembly that the type map lacks, as <see cref="MigrateAsync"/> does, and when a<br/>
+   /// migration of the database did not complete.</remarks>
    ///<remarks>A database with no record of an assembly's version is at the build's version of it if the database contains no stored data,<br/>
    /// and that version is recorded when a container first uses the database. If it contains stored data, which was then stored before<br/>
    /// versions were recorded, it is at version 0.</remarks>
@@ -34,8 +41,9 @@ public interface ISerializedDataMigrator
    ///<remarks><b>It verifies every value it rewrites:</b> it reads the rewritten value, serializes it again, and compares the result with<br/>
    /// the stored value, member by member. A member whose value was lost fails the migration, with a message that says which member of<br/>
    /// which value.</remarks>
-   ///<remarks><b>It fails before rewriting anything</b> when the database is at a later version than the build declares, when it is at an<br/>
-   /// earlier version than <see cref="SerializedDataVersionAttribute.MinimumSupportedVersion"/>, when a store's rows have a type that<br/>
+   ///<remarks><b>It fails before rewriting anything</b> when the database records an assembly that the container's type map lacks, when it is<br/>
+   /// at a later version than the build declares, when it is at an earlier version than<br/>
+   /// <see cref="SerializedDataVersionAttribute.MinimumSupportedVersion"/>, when a store's rows have a type that<br/>
    /// the container has no type mapping for, and when a lock that a store's users take is held, as an endpoint's process lock is while<br/>
    /// the endpoint runs.</remarks>
    ///<remarks>It migrates the stores that the container declares, and no others: a store that is left out stays as it was, and its<br/>

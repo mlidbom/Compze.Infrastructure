@@ -1,4 +1,5 @@
 using Compze.SerializedData;
+using RecordedVersions = Compze.Internals.Sql.Common._internal.SerializedData.SerializedDataRecordSchemaStrings.Versions;
 
 namespace Compze.Internals.Sql.SerializedData._private;
 
@@ -29,6 +30,28 @@ sealed class RecordedSerializedData
    internal void AssertNoMigrationIsUnderWay()
    {
       if(WhyTheMarkRefusesTheDatabase is {} refusal) throw new InvalidOperationException(refusal);
+   }
+
+   ///<summary>Throws when the database records a version of an assembly that <paramref name="build"/> doesn't have in its type map, with a<br/>
+   /// message that says what to do. The record can't tell why the assembly is missing: by mistake, or because it was renamed or removed,<br/>
+   /// or because a later build has used the database.</summary>
+   ///<remarks>Only a migration requires every recorded assembly. An endpoint maps the types of its own, and shares its database with<br/>
+   /// endpoints that map others.</remarks>
+   internal void AssertTheBuildHasEveryRecordedAssembly(SerializedDataOfTheBuild build)
+   {
+      var missing = Versions.ByAssemblyName.Where(it => !build.AssemblyNames.Contains(it.Key)).ToList();
+      if(missing.Count == 0) return;
+
+      throw new InvalidOperationException(
+         $"""
+          The domain database records serialized data of assemblies that are not in this container's type map: {string.Join("; ", missing.Select(it => $"{it.Key}, at version {it.Value}"))}. A sane migration is impossible without them. For each of them:
+          - If the application still has the assembly, add it to the type map of the container that migrates.
+          - If a later build of the application has used this database, run that build, or restore the backup from before it.
+          - If the assembly was renamed, rename its record: {StatementForEach(it => $"UPDATE {RecordedVersions.TableName} SET {RecordedVersions.AssemblyName} = '<its new name>' WHERE {RecordedVersions.AssemblyName} = '{it}'")}
+          - If it is obsolete, and nothing of its types is stored any more, remove its record: {StatementForEach(it => $"DELETE FROM {RecordedVersions.TableName} WHERE {RecordedVersions.AssemblyName} = '{it}'")}
+          """);
+
+      string StatementForEach(Func<string, string> statement) => string.Join("; ", missing.Select(it => statement(it.Key)));
    }
 
    ///<summary>The assemblies that <paramref name="build"/> declares at a version above 0 and that the database records no version of.</summary>

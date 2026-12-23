@@ -1,5 +1,3 @@
-using System.Reflection;
-using System.Reflection.Emit;
 using Compze.DependencyInjection;
 using Compze.Must;
 using Compze.SerializedData;
@@ -17,9 +15,9 @@ public class An_assembly_with_a_version_but_no_types : BuildsSharingADomainDatab
 
    public override async ValueTask InitializeAsync()
    {
-      ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(2)).RootResolver.Resolve<TheSpecificationsStore>().Store(1, "stored by the first build");
-      _versions = await ABuild().RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
-      _refusal = RefusalOf(() => ABuild(typeMap: WithAssemblyAt<MapsNoTypes>(3)).RootResolver.Resolve<TheSpecificationsStore>().Ids());
+      ABuild(typeMap: WithOrdersValuesAt(2)).RootResolver.Resolve<TheSpecificationsStore>().Store(1, "stored by the first build");
+      _versions = await ABuild(typeMap: WithOrdersValuesAt(3)).RootResolver.Resolve<ISerializedDataMigrator>().GetDatabaseVersionsAsync();
+      _refusal = RefusalOf(() => ABuild(typeMap: WithOrdersValuesAt(3)).RootResolver.Resolve<TheSpecificationsStore>().Ids());
    }
 
    [EachSqlLayerTheory] public void the_database_records_its_version() => _versions!.ByAssemblyName["Orders.Values"].Must().Be(2);
@@ -27,16 +25,5 @@ public class An_assembly_with_a_version_but_no_types : BuildsSharingADomainDatab
    [EachSqlLayerTheory] public void the_later_build_refuses_the_earlier_version() =>
       _refusal!.Message.Must().Contain("Orders.Values is at 2 in the database and at 3 in the build");
 
-   static ITypeMap WithAssemblyAt<TMapper>(int version) where TMapper : IAssemblyTypeMapper, new()
-   {
-      var assembly = AssemblyBuilder.DefineDynamicAssembly(new AssemblyName("Orders.Values"), AssemblyBuilderAccess.RunAndCollect);
-      assembly.SetCustomAttribute(new CustomAttributeBuilder(typeof(SerializedDataVersionAttribute).GetConstructor([typeof(int)])!, [version]));
-      assembly.SetCustomAttribute(new CustomAttributeBuilder(typeof(AssemblyTypeMapperAttribute).GetConstructor([typeof(Type)])!, [typeof(TMapper)]));
-      return new TypeMapBuilder().MapTypesFromAssembly(assembly).Build();
-   }
-
-   sealed class MapsNoTypes : IAssemblyTypeMapper
-   {
-      public void Map(IAssemblyTypeMappingRegistrar registrar) {}
-   }
+   static ITypeMap WithOrdersValuesAt(int version) => new TypeMapBuilder().MapTypesFromAssembly(AssemblyWithNoTypes.Declaring("Orders.Values", version)).Build();
 }
