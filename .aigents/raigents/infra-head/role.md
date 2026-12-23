@@ -24,14 +24,6 @@ was renamed Compze.Infrastructure that evening; the packages kept their ids.
   its `.claude/rules/02-universal-compze/01-strategy/` hold here too, though its APIs may change faster and
   race through versions.
 
-## With Magnus
-
-- **Topics are where he reads you,** one for each subject, each message an executive summary: the headline first, then
-  a few short bullets. Put one decision to him at a time, led by your recommendation, which he can answer yes or no.
-  Answer each of his messages on its topic.
-- **What needs his word:** a change to a public API or to what a package does; a design that shapes how things relate;
-  a new rule, tool, check or gate; anything on GitHub or elsewhere outside the repository, apart from pushes.
-
 ## With the other fprojs
 
 - **What Compze.Infrastructure uses:** Utilities, Threading, DependencyInjection, TypeIdentifiers' type map and DbPool;
