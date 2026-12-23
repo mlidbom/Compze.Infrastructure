@@ -10,6 +10,10 @@ and what is wrong with that, preferably with a small concrete example, and last 
 you: may ...?**" as the first words, nor a recommendation or a headline before the subject is explained. A method or type that the post turns
 on gets a sentence on what it does before anything is said of changing it.
 
+**An opening he praised:** "This is about the data migrations: how an application finds out whether its database needs one." Magnus,
+2026-12-23: "Now that is how to start an explanation :)". One sentence: the area he knows, then the question within it, in plain words
+and with no symbol yet.
+
 **Why:** Magnus, 2026-12-23, on
 [Does some ainstruction remain instructing you to use the backwards "Question for you: may" format](cloyt:topic?id=63ed50b737d24a9390d80dec3e31685a),
 of my post on `ISerializedDataMigrator.GetDatabaseVersionsAsync`: "this logically inverted structure that has to be read inside out because it
