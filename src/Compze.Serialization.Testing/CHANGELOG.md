@@ -8,8 +8,8 @@ Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastr
 
 ## Unreleased
 
-- No code changes. Requires Compze.Threading 0.33.0 or later (was 0.32.1), through Compze.Internals.Serialization, whose
-  changelog says what that changes for your code.
+- No code changes. Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.TypeIdentifiers 0.74.0-alpha (was 0.73.0-alpha)
+  or later, as Compze.Internals.Serialization does, whose changelog says what that changes for your code.
 
 ## 0.116.0-alpha
 
