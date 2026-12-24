@@ -22,13 +22,13 @@
       <PackageReference Include="Compze.TypeIdentifiers" Version="$(CompzeTypeIdentifiersVersion)" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.Internals.Serialization" Version="$(CompzeInternalsSerializationVersion)" />
+      <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.SerializedData" Version="$(CompzeSerializedDataVersion)" />
+      <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.Abstractions" Version="$(CompzeAbstractionsVersion)" />
+      <ProjectReference Include="..\..\src\Compze.Abstractions\Compze.Abstractions.csproj" />
    </ItemGroup>
    <ItemGroup>
       <ProjectReference Include="..\..\src\Compze.Serialization.Testing\Compze.Serialization.Testing.csproj" />

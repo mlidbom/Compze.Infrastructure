@@ -10,9 +10,9 @@
       <PackageReference Include="Compze.TypeIdentifiers" Version="$(CompzeTypeIdentifiersVersion)" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.Internals.Serialization" Version="$(CompzeInternalsSerializationVersion)" />
+      <ProjectReference Include="..\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.SerializedData" Version="$(CompzeSerializedDataVersion)" />
+      <ProjectReference Include="..\Compze.SerializedData\Compze.SerializedData.csproj" />
    </ItemGroup>
 </Project>
