@@ -26,6 +26,18 @@ The samples already stored still read back: leave their files as they are. To up
                                     requireSampleOf: type => type.IsAssignableTo(typeof(IAtLeastOnceTessage)) || type.IsAssignableTo(typeof(ITaggregate)))
    ```
 
+   What each store required a sample of, for you to require now:
+
+   | Before | `requireSampleOf` says yes to |
+   |---|---|
+   | `MemoryImageStateStore()` | `type.IsAssignableTo(typeof(ITaggregate))`, except a taggregate class without snapshots |
+   | `TeventStore()` | `type.IsAssignableTo(typeof(ITaggregateTeventWithIdentity))` |
+   | `Tessaging()` | `type.IsAssignableTo(typeof(IAtLeastOnceTessage))` |
+   | `DocumentDb()` | nothing: name the classes of the documents you want required |
+
+   **With a tevent store, include its row:** `IAtLeastOnceTessage` covers none of the tevents that aren't exactly-once, and nothing tells you that
+   they are no longer required.
+
    `FromFolder("Samples", [assembly], ...)`, for samples without type mappings, takes `requireSampleOf` too.
 3. **List each value with `Sample`:**
 
@@ -41,7 +53,8 @@ The samples already stored still read back: leave their files as they are. To up
 
    A value listed with a name counts for its own class, not for its taggregate class: `requireSampleOf` then says yes to the snapshot's class.
 4. **If you have samples of tevents, declare the assembly of the wrapper they were stored in,** with `FromFolder`'s last argument:
-   `declareForeignTypes: types => types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`.
+   `declareForeignTypes: types => types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`. For those of a tevent store, add
+   `.MapTypesFromAssemblyContaining<ITaggregateTevent>()`.
 5. **Run the specification, and commit the samples it stores.** A tevent is listed without its wrapper now, so each gets a new sample, beside
    the one stored before, which still guards what your endpoints have stored.
 

@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-**Breaking.** Recompile every caller of `IStoredJson`.
+**Breaking: raise Compze's packages to 0.116.0-alpha at the same time.** Those up to 0.115.0-alpha call `IStoredJson.At` with a parameter that is gone,
+so with them a migration of a domain database fails with a `MissingMethodException`. Recompile every caller of `IStoredJson` of your own.
+
+The version jumps from 0.81.0-alpha because Compze.Serialization.Testing is released with this package now, at one version, and Compze released it
+up to 0.115.0-alpha.
 
 - **The parameter `isNoneType` is gone** from `IStoredJson.For`, `IStoredJson.At` and `IStoredJson.SkippingUnknownMembersAt`: leave the argument out.
   Only `IStoredJson.GetStoredMembers` used it.
