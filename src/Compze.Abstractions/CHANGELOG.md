@@ -4,7 +4,7 @@ All notable changes to Compze.Abstractions will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.110.0-alpha
 
 **Compze.Abstractions is now released from [mlidbom/Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure), with
 versions of its own.** Its package id, namespaces and code are those of 0.109.0-alpha. Raise it together with Compze's
