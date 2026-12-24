@@ -3,4 +3,3 @@
 - [nuget.org Trusted Publishing names the new repository](nuget-org-trusted-publishing-names-the-new-repository.md) — when nuget.org unlocks, the policy for publish.yml trusts mlidbom/Compze.Infrastructure
 - [Upstream renames break our compiled packages](upstream-renames-break-our-compiled-packages.md) — a rename we call, caf()'s awaitables included, needs our release on it first; NuGet warns of nothing
 - [No main commits while a release candidate is in CI](no-main-commits-while-a-release-candidate-is-in-ci.md) — memory commits wait for the fast-forward, or the candidate needs another CI round
-- [Say what it is about before suggesting](say-what-it-is-about-before-suggesting.md) — topics: a normal message, the subject and which package has it first, the proposal last, in a few sentences; never open with "Question for you" or a recommendation
