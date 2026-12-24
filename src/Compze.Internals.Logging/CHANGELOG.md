@@ -4,6 +4,11 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- No longer references Compze.Internals.Contracts, of which it used nothing. Compze.SystemBX still brings it in,
+  so nothing changes for a consumer.
+
 ## 0.77.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
