@@ -22,15 +22,19 @@ sealed class SerializationSamples : ISerializationSamples
    readonly List<ListedValue> _listed = [];
    readonly Dictionary<string, Type> _listedTypes = new(StringComparer.Ordinal);
 
-   internal static SerializationSamples FromTypeMappings(DirectoryInfo folder, Func<TypeMapBuilder, TypeMapBuilder> declareTypes, Func<Type, bool> requireSampleOf)
+   internal static SerializationSamples FromTypeMappings(DirectoryInfo folder,
+                                                         Func<TypeMapBuilder, TypeMapBuilder> declareTypes,
+                                                         Func<Type, bool> requireSampleOf,
+                                                         Func<TypeMapBuilder, TypeMapBuilder> declareForeignTypes)
    {
-      var typeMap = CreateTypeMap(declareTypes);
-      return new SerializationSamples(folder, typeMap, [..typeMap.Assemblies.Where(it => it != typeof(EntityId).Assembly)], requireSampleOf);
+      var typeMap = CreateTypeMap(types => declareForeignTypes(declareTypes(types)));
+      return new SerializationSamples(folder, typeMap, [..typeMap.Assemblies.Except(CreateTypeMap(declareForeignTypes).Assemblies)], requireSampleOf);
    }
 
    internal static SerializationSamples FromAssemblies(DirectoryInfo folder, IReadOnlyCollection<Assembly> storedClassAssemblies, Func<Type, bool> requireSampleOf) =>
       new(folder, CreateTypeMap(types => types), storedClassAssemblies, requireSampleOf);
 
+   ///<summary>The type map of the types <paramref name="declareTypes"/> declares, and of <see cref="EntityId"/>'s assembly.</summary>
    static ITypeMap CreateTypeMap(Func<TypeMapBuilder, TypeMapBuilder> declareTypes) => declareTypes(new TypeMapBuilder()).MapTypesFromAssemblyContaining<EntityId>().Build();
 
    SerializationSamples(DirectoryInfo folder, ITypeMap typeMap, IReadOnlyCollection<Assembly> storedClassAssemblies, Func<Type, bool> requireSampleOf)
@@ -166,14 +170,14 @@ sealed class SerializationSamples : ISerializationSamples
    {
       var populatedMembers = readBack.Concat(_listed.Select(it => it.Sample)).SelectMany(GetMembers).Where(it => it.HasValue).Select(it => it.FullName).ToHashSet(StringComparer.Ordinal);
       return _listed.SelectMany(listed => GetMembers(listed.Sample).Select(member => (Member: member, Listed: listed)))
-                    .Where(it => !populatedMembers.Contains(it.Member.FullName) && !IsInheritedFromUndeclaredAssembly(it.Member))
+                    .Where(it => !populatedMembers.Contains(it.Member.FullName) && !IsInheritedFromForeignAssembly(it.Member))
                     .DistinctBy(it => it.Member.FullName)
                     .OrderBy(it => it.Member.FullName, StringComparer.Ordinal);
    }
 
-   ///<summary>Whether <paramref name="member"/> is inherited from a class of an assembly that isn't declared: that class's author guards it, and the<br/>
+   ///<summary>Whether <paramref name="member"/> is inherited from a class of an assembly that isn't the consumer's: that class's author guards it, and the<br/>
    /// consumer may be unable to set it, as with the taggregate's id in a tevent that no taggregate has published.</summary>
-   bool IsInheritedFromUndeclaredAssembly(StoredMember member) => member.DeclaringType != member.Type && !_storedClassAssemblies.Contains(member.DeclaringType.Assembly);
+   bool IsInheritedFromForeignAssembly(StoredMember member) => member.DeclaringType != member.Type && !_storedClassAssemblies.Contains(member.DeclaringType.Assembly);
 
    IReadOnlyList<StoredMember> GetMembers(Sample sample) => GetReader(sample).GetStoredMembers(FindType(sample)!, sample.Json);
 }

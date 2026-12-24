@@ -37,6 +37,9 @@ public class What_earlier_builds_stored_reads_back
 - **`requireSampleOf`** says which classes you store. The check asks it of each concrete class in the assemblies you declare, and
   fails for one it says yes to with no value listed. No class says that its instances are documents, so name those you store, if
   you want them checked.
+- **`declareForeignTypes`** declares the assemblies of types that aren't yours and that samples hold with a type id, of whose classes no
+  sample is required. If you have samples of tevents in the wrapper that Compze stores them in:
+  `declareForeignTypes: types => types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`.
 - **`Sample(value)`:** a value stored as what it is, such as a tessage or a document. Its samples are known by its class's TypeId.
 - **`Sample(value, storedAs: typeof(VocabNote))`:** a value stored as another class: a snapshot, stored as its taggregate class. Its
   samples are known by that class's TypeId.
@@ -56,7 +59,7 @@ A sample holds your value, not what a store adds of its own:
   of its taggregate. If the wrapper is a class of yours, list one tevent in it for each taggregate, so that its type id is
   guarded too: `Sample(new VocabTevent<IVocabTevent.Renamed>(new VocabRenamed("to eat")))`.
 - **What only publishing a tevent sets,** such as the taggregate's id and version. The check requires no value in a member that a class
-  inherits from an assembly you don't declare.
+  inherits from an assembly you don't declare as yours.
 
 ## What the check does
 

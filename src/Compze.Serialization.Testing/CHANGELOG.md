@@ -37,16 +37,18 @@ The samples already stored still read back: leave their files as they are. To up
    | `.Tessage<VocabNote>(aTevent)`, `.Tevent<VocabNote>(aTevent)` | `.Sample(aTevent)` |
    | `.Document(aDocument)` | `.Sample(aDocument)` |
 
+   Where the value is written without its type, name it: `.Sample<VocabSnapshot>(new(vocabId, "to eat"), storedAs: typeof(VocabNote))`.
+
    A value listed with a name counts for its own class, not for its taggregate class: `requireSampleOf` then says yes to the snapshot's class.
-4. **Declare the assembly of `IExactlyOnceTevent`,** `types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`, if you have samples of
-   tevents: those stored before hold each in its wrapper, whose type id that assembly maps.
+4. **If you have samples of tevents, declare the assembly of the wrapper they were stored in,** with `FromFolder`'s last argument:
+   `declareForeignTypes: types => types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`.
 5. **Run the specification, and commit the samples it stores.** A tevent is listed without its wrapper now, so each gets a new sample, beside
    the one stored before, which still guards what your endpoints have stored.
 
 - **A sample no longer covers the wrapper that a store puts a tevent in.** If the wrapper is a class of yours, list one tevent in it for each
   taggregate: `.Sample(new VocabTevent<IVocabTevent.Renamed>(aTevent))`.
 - **New samples go directly in the folder,** no longer in one for each store's kind, and their files hold no `Kind`.
-- **No value is required in a member that a class inherits from an assembly you don't declare,** such as the taggregate's id in a tevent, which
+- **No value is required in a member that a class inherits from an assembly you don't declare as yours,** such as the taggregate's id in a tevent, which
   only publishing the tevent sets.
 
 ## 0.112.0-alpha

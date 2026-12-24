@@ -34,22 +34,26 @@ public interface ISerializationSamples
    /// need to record, even when its mapper maps no types.</param>
    ///<param name="requireSampleOf">Whether you store instances of a class, so that <see cref="AssertEachReadsBack"/> fails if no value listed<br/>
    /// is of it, or stored as it. It is asked of each concrete class of the assemblies that <paramref name="declareTypes"/> declares.</param>
+   ///<param name="declareForeignTypes">Declares the assemblies of types with a type id that samples hold and that aren't yours, such as the<br/>
+   /// wrapper an endpoint stores a tevent in: <c>types =&gt; types.MapTypesFromAssemblyContaining&lt;IExactlyOnceTevent&gt;()</c>. No sample is<br/>
+   /// required of their classes.</param>
    ///<param name="specificationFile">Leave it out: the compiler gives the path of the calling source file.</param>
    static ISerializationSamples FromFolder(string folder,
                                            Func<TypeMapBuilder, TypeMapBuilder> declareTypes,
                                            Func<Type, bool> requireSampleOf,
+                                           Func<TypeMapBuilder, TypeMapBuilder>? declareForeignTypes = null,
                                            [CallerFilePath] string specificationFile = "")
    {
       Argument.NotNull(declareTypes);
       Argument.NotNull(requireSampleOf);
-      return _private.SerializationSamples.FromTypeMappings(_private.SampleFolder.GetFolder(folder, specificationFile), declareTypes, requireSampleOf);
+      return _private.SerializationSamples.FromTypeMappings(_private.SampleFolder.GetFolder(folder, specificationFile), declareTypes, requireSampleOf, declareForeignTypes ?? (types => types));
    }
 
    ///<summary>The samples stored in <paramref name="folder"/>, beside the specification's source file, of the types in<br/>
    /// <paramref name="storedClassAssemblies"/>, where nothing is stored with a type id of yours, such as snapshots that a memory image state store<br/>
    /// persists in JSON files.</summary>
    ///<remarks>What is stored with a type id needs its assembly's type mappings: see<br/>
-   /// <see cref="FromFolder(string,Func{TypeMapBuilder,TypeMapBuilder},Func{Type,bool},string)"/>.</remarks>
+   /// <see cref="FromFolder(string,Func{TypeMapBuilder,TypeMapBuilder},Func{Type,bool},Func{TypeMapBuilder,TypeMapBuilder},string)"/>.</remarks>
    ///<param name="folder">The folder of the samples, relative to the folder of the specification's source file.</param>
    ///<param name="storedClassAssemblies">The assemblies of the classes you store.</param>
    ///<param name="requireSampleOf">Whether you store instances of a class, so that <see cref="AssertEachReadsBack"/> fails if no value listed<br/>
@@ -102,7 +106,7 @@ public interface ISerializationSamples
    ///<remarks>A member holds no value when it holds null, an <c>Option&lt;T&gt;.None</c>, or a collection with no items: a sample guards only the<br/>
    /// members it holds values in. A member is its type's, which stores it under its name wherever the type sits: a value in it in any sample<br/>
    /// guards it, so one sample may leave it without a value where another holds one. No value is required in a member that a class inherits<br/>
-   /// from an assembly you don't declare, such as the taggregate's id in a tevent, which only publishing the tevent sets.</remarks>
+   /// from an assembly that isn't declared as yours, such as the taggregate's id in a tevent, which only publishing the tevent sets.</remarks>
    ///<remarks>A sample is never written over: one that no longer reads back is fixed in the code, or deleted on purpose.</remarks>
    void AssertEachReadsBack();
 }
