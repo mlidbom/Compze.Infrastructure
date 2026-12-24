@@ -118,6 +118,8 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `test/Compze.Sql.InternalSpecifications`: the Sql packages' specifications of what only their internals reach, run the
   same way.
 - `test/Compze.Infrastructure.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
+- `test/Compze.Infrastructure.Tests.Compilation`: `LibraryConsumer`, which compiles code that uses the packages, for the
+  specifications of which code compiles.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - Projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Internals.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX

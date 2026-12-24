@@ -1,3 +1,4 @@
+using System.Transactions;
 using Compze.Infrastructure.Tests.Compilation;
 using Compze.Must;
 
