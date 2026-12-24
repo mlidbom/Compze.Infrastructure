@@ -4,14 +4,14 @@ All notable changes to Compze.Serialization.Testing, named Compze.Serialization.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure) since 0.114.0-alpha, and from Compze before.
+Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure) since 0.116.0-alpha, and from Compze up to 0.115.0-alpha.
 
 ## Unreleased
 
 **The samples call Compze's serializer directly, and know no store any more.** The packages Compze.Tessaging.Testing,
 Compze.DocumentDb.Testing, Compze.Teventive.MemoryImageStateStore.Testing, Compze.Teventive.TeventStore.Testing and
-Compze.Teventive.Tessaging.Testing are gone: their last release is Compze's last before this one. `ISampledStore`, `ISampledStoresBuilder`,
-`IStoredValueSerializer` and `SampleValue` are gone too.
+Compze.Teventive.Tessaging.Testing are gone: their last release is 0.115.0-alpha. `ISampledStore`, `ISampledStoresBuilder`, `IStoredValueSerializer` and
+`SampleValue` are gone too.
 
 The samples already stored still read back: leave their files as they are. To upgrade:
 

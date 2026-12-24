@@ -46,9 +46,10 @@ Each package belongs to the version line immediately after `Compze.` or `Compze.
 example, both Compze.Sql.Testing and Compze.Internals.Sql.Common belong to Sql. The packages of a line release together
 at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Abstractions, Logging, Serialization,
 SerializedData, Sql, SystemBX, Testing, TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization and
-Compze.UnitOfWork last at 0.77.0-alpha, and Compze.Abstractions, Compze.Internals.SystemBX and Compze.Internals.Testing last
-at 0.109.0-alpha, and Compze.Serialization.Testing last at the version its CHANGELOG.md says, before they moved here, and their tags came with their history: this repository's first release of each is above the
-last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
+Compze.UnitOfWork last at 0.77.0-alpha, Compze.Abstractions, Compze.Internals.SystemBX and Compze.Internals.Testing last at
+0.109.0-alpha, and Compze.Serialization.Testing last at 0.115.0-alpha, before they moved here, and their tags came with
+their history: this repository's first release of each is above the last version Compze published of it, which the shared
+feed shows. A release publishes each line whose packages no
 release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `infra-head`
 decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
 waits until Compze is ready to upgrade. Once the shared feed serves the release, `infra-head` tells those heads it
