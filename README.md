@@ -18,7 +18,7 @@ This repository was called Compze.Internals until December 2026; the packages ke
 | Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |
 | Compze.Sql.Testing, Compze.Sql.MicrosoftSql.Testing, .MySql.Testing and .PostgreSql.Testing | Test databases for an application's tests, lent by a [DbPool](https://github.com/mlidbom/Compze.DbPool), such as `PgSqlTestDatabases()`. |
 | Compze.Internals.SystemBX | Compze's own small conveniences that .NET's base class library lacks, such as `ReentrancyGuard` and `StringIndenter`. |
-| Compze.Internals.Testing | What Compze's specifications share: assertions on how long code takes, and `TestEnv`, which reads the settings of a test run. |
+| Compze.Internals.Testing | What Compze's specifications share: assertions on how long code takes, `PollAwaitExtensions`, which wait for a condition by polling, and `TestEnv`, which reads the settings of a test run. |
 | Compze.Internals.TransactionsBX | Compze's helpers for `System.Transactions`: transaction scopes that flow across awaits with Compze's timeout, participants in a transaction, and work done just before a commit. |
 | Compze.UnitOfWork | `container.ScopeFactory.ExecuteUnitOfWork(...)` pairs a fresh dependency injection scope with a transaction and passes the work its `UnitOfWork.IUnitOfWorkResolver`. |
 | Compze.Internals.UnitOfWork | What Compze's frameworks need of the unit of work to take part in units of work that they didn't begin. |

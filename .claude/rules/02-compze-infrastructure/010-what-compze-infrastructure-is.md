@@ -79,9 +79,9 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     Cloyt, Deskmancer and JAStudio. The older packages here have copies of the few helpers they use, from when it was
     Compze's.
 - **The Testing line:**
-  - **Compze.Internals.Testing:** what Compze's specifications share: assertions on how long code takes, and `TestEnv`,
-    which reads the settings of a test run. Used by Compze's specifications only. It requires Compze.Internals.SystemBX and
-    Compze.Internals.Logging at a minimum.
+  - **Compze.Internals.Testing:** what Compze's specifications share: assertions on how long code takes,
+    `PollAwaitExtensions`, which wait for a condition by polling, and `TestEnv`, which reads the settings of a test run.
+    Used by Compze's specifications only. It requires Compze.Internals.SystemBX and Compze.Internals.Logging at a minimum.
 - **The TransactionsBX line:**
   - **Compze.Internals.TransactionsBX:** Compze's helpers for `System.Transactions`: `TransactionScopeBX`, whose scopes flow
     across awaits at `ReadCommitted` with Compze's timeout, `TransactionBX`'s work on commit or completion, the participants
