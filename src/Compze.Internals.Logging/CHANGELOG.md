@@ -4,6 +4,17 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.77.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Internals.Contracts 0.9.0, which replaces Compze.Contracts.** If your code uses Compze.Contracts and got it
+  only through Compze.Internals.Logging, it compiles as long as another package, such as Compze.Threading, brings it in. Don't
+  count on that: reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- Requires Compze.SystemBX 0.8.0-beta (was 0.7.0-beta) and Compze.Threading 0.32.1 (was 0.32.0) or later.
+
 ## 0.76.0-alpha
 
 Requires Compze.Threading 0.32.0 or later. Earlier builds of the asynchronous logging methods

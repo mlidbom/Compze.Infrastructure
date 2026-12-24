@@ -5,6 +5,23 @@ what is Compze.Internals.Sql.MicrosoftSql now, are in Compze.Internals.Sql.Micro
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.85.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires exactly Compze.Internals.Sql.MicrosoftSql and Compze.Internals.Sql.Common 0.85.0-alpha, which require
+  Compze.Internals.Contracts 0.9.0 in place of Compze.Contracts.** If your code uses Compze.Contracts and got it only through
+  Compze.Sql.MicrosoftSql, it compiles as long as another package, such as Compze.Threading, brings it in. Don't count on that:
+  reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- **Breaking for code that names the type of a failed assertion's exception:** `ArgumentAssertionFailedException` is now the one
+  in `Compze.Internals.Contracts.Exceptions`, no longer the one in `Compze.Contracts.Exceptions`. A `catch` or a test that names
+  the old type may still compile, and no longer matches. Name .NET's `ArgumentException` instead, from which the old and the new
+  derive alike.
+- The changelogs of Compze.Internals.Sql.MicrosoftSql and Compze.Internals.Sql.Common apply to this upgrade too: the exceptions
+  of failed assertions have changed type.
+
 ## 0.84.0-alpha
 
 - No code changes. Requires at least Compze.DependencyInjection 0.74.0-alpha, Compze.Threading 0.32.1 and

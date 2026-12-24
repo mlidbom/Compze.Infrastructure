@@ -4,6 +4,22 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.85.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Internals.Contracts 0.9.0, which replaces Compze.Contracts.** If your code uses Compze.Contracts and got it
+  only through Compze.Internals.Sql.SerializedData, it compiles as long as another package, such as Compze.Threading, brings it
+  in. Don't count on that: reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- **Breaking for code that names the type of a failed assertion's exception:** `ArgumentAssertionFailedException` and
+  `StateAssertionFailedException` are now those in `Compze.Internals.Contracts.Exceptions`, no longer those in
+  `Compze.Contracts.Exceptions`. A `catch` or a test that names the old type may still compile, and no longer matches. Name
+  .NET's `ArgumentException` and `InvalidOperationException` instead, from which the old and the new derive alike.
+- Requires exactly Compze.Internals.Sql.Common 0.85.0-alpha, and Compze.Internals.Serialization 0.81.0-alpha (was 0.80.0-alpha)
+  or later. The stored data format is unchanged.
+
 ## 0.84.0-alpha
 
 **Breaking behavior.** `ISerializedDataMigrator.GetDatabaseVersionsAsync` and `ISerializedDataMigrator.MigrateAsync` throw
