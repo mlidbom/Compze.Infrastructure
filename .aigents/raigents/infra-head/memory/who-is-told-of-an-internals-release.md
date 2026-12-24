@@ -37,12 +37,14 @@ Who uses Compze.Infrastructure's packages (compze-head's handover, read in each 
 **Compze.Internals.Serialization**, in a third version line, Serialization. Compze published it last at 0.77.0-alpha,
 which this repository's line and tag record, so my first release of it is 0.78.0-alpha (2026-12-19):
 
-- **compze-head:** its components build their serializers on it, and Compze.Serialization.Testing, the samples
-  package that stays in Compze, depends on it.
+- **compze-head:** its components build their serializers on it.
 - **cloyt-head:** directly: `[RemovedMembers]` in 4 files, and the samples package.
 - **jastudio-head:** through the samples package in its specifications.
 - **deskmancer-head:** directly: its `Directory.Packages.props` references the package (seen 2026-12-20).
 - All three also get it through Compze's Tessaging and Teventive packages.
+- **Compze.Serialization.Testing,** the samples package, is in this line since 0.116.0-alpha (2026-12-24); Compze released it up to 0.115.0-alpha.
+  cloyt-head uses it in Cloyt.Store.Specifications and AgentHarnessHosting.Specifications, pinned exactly in both `Directory.Packages.props`, and
+  jastudio-head in JAStudio.Core.Specifications. compze-head uses it in Compze's two StoredFormats specifications. Deskmancer doesn't use it (all seen 2026-12-24).
 
 **The SerializedData line** (Compze.SerializedData), new on 2026-12-20, first released at 0.1.0-alpha with
 Serialization 0.78.0-alpha, which requires it at a minimum:
