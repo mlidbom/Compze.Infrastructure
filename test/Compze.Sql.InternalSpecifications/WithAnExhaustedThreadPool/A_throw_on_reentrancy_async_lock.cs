@@ -7,12 +7,12 @@ using Compze.xUnitBDD;
 using Xunit;
 using Compze.Sql.InternalSpecifications.TestInfrastructure;
 
-namespace Compze.Sql.InternalSpecifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Sql.InternalSpecifications.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class A_throw_on_reentrancy_async_lock
 {
-   [XF] public void Locked_enters_once_the_other_flow_releases_the_lock() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void Locked_enters_once_the_other_flow_releases_the_lock() => ExhaustedThreadPool.Run(() =>
    {
       var asyncLock = IThrowOnReentrancyAsyncLock.New();
       var inside = IThreadGate.NewClosed(WaitTimeout.Seconds(15));
