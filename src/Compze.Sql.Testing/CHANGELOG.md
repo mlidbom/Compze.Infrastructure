@@ -4,10 +4,14 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.86.0-alpha
 
-- No code changes. Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.DependencyInjection 0.75.0-alpha (was
-  0.74.0-alpha) or later, as Compze.Internals.Sql.Common does, whose changelog says what that changes for your code.
+- No code changes. Requires exactly Compze.Internals.Sql.Common 0.86.0-alpha, which requires Compze.Threading 0.33.0 (was
+  0.32.1) and Compze.DependencyInjection 0.75.0-alpha (was 0.74.0-alpha) or later. Its changelog says what that changes for
+  your code.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.DependencyInjection. If your code
+  uses it and got it only through Compze.Sql.Testing, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or
+  move your code to Compze.Internals.Contracts.
 
 ## 0.85.0-alpha
 

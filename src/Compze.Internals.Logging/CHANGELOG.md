@@ -4,11 +4,11 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
 
-- **Requires Compze.Threading 0.33.0 or later (was 0.32.1).** The assertion exceptions that Compze.Threading throws are the
+- **Requires Compze.Threading 0.33.0 (was 0.32.1) or later.** The assertion exceptions that Compze.Threading throws are the
   types of Compze.Internals.Contracts now, no longer those of Compze.Contracts: a `catch` or a test that names an old type
   may still compile, and no longer matches. Its
   [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)

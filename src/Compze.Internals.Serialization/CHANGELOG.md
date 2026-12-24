@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.117.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
 
@@ -16,6 +16,7 @@ Nothing changed in the API. What changed is what it is built on:
 - **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.TypeIdentifiers. If your code uses it
   and got it only through Compze.Internals.Serialization, it no longer compiles: reference Compze.Contracts 0.8.0 yourself,
   or move your code to Compze.Internals.Contracts.
+- Requires Compze.Abstractions 0.112.0-alpha or later (was 0.111.0-alpha).
 - If you use Compze.Internals.TypeIdentifiers.Interning, raise it to 0.76.0-alpha at the same time: each version of it
   requires one exact version of Compze.TypeIdentifiers.
 - If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact

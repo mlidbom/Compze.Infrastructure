@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.86.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
 
@@ -19,6 +19,10 @@ Nothing changed in the API. What changed is what it is built on:
 - **No longer brings in Compze.Contracts,** which came with Compze.Threading, Compze.DependencyInjection and
   Compze.TypeIdentifiers. If your code uses it and got it only through Compze.Internals.Sql.SerializedData, it no longer
   compiles: reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts.
+- **Requires Compze.Internals.Serialization 0.117.0-alpha or later (was 0.81.0-alpha),** and so raises it past the breaking
+  changes of its 0.116.0-alpha: raise Compze's packages to 0.116.0-alpha or later at the same time. With those up to
+  0.115.0-alpha, a migration of a domain database fails with a `MissingMethodException`. Its changelog says what else
+  changed.
 - If you use Compze.DependencyInjection.Autofac or Compze.DependencyInjection.Microsoft, raise them to 0.75.0-alpha at the
   same time: each version of them requires the same version of Compze.DependencyInjection, exactly.
 - If you use Compze.Internals.TypeIdentifiers.Interning, raise it to 0.76.0-alpha at the same time: each version of it

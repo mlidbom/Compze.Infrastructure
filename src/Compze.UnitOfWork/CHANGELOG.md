@@ -4,7 +4,7 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.83.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
 
@@ -19,6 +19,7 @@ Nothing changed in the API. What changed is what it is built on:
 - **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.DependencyInjection. If your code
   uses it and got it only through Compze.UnitOfWork, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or
   move your code to Compze.Internals.Contracts.
+- Requires Compze.Internals.TransactionsBX 0.81.0-alpha or later (was 0.80.0-alpha).
 - If you use Compze.DependencyInjection.Autofac or Compze.DependencyInjection.Microsoft, raise them to 0.75.0-alpha at the
   same time: each version of them requires the same version of Compze.DependencyInjection, exactly.
 - If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact
