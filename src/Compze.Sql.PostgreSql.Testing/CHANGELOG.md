@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.PostgreSql.Testing will be documented in this 
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DbPool and Compze.DbPool.PostgreSql 0.46.0-alpha or later (were 0.44.0-alpha). Their API and behavior are unchanged,
+  and the upgrade needs no newer DbPool service.
+
 ## 0.86.0-alpha
 
 - No code changes. Requires exactly Compze.Sql.Testing and Compze.Internals.Sql.PostgreSql 0.86.0-alpha, which require

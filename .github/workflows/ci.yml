@@ -73,7 +73,7 @@ jobs:
 
       - name: Start the DbPool service
         id: dbpool-service
-        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.44.0-alpha
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.46.0-alpha
         with:
           servers: MsSql MySql PgSql
 
@@ -127,7 +127,7 @@ jobs:
 
       - name: Start the DbPool service
         id: dbpool-service
-        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.44.0-alpha
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.46.0-alpha
         with:
           servers: MsSql PgSql
 

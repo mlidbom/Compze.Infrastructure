@@ -4,6 +4,11 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.46.0-alpha or later (were 0.44.0-alpha). Their API and behavior are unchanged,
+  and the upgrade needs no newer DbPool service.
+
 ## 0.86.0-alpha
 
 - No code changes. Requires exactly Compze.Sql.Testing and Compze.Internals.Sql.MicrosoftSql 0.86.0-alpha, which require
