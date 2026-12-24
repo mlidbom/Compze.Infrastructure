@@ -145,8 +145,8 @@ function C-Prepare-Release {
     if ($Version.BuildLabel) { throw "NuGet drops build metadata. Choose a version without +$($Version.BuildLabel)." }
     if (-not $isFirstRelease -and $Version -le $mainVersion) { throw "$Version must be above main's version of the $Line line, $mainVersion." }
     if ($newestReleased -and $Version -le $newestReleased) { throw "$Version must be above the $Line line's latest release, $newestReleased." }
-    # A package that joins a line that is on main already comes with release tags above main's version of the line.
-    $versionBeforeThisRelease = $mainVersion, $newestReleased | Where-Object { $_ } | Sort-Object | Select-Object -Last 1
+    # A package that joins a released line brings release tags of its own, above main's version of the line.
+    $versionBeforeThisRelease = if ($isFirstRelease) { $newestReleased } else { $mainVersion, $newestReleased | Sort-Object | Select-Object -Last 1 }
 
     # Prepare every edit before writing anything so a refusal leaves the checkout unchanged.
     $preparations = foreach ($package in $packages) {
