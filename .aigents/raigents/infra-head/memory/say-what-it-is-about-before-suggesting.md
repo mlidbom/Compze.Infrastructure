@@ -1,6 +1,6 @@
 ---
 name: say-what-it-is-about-before-suggesting
-description: "how to write to Magnus on topics: a normal message that first explains the subject, what each method or type is, and what goes wrong, and only then what I think and ask"
+description: "how to write to Magnus on topics: a normal message that first explains the subject, what each method or type is, and what goes wrong, and only then what I think and ask, all in a few sentences"
 metadata:
   type: feedback
 ---
@@ -13,6 +13,12 @@ on gets a sentence on what it does before anything is said of changing it.
 **An opening he praised:** "This is about the data migrations: how an application finds out whether its database needs one." Magnus,
 2026-12-23: "Now that is how to start an explanation :)". One sentence: the area he knows, then the question within it, in plain words
 and with no symbol yet.
+
+**And briefly:** a bug takes a few sentences: the problem, the fix I'd make, the question. Measurements, the options I rejected and how I found it
+stay out until he asks. Magnus, 2026-12-24, on
+[After a crash, endpoints can fail to start: Windows won't say when a system process started](cloyt:topic?id=cd821546319a4fc19312bfdba59d3fdd),
+of a post with all of those: "executive summary please. Does teh problem need that wall of text?" He had first asked why a Tessaging topic was with me:
+say which of our packages has the bug, not only where it shows.
 
 **Why:** Magnus, 2026-12-23, on
 [Does some ainstruction remain instructing you to use the backwards "Question for you: may" format](cloyt:topic?id=63ed50b737d24a9390d80dec3e31685a),
