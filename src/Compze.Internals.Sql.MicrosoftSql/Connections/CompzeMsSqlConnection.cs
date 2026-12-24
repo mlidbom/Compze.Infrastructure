@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.Sql.Common._internal;
 using Compze.Internals.Sql.Common.Connections;
 using Compze.Threading.Tasks;

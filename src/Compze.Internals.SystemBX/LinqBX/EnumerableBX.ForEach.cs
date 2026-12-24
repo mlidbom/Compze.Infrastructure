@@ -1,5 +1,5 @@
 using JetBrains.Annotations;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 
 // ReSharper disable PossibleMultipleEnumeration
 

@@ -1,5 +1,5 @@
 using System.Data;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Npgsql;
 
 namespace Compze.Internals.Sql.PostgreSql._private;

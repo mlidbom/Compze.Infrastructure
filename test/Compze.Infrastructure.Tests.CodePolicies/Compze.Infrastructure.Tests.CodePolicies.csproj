@@ -16,7 +16,7 @@
     <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
+    <PackageReference Include="Compze.Internals.Contracts" Version="$(CompzeInternalsContractsVersion)" />
     <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
     <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />
   </ItemGroup>

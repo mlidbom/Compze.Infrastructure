@@ -1,8 +1,8 @@
 using System.Reflection;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.SerializedData;
 using Compze.TypeIdentifiers;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 
 namespace Compze.Internals.Serialization._private;
 

@@ -1,5 +1,5 @@
 using System.Reflection;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using EnumerableBX = Compze.Internals.SystemBX.CollectionsBX.GenericBX.EnumerableBX;
 
 namespace Compze.Internals.SystemBX.ReflectionBX;

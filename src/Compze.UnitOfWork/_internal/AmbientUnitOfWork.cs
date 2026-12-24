@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Transactions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.SystemBX;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 
 namespace Compze.UnitOfWork._internal;
 

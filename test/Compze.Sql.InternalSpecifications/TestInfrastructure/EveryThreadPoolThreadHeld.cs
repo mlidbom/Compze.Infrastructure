@@ -1,7 +1,7 @@
 using System.Diagnostics;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 
 namespace Compze.Sql.InternalSpecifications.TestInfrastructure;
 

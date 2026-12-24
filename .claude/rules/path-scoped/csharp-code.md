@@ -15,15 +15,22 @@ and design rules no inspection covers.
 ## Contracts & null handling
 
 - **Nullable reference types enabled** in all projects.
-- Use Compze.Contracts' asserters, `Contract.Argument`, `Contract.State` and `Contract.Invariant`:
+- Use Compze.Internals.Contracts' asserters, `Contract.Argument`, `Contract.State` and `Contract.Invariant`:
   - `Argument.Assert(condition)` and `Argument.NotNull(value)`: an `ArgumentAssertionFailedException`, which is an
     `ArgumentException`, or an `ArgumentNullException` for a null.
   - `State.Assert(condition)`, `State.NotNull(value)` and `State.NotDisposed(...)`: a `StateAssertionFailedException`,
     which is an `InvalidOperationException`.
   - `Invariant.Assert(condition)`: an `InvariantAssertionFailedException`.
-  - `Assert` takes a message as `() => "…"` where the condition's source text, which it reports, isn't message enough.
-- A project's `.GlobalUsings.cs` usually has `global using static Compze.Contracts.Contract;`, so that `Argument` and
-  `State` need no `Contract.` prefix; the assertion methods are extension methods, which need `using Compze.Contracts;`.
+  - `Assert` reports the condition's source text. Where that isn't message enough, pass the message as one interpolated
+    string, `$"…"`, which is formatted only when the assertion fails, or as a lambda, `() => …`, when a method makes it. A
+    plain string doesn't compile.
+- A project's `.GlobalUsings.cs` usually has `global using static Compze.Internals.Contracts.Contract;`, so that `Argument`
+  and `State` need no `Contract.` prefix; the assertion methods are extension methods, which need
+  `using Compze.Internals.Contracts;`.
+- **Never write `using Compze.Contracts;`.** Compze.Contracts is the package that Compze.Internals.Contracts replaced.
+  Compze.Threading and other dependencies still bring it in, so code that uses it compiles.
+- An assertion exception from another library, such as Compze.Threading, may be the old package's type. Name the .NET base
+  type instead: `ArgumentException` or `InvalidOperationException`.
 - In an expression, `value._assert().NotNull()` asserts a value and returns it as not null.
 - Prefer these over manual if clauses and throwing.
 

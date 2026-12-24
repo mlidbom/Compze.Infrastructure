@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.Serialization;
 using Compze.Internals.Sql.Common.Connections;
 using Compze.SerializedData;

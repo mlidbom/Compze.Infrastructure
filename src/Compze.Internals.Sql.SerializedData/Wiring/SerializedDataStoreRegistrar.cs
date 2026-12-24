@@ -1,6 +1,6 @@
-using Compze.Contracts;
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
+using Compze.Internals.Contracts;
 using Compze.Internals.Sql.Common._internal.Schema;
 using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.Internals.Sql.SerializedData._private;

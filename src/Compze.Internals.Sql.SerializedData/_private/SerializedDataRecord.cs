@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using System.Globalization;
 using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.Internals.Sql.Common.Commands;

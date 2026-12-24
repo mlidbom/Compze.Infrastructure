@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 using Compze.Abstractions._private;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 
 namespace Compze.Abstractions;
 

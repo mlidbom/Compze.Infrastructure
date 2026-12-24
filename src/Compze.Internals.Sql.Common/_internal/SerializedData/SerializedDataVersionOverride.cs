@@ -1,5 +1,5 @@
 using System.Reflection;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.SerializedData;
 
 namespace Compze.Internals.Sql.Common._internal.SerializedData;

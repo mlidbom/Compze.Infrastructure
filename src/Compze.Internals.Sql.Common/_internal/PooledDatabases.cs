@@ -1,6 +1,6 @@
-using Compze.Contracts;
 using Compze.DependencyInjection;
 using Compze.DependencyInjection.Abstractions;
+using Compze.Internals.Contracts;
 using Compze.Internals.Sql.Common.TestPools;
 using Compze.SystemBX.CollectionsBX.GenericBX;
 using Compze.Threading.ResourceAccess;

@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.Sql.Common._internal.ProcessLocks;
 using Compze.Internals.Sql.Common.ProcessLocks;
 

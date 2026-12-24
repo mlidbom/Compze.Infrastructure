@@ -1,5 +1,5 @@
 using Compze.DependencyInjection.Abstractions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.DependencyInjection;
 using Compze.Internals.Sql.Common._internal;
 using Compze.Internals.Sql.MySql.Connections;

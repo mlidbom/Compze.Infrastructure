@@ -2,4 +2,4 @@
 global using static Compze.UnitStatics;
 global using Compze.Underscore;
 global using Compze.SystemBX;
-global using static Compze.Contracts.Contract;
+global using static Compze.Internals.Contracts.Contract;
