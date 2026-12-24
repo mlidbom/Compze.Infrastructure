@@ -4,6 +4,16 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+**Breaking.** Recompile every caller of `IStoredJson`.
+
+- **The parameter `isNoneType` is gone** from `IStoredJson.For`, `IStoredJson.At` and `IStoredJson.SkippingUnknownMembersAt`: leave the argument out.
+  Only `IStoredJson.GetStoredMembers` used it.
+- **`IStoredJson.GetStoredMembers` and `StoredMember` are no longer public.** Only Compze.Serialization.Testing used them, and it is released from
+  the same repository now, at the same version as this package.
+- **New dependency:** Compze.Abstractions, for `Option<T>`.
+
 ## 0.80.0-alpha
 
 **Breaking API renames.** Recompile callers with Compze.SerializedData 0.2.0-alpha or later.

@@ -43,7 +43,7 @@ sealed class TheSpecificationsStoresMigrator : ISerializedDataStoreMigrator
    {
       var asStored = ICompzeSerializer.At(migration.SourceVersions, _typeMap);
       var asTheBuildWritesIt = ICompzeSerializer.For(_typeMap);
-      var asRead = IStoredJson.At(migration.SourceVersions, _typeMap, isNoneType: _ => false);
+      var asRead = IStoredJson.At(migration.SourceVersions, _typeMap);
       return migration.RewriteInBatchesAsync(
          prepareRead: PrepareRead,
          readRow: reader => (Id: reader.GetInt32(0), TypeId: reader.GetString(1), Json: reader.GetString(2)),

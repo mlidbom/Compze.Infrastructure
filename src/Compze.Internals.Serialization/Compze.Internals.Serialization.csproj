@@ -12,6 +12,10 @@
       <PackageReference Include="Compze.Threading" Version="$(CompzeThreadingVersion)" />
    </ItemGroup>
    <ItemGroup>
+      <InternalsVisibleTo Include="Compze.Serialization.Testing" />
+   </ItemGroup>
+   <ItemGroup>
+      <ProjectReference Include="..\Compze.Abstractions\Compze.Abstractions.csproj" />
       <ProjectReference Include="..\Compze.SerializedData\Compze.SerializedData.csproj" />
    </ItemGroup>
 </Project>

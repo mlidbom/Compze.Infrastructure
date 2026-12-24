@@ -4,33 +4,23 @@
       <IsPackable>false</IsPackable>
    </PropertyGroup>
    <ItemGroup>
-      <PackageReference Include="Microsoft.NET.Test.Sdk" Version="$(MicrosoftNetTestSdkVersion)" />
-      <PackageReference Include="xunit.runner.visualstudio" Version="$(XUnitRunnerVisualStudioVersion)">
+      <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
+      <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
          <PrivateAssets>all</PrivateAssets>
          <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
       </PackageReference>
-      <PackageReference Include="xunit.v3.mtp-off" Version="$(XUnitV3Version)" />
+      <PackageReference Include="xunit.v3.mtp-off" Version="4.0.3" />
       <PackageReference Include="JetBrains.Annotations.Sources" Version="2025.2.4" PrivateAssets="all" />
    </ItemGroup>
    <ItemGroup>
+      <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
+      <PackageReference Include="Compze.TypeIdentifiers" Version="$(CompzeTypeIdentifiersVersion)" />
       <PackageReference Include="Compze.xUnitBDD" Version="$(CompzeXUnitVersion)" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.Must" Version="$(CompzeMustVersion)" />
-   </ItemGroup>
-   <ItemGroup>
-      <PackageReference Include="Compze.TypeIdentifiers" Version="$(CompzeTypeIdentifiersVersion)" />
-   </ItemGroup>
-   <ItemGroup>
-      <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
-   </ItemGroup>
-   <ItemGroup>
-      <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
-   </ItemGroup>
-   <ItemGroup>
       <ProjectReference Include="..\..\src\Compze.Abstractions\Compze.Abstractions.csproj" />
-   </ItemGroup>
-   <ItemGroup>
+      <ProjectReference Include="..\..\src\Compze.Internals.Serialization\Compze.Internals.Serialization.csproj" />
+      <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
       <ProjectReference Include="..\..\src\Compze.Serialization.Testing\Compze.Serialization.Testing.csproj" />
    </ItemGroup>
 </Project>

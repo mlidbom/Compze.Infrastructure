@@ -4,6 +4,51 @@ All notable changes to Compze.Serialization.Testing, named Compze.Serialization.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure) since 0.114.0-alpha, and from Compze before.
+
+## Unreleased
+
+**The samples call Compze's serializer directly, and know no store any more.** The packages Compze.Tessaging.Testing,
+Compze.DocumentDb.Testing, Compze.Teventive.MemoryImageStateStore.Testing, Compze.Teventive.TeventStore.Testing and
+Compze.Teventive.Tessaging.Testing are gone: their last release is Compze's last before this one. `ISampledStore`, `ISampledStoresBuilder`,
+`IStoredValueSerializer` and `SampleValue` are gone too.
+
+The samples already stored still read back: leave their files as they are. To upgrade:
+
+1. **Remove the references to the five packages,** with the `using`s of their namespaces.
+2. **Say which classes you store, in place of the stores:**
+
+   ```csharp
+   //Before
+   ISerializationSamples.FromFolder("Samples", MapTypes, stores => stores.MemoryImageStateStore().Tessaging())
+   //After
+   ISerializationSamples.FromFolder("Samples", MapTypes,
+                                    requireSampleOf: type => type.IsAssignableTo(typeof(IAtLeastOnceTessage)) || type.IsAssignableTo(typeof(ITaggregate)))
+   ```
+
+   `FromFolder("Samples", [assembly], ...)`, for samples without type mappings, takes `requireSampleOf` too.
+3. **List each value with `Sample`:**
+
+   | Before | After |
+   |---|---|
+   | `.Snapshot<VocabNote, VocabSnapshot>(aVocab)` | `.Sample(aVocab, storedAs: typeof(VocabNote))` |
+   | `.Snapshot<VocabNote, VocabSnapshot>("vocab", aVocab)` | `.Sample(aVocab, storedAs: "vocab")` |
+   | `.Tessage(aTessage)` | `.Sample(aTessage)` |
+   | `.Tessage<VocabNote>(aTevent)`, `.Tevent<VocabNote>(aTevent)` | `.Sample(aTevent)` |
+   | `.Document(aDocument)` | `.Sample(aDocument)` |
+
+   A value listed with a name counts for its own class, not for its taggregate class: `requireSampleOf` then says yes to the snapshot's class.
+4. **Declare the assembly of `IExactlyOnceTevent`,** `types.MapTypesFromAssemblyContaining<IExactlyOnceTevent>()`, if you have samples of
+   tevents: those stored before hold each in its wrapper, whose type id that assembly maps.
+5. **Run the specification, and commit the samples it stores.** A tevent is listed without its wrapper now, so each gets a new sample, beside
+   the one stored before, which still guards what your endpoints have stored.
+
+- **A sample no longer covers the wrapper that a store puts a tevent in.** If the wrapper is a class of yours, list one tevent in it for each
+  taggregate: `.Sample(new VocabTevent<IVocabTevent.Renamed>(aTevent))`.
+- **New samples go directly in the folder,** no longer in one for each store's kind, and their files hold no `Kind`.
+- **No value is required in a member that a class inherits from an assembly you don't declare,** such as the taggregate's id in a tevent, which
+  only publishing the tevent sets.
+
 ## 0.112.0-alpha
 
 - No changes of its own: every release publishes all of Compze's packages.

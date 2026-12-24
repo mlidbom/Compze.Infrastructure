@@ -12,7 +12,7 @@ public class When_comparing_a_value_stored_at_an_earlier_version_with_its_rewrit
       public string Holder { get; set; } = "";
    }
 
-   static IStoredJson StoredAt(int version) => IStoredJson.At(ThisAssemblyAt(version), TypeMap, _ => false);
+   static IStoredJson StoredAt(int version) => IStoredJson.At(ThisAssemblyAt(version), TypeMap);
 
    static readonly ICompzeSerializer TheBuildsSerializer = ICompzeSerializer.For(TypeMap);
 
@@ -29,7 +29,7 @@ public class When_comparing_a_value_stored_at_an_earlier_version_with_its_rewrit
                  .Must().SequenceEqual(["Receipt.Kept: stored true, read back false"]);
 
    [XF] public void compared_as_stored_at_the_build_s_versions_the_renamed_member_is_lost() =>
-      IStoredJson.For(TypeMap, isNoneType: _ => false)
+      IStoredJson.For(TypeMap)
                  .DescribeLosses(typeof(ReceiptHolder), ReceiptStoredAt8, Rewritten<ReceiptHolder>(8, ReceiptStoredAt8))
                  .Must().SequenceEqual(["Receipt.Kept: stored true, read back nothing"]);
 
@@ -45,26 +45,11 @@ public class When_comparing_a_value_stored_at_an_earlier_version_with_its_rewrit
          TheBuildsSerializer.Serialize(SkippingUnknownMembersAtVersion(8).Deserialize<ReceiptHolder>(StoredWithAMemberTheTypeDoesntHave));
 
       [XF] public void a_member_the_type_doesnt_have_is_no_loss() =>
-         IStoredJson.SkippingUnknownMembersAt(ThisAssemblyAt(8), TypeMap, isNoneType: _ => false)
+         IStoredJson.SkippingUnknownMembersAt(ThisAssemblyAt(8), TypeMap)
                     .DescribeLosses(typeof(ReceiptHolder), StoredWithAMemberTheTypeDoesntHave, _rewritten).Must().BeEmpty();
 
       [XF] public void compared_as_read_by_a_reader_that_refuses_it_the_member_is_lost() =>
          StoredAt(8).DescribeLosses(typeof(ReceiptHolder), StoredWithAMemberTheTypeDoesntHave, _rewritten)
                     .Must().SequenceEqual(["Receipt.Unheard: stored 1, read back nothing"]);
-   }
-
-   public class listing_the_members_it_holds : When_comparing_a_value_stored_at_an_earlier_version_with_its_rewrite
-   {
-      readonly StoredMember _renamed = StoredAt(8).GetStoredMembers(typeof(ReceiptHolder), ReceiptStoredAt8).Single(it => it.Type == typeof(When_a_member_was_renamed_twice.Receipt));
-
-      [XF] public void a_renamed_member_has_its_current_name() => _renamed.Name.Must().Be("Accepted");
-      [XF] public void a_renamed_member_is_at_the_path_of_its_stored_names() => _renamed.Path.Must().Be("Receipt.Kept");
-      [XF] public void a_renamed_members_full_name_includes_its_type_and_current_name() =>
-         _renamed.FullName.Must().Be($"{typeof(When_a_member_was_renamed_twice.Receipt).FullName}.Accepted");
-
-      [XF] public void a_renamed_member_with_a_stored_value_has_a_value() => _renamed.HasValue.Must().BeTrue();
-
-      [XF] public void a_member_stored_as_null_has_no_value() =>
-         StoredAt(8).GetStoredMembers(typeof(ReceiptHolder), """{ "Holder": null }""").Single().HasValue.Must().BeFalse();
    }
 }

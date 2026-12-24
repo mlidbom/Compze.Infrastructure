@@ -14,6 +14,7 @@
   </Folder>
   <Folder Name="/Serialization/">
     <Project Path="src/Compze.Internals.Serialization/Compze.Internals.Serialization.csproj" />
+    <Project Path="src/Compze.Serialization.Testing/Compze.Serialization.Testing.csproj" />
   </Folder>
   <Folder Name="/SerializedData/">
     <Project Path="src/Compze.SerializedData/Compze.SerializedData.csproj" />
@@ -56,6 +57,7 @@
     <Project Path="test/Compze.Internals.SystemBX.Tests/Compze.Internals.SystemBX.Tests.csproj" />
     <Project Path="test/Compze.Internals.Testing.Specifications/Compze.Internals.Testing.Specifications.csproj" />
     <Project Path="test/Compze.Internals.TransactionsBX.Specifications/Compze.Internals.TransactionsBX.Specifications.csproj" />
+    <Project Path="test/Compze.Serialization.Testing.Specifications/Compze.Serialization.Testing.Specifications.csproj" />
     <Project Path="test/Compze.SerializedData.Specifications/Compze.SerializedData.Specifications.csproj" />
     <Project Path="test/Compze.Sql.InternalSpecifications/Compze.Sql.InternalSpecifications.csproj" />
     <Project Path="test/Compze.Sql.Specifications/Compze.Sql.Specifications.csproj" />

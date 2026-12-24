@@ -39,11 +39,8 @@ data versions, as the declarations of [Compze.SerializedData](https://www.nuget.
 `ICompzeSerializer.At(versions, typeMap)` reads a member renamed since by the name it had then, and skips a member removed
 since. Every serializer rejects an invalid declaration as it first encounters the type.
 
-Use `IStoredJson.At(versions, typeMap, isNoneType)` for JSON stored at earlier versions, or
-`IStoredJson.For(typeMap, isNoneType)` for the build's versions. `IStoredJson.DescribeLosses` compares the stored
-JSON with its rewrite and returns one line per loss. `IStoredJson.GetStoredMembers` lists the members by their
-current identities (`StoredMember.FullName`) and stored paths (`StoredMember.Path`). `StoredMember.HasValue`
-is false for null, an empty collection or a value whose type the `isNoneType` predicate recognizes as None.
+Use `IStoredJson.At(versions, typeMap)` for JSON stored at earlier versions, or `IStoredJson.For(typeMap)` for the build's
+versions. `IStoredJson.DescribeLosses` compares the stored JSON with its rewrite and returns one line per loss.
 
 ## C# union members
 

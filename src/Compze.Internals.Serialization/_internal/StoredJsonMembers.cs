@@ -1,24 +1,23 @@
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization.Metadata;
+using Compze.Abstractions;
+using Compze.Internals.Serialization._private;
+using Compze.SerializedData;
+using Compze.TypeIdentifiers;
 
-namespace Compze.Internals.Serialization._private;
+namespace Compze.Internals.Serialization._internal;
 
 ///<summary>Each member stored JSON holds, of the type it is a member of, wherever that type sits: as a member, in a collection, or behind<br/>
 /// an interface. A dictionary's keys are its data, not members. A member renamed since the JSON was stored is listed by its current name,<br/>
 /// at the path of the stored names.</summary>
-sealed class MembersOfStoredJson
+sealed class StoredJsonMembers
 {
    readonly TypesInStoredJson _types;
-   readonly Func<Type, bool> _isNoneType;
 
-   ///<param name="types">The types of the values in the JSON.</param>
-   ///<param name="isNoneType">Whether a value of a type, which its <c>$type</c> names, is an absence of a value, as Compze's<br/>
-   /// <c>Option&lt;T&gt;.None</c> is: a member that holds one holds no value.</param>
-   internal MembersOfStoredJson(TypesInStoredJson types, Func<Type, bool> isNoneType)
-   {
-      _types = types;
-      _isNoneType = isNoneType;
-   }
+   StoredJsonMembers(TypesInStoredJson types) => _types = types;
+
+   ///<summary>The members of JSON of <paramref name="typeMap"/>'s types, stored at <paramref name="versions"/>.</summary>
+   internal static StoredJsonMembers At(SerializedDataVersions versions, ITypeMap typeMap) => new(TypesInStoredJson.At(versions, typeMap));
 
    ///<summary>The members of <paramref name="json"/>, stored as a <paramref name="type"/>.</summary>
    internal IReadOnlyList<StoredMember> GetStoredMembers(Type type, string json)
@@ -50,13 +49,13 @@ sealed class MembersOfStoredJson
          if(member == TypesInStoredJson.TypeIdPropertyName) continue;
 
          var memberType = _types.TypeOfMember(type, member);
-         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, _types.CurrentNameOf(type, member), Within(path, member), HasValue(memberValue, memberType)));
+         if(kind == JsonTypeInfoKind.Object) members.Add(new StoredMember(type, _types.DeclaringTypeOf(type, member), _types.CurrentNameOf(type, member), Within(path, member), HasValue(memberValue, memberType)));
          Collect(memberType, memberValue, PathOf(kind, path, member), members);
       }
    }
 
-   ///<summary>Whether <paramref name="value"/>, where a <paramref name="declared"/> is declared, holds a value: not null, not an absence of<br/>
-   /// a value, and not a collection with no items.</summary>
+   ///<summary>Whether <paramref name="value"/>, where a <paramref name="declared"/> is declared, holds a value: not null, not an<br/>
+   /// <see cref="Option{T}.None"/>, and not a collection with no items.</summary>
    bool HasValue(JsonNode? value, Type declared) =>
       value switch
       {
@@ -68,7 +67,7 @@ sealed class MembersOfStoredJson
          _ => true
       };
 
-   bool IsNone(JsonObject value) => _types.TypeIdIn(value) is {} type && _isNoneType(type);
+   bool IsNone(JsonObject value) => _types.TypeIdIn(value) is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(Option<>.None);
 
    ///<summary>The path of what <paramref name="member"/> holds, in an object of a <paramref name="kind"/> at <paramref name="path"/>: a<br/>
    /// member's own path, a dictionary's values as its items, and the items a collection's <c>$type</c> is written beside as the collection.</summary>

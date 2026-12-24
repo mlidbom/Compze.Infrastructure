@@ -1,4 +1,3 @@
-using Compze.Serialization.Testing.Specifications.TheConsumersStores;
 using Compze.TypeIdentifiers;
 
 [assembly: AssemblyTypeMapper(typeof(Compze.Serialization.Testing.Specifications.TheConsumersDomain.TypeIdsOfTheConsumersDomain))]

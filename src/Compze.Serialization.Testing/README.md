@@ -1,26 +1,14 @@
 # Compze.Serialization.Testing
 
-Serialization samples for your specifications: the JSON your stores wrote of your types, each stored in a file
-checked in with your code, and read back by every later build. A change that would prevent a new build from reading what an
-earlier build stored then fails a specification, not the first read in production: a stored member renamed without its
+Serialization samples for your specifications: the JSON that Compze's serializer wrote of the types you store, each stored in a
+file checked in with your code, and read back by every later build. A change that would prevent a new build from reading what
+an earlier build stored then fails a specification, not the first read in production: a stored member renamed without its
 stored name declared, a type id mapping removed, or a member that no longer gets back what it stored.
 
-## Reference the testing package of each store you use
+Every store of Compze's writes your types with that one serializer: the memory image state store, the tevent store, the document
+db, and the inbox and outbox of an endpoint. So one list of samples serves them all.
 
-This package knows no store. Each store's testing package adds the method that declares the store, and the methods that list
-its values:
-
-| Package | Declares | Lists |
-|---------|----------|-------|
-| Compze.Teventive.MemoryImageStateStore.Testing | `MemoryImageStateStore()` | `Snapshot` |
-| Compze.Teventive.TeventStore.Testing | `TeventStore()` | `Tevent` |
-| Compze.Tessaging.Testing | `Tessaging()` | `Tessage` |
-| Compze.Teventive.Tessaging.Testing | none: it adds to Compze.Tessaging.Testing's | `Tessage<TTaggregate>`, for a taggregate's exactly-once tevents |
-| Compze.DocumentDb.Testing | `DocumentDb()` | `Document` |
-
-An application with a store of its own implements `ISampledStore` for it, and declares it with `ISampledStoresBuilder.Add`.
-
-## List a value of each shape your stores persist
+## List a value of each shape you store
 
 ```csharp
 public class What_earlier_builds_stored_reads_back
@@ -28,60 +16,60 @@ public class What_earlier_builds_stored_reads_back
    [Fact] public void Every_sample_reads_back_with_nothing_lost() =>
       ISerializationSamples.FromFolder("SerializationSamples",
                                        types => types.MapTypesFromAssemblyContaining<VocabNote>(),
-                                       stores => stores.MemoryImageStateStore().TeventStore().Tessaging().DocumentDb())
-                           .Snapshot<VocabNote, VocabSnapshot>(AVocabWithEveryMemberSet())
-                           .Tevent<User>(new UserRegistered(userId, "someone@example.com"))
-                           .Tessage(new RenameVocab(vocabId, "to eat"))
-                           .Document(new ReadingSettings(fontSize: 14))
+                                       requireSampleOf: type => type.IsAssignableTo(typeof(IAtLeastOnceTessage))
+                                                             || type.IsAssignableTo(typeof(ITaggregate)))
+                           .Sample(new RenameVocab(vocabId, "to eat"))
+                           .Sample(new VocabRenamed("to eat"))
+                           .Sample(new ReadingSettings(fontSize: 14))
+                           .Sample(AVocabSnapshotWithEveryMemberSet(), storedAs: typeof(VocabNote))
                            .AssertEachReadsBack();
 }
 ```
 
-- **The type mappings:** declare, as your endpoint declares them to its type map, the assemblies of what your stores
-  persist with a type id: tevents, tessages, documents, values behind an interface, and taggregate classes whose
-  snapshots are known by their type ids. The check fails for each class your stores persist in those assemblies with no
-  value listed.
+- **The type mappings:** declare, as your endpoint declares them to its type map, the assemblies of what you store with a type
+  id: tevents, tessages, documents, values behind an interface, and taggregate classes whose snapshots are known by their type
+  ids.
   - **Pass the method that the migration of your domain database declares its types with,** if you have one. The
     migration refuses to run while a tessage is stored whose type isn't mapped, so an assembly missing there is noticed,
     and none it reads can be missing here.
-  - **The assemblies your stores require are declared for you,** and no value of their classes is required.
   - Also declare each assembly whose serialized data version the samples need to record, even when its mapper maps no
     types.
-- **Without type mappings:** if your stores persist only snapshots known by a name of their class's own, as a memory
-  image state store that persists them in JSON files does, name the assemblies of the classes instead:
-  `ISerializationSamples.FromFolder("SerializationSamples", [typeof(VocabNote).Assembly], stores => stores.MemoryImageStateStore())`.
-- **The stores:** declare every store that persists your types. The check requires a value of each class a declared store
-  persists, and a class that two of them persist needs one listed for each, since each writes it in its own way. Listing a
-  value for a store that isn't declared throws, and a stored sample of one fails the check.
-- **`Snapshot<TTaggregate, TSnapshot>`:** a taggregate's snapshot, as a memory image state store persists it. Its class's
-  samples are known by the class's TypeId, `Snapshot<VocabNote, VocabSnapshot>(aVocab)`, which needs the class mapped
-  in an assembly declared to the samples, or by a name of the class's own that outlives renaming it, such as the folder
-  `UseFolder` gives it: `Snapshot<VocabNote, VocabSnapshot>("vocab", aVocab)`.
-- **`Tevent<TTaggregate>`:** a tevent, as the tevent store persists it, wrapped as that taggregate class wraps the tevents it
-  publishes.
-- **`Tessage`:** an at-least-once or exactly-once tommand, or an exactly-once tevent, as an endpoint's inbox and outbox store it.
-- **`Tessage<TTaggregate>`:** a taggregate's exactly-once tevent, as an endpoint's inbox and outbox store it: with the id, the version and
-  the time that publishing gives it, wrapped as that taggregate class wraps the tevents it publishes.
-- **`Document`:** a document, as the document db stores it.
+- **`requireSampleOf`** says which classes you store. The check asks it of each concrete class in the assemblies you declare, and
+  fails for one it says yes to with no value listed. No class says that its instances are documents, so name those you store, if
+  you want them checked.
+- **`Sample(value)`:** a value stored as what it is, such as a tessage or a document. Its samples are known by its class's TypeId.
+- **`Sample(value, storedAs: typeof(VocabNote))`:** a value stored as another class: a snapshot, stored as its taggregate class. Its
+  samples are known by that class's TypeId.
+- **`Sample(value, storedAs: "vocab")`:** a value known by a name that outlives renaming its class, such as the folder that `UseFolder`
+  gives a taggregate class. It needs no type mapping.
+- **Without type mappings:** if you store only values known by names, as a memory image state store that persists its snapshots in
+  JSON files does, name the assemblies of the classes instead:
+  `ISerializationSamples.FromFolder("SerializationSamples", [typeof(VocabNote).Assembly], requireSampleOf: type => type == typeof(VocabSnapshot))`.
 
 Give each value something in every member: the check fails for a member that no sample holds a value in.
+
+### What a sample leaves out
+
+A sample holds your value, not what a store adds of its own:
+
+- **A tevent's wrapper.** An endpoint and a tevent store store each tevent in a wrapper, `PublisherTevent<TTevent>` or the wrapper class
+  of its taggregate. If the wrapper is a class of yours, list one tevent in it for each taggregate, so that its type id is
+  guarded too: `Sample(new VocabTevent<IVocabTevent.Renamed>(new VocabRenamed("to eat")))`.
+- **What only publishing a tevent sets,** such as the taggregate's id and version. The check requires no value in a member that a class
+  inherits from an assembly you don't declare.
 
 ## What the check does
 
 1. **Stores a new sample** of each value listed whose shape no sample of its type has: the same members holding values,
    nested the same way, holding values of the same types. It then fails, listing the new samples: commit them with the
    change that made them. A sample is never written over.
-2. **Reads every sample back,** at the serialized data versions it was stored at, as the store reads what it holds, and
-   writes what it read again as the store writes it today. It fails for a sample that doesn't read, such as one holding a
+2. **Reads every sample back,** at the serialized data versions it was stored at, as a migration reads it, and writes what it
+   read again as today's build writes it. It fails for a sample that doesn't read, such as one holding a
    member its type no longer has, and for each member a sample holds with a value that doesn't come back equal, such as
    one that is now computed. Member order, formatting, members held as null, members only today's build writes, and
    members the type names as removed make no difference.
-3. **Fails for each class a declared store persists with no value listed for it,** in the assemblies your type mappings declare, or
-   those you name:
-   - **A memory image state store** persists the taggregates that are `ISnapshotable<TSelf, TSnapshot>`.
-   - **A tevent store** persists the `ITaggregateTeventWithIdentity`s.
-   - **An endpoint's inbox and outbox** store the `IAtLeastOnceTessage`s, which every `IExactlyOnceTessage` is too.
-   - **A document db** may store any class, and none says so, so the check can't know which are missing.
+3. **Fails for each class that requires a sample with no value listed for it.** A value counts for its own class, or for the class it is
+   listed `storedAs`.
 4. **Fails for each member that no sample holds a value in,** naming it: a member that holds null, `Option<T>.None` or
    a collection with no items guards nothing. A member is its type's wherever the type sits, so one sample may leave it
    empty where another fills it, such as an `Option<T>` holding none in one and a value in another, or a type held in two
@@ -109,11 +97,10 @@ Give each value something in every member: the check fails for a member that no 
 ## The samples' files
 
 The folder is relative to the specification's source file. Under NCrunch, which compiles a copy of your project, it is
-the same folder in the checkout NCrunch copied. Each sample is a file of its own, in a folder for its kind:
+the same folder in the checkout NCrunch copied. Each sample is a file of its own, which you may move to a folder below it:
 
 ```json
 {
-  "Kind": "Snapshot",
   "StoredAs": "vocab",
   "WrittenAs": "MyApp.Notes.VocabSnapshot",
   "SerializedDataVersions": { "MyApp.Notes": 14 },
@@ -125,8 +112,7 @@ the same folder in the checkout NCrunch copied. Each sample is a file of its own
 }
 ```
 
-- **`StoredAs`:** the type id the store knows the value by, or, for a snapshot listed by one, the name its class is stored
-  by, so renaming a class changes nothing.
+- **`StoredAs`:** the type id or the name the value is known by, so renaming a class changes nothing.
 - **`WrittenAs`:** its type's name when it was written, for whoever reads the file.
 - **`SerializedDataVersions`** records the versions that the assemblies in `ITypeMap.Assemblies` declared with
   Compze.SerializedData's `[assembly: SerializedDataVersion(n)]` when the sample was stored. A sample is read at those

@@ -36,6 +36,7 @@
     <ProjectReference Include="..\..\src\Compze.Internals.Testing\Compze.Internals.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.TransactionsBX\Compze.Internals.TransactionsBX.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.UnitOfWork\Compze.Internals.UnitOfWork.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Serialization.Testing\Compze.Serialization.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.SerializedData\Compze.SerializedData.csproj" />
     <ProjectReference Include="..\..\src\Compze.Sql.MicrosoftSql\Compze.Sql.MicrosoftSql.csproj" />
     <ProjectReference Include="..\..\src\Compze.Sql.MySql\Compze.Sql.MySql.csproj" />
@@ -51,6 +52,7 @@
     <ProjectReference Include="..\Compze.Internals.SystemBX.Tests\Compze.Internals.SystemBX.Tests.csproj" />
     <ProjectReference Include="..\Compze.Internals.Testing.Specifications\Compze.Internals.Testing.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Internals.TransactionsBX.Specifications\Compze.Internals.TransactionsBX.Specifications.csproj" />
+    <ProjectReference Include="..\Compze.Serialization.Testing.Specifications\Compze.Serialization.Testing.Specifications.csproj" />
     <ProjectReference Include="..\Compze.SerializedData.Specifications\Compze.SerializedData.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Sql.InternalSpecifications\Compze.Sql.InternalSpecifications.csproj" />
     <ProjectReference Include="..\Compze.Sql.Specifications\Compze.Sql.Specifications.csproj" />

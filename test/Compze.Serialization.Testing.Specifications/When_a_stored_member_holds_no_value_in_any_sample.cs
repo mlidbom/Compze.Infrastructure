@@ -3,7 +3,7 @@ using Compze.Serialization.Testing.Specifications.TheConsumersDomain;
 
 namespace Compze.Serialization.Testing.Specifications;
 
-public class When_a_stored_member_holds_no_value_in_any_sample : Given_the_serialization_samples_of_a_consumers_stores
+public class When_a_stored_member_holds_no_value_in_any_sample : Given_a_consumers_serialization_samples
 {
    static readonly EntityId Felix = new(Guid.Parse("c3e8f1a2-5b7d-4c9e-8a1f-2d6b9e0c4a73"));
    static readonly Toy Yarn = new("yarn", squeak: "eek");
@@ -15,7 +15,7 @@ public class When_a_stored_member_holds_no_value_in_any_sample : Given_the_seria
       public as_the_cats_nickname_is_null() =>
          _failure = GetCheckFailureMessage(cat: new CatSnapshot(Felix, "Felix", nickname: null, collar: "blue", toys: [Yarn], favourite: Yarn, livesLeft: 7));
 
-      [XF] public void the_check_fails_naming_the_member() => _failure.Must().Contain("Members no sample holds a value in").Contain("CatSnapshot.Nickname: at Nickname of the Snapshot stored as cat");
+      [XF] public void the_check_fails_naming_the_member() => _failure.Must().Contain("Members no sample holds a value in").Contain("CatSnapshot.Nickname: at Nickname of the value written as a");
    }
 
    public class as_the_cats_collar_is_an_option_holding_none : When_a_stored_member_holds_no_value_in_any_sample

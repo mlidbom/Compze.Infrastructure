@@ -55,6 +55,10 @@ sealed class TypesInStoredJson
          ? PropertyAtTheBuildsVersionsOf(type, declared)?.Name ?? member
          : member;
 
+   ///<summary>The type that declares <paramref name="member"/>, stored in an object of a <paramref name="type"/>: that type, or a class it inherits<br/>
+   /// from.</summary>
+   internal Type DeclaringTypeOf(Type type, string member) => (StoredPropertyOf(type, member)?.AttributeProvider as MemberInfo)?.DeclaringType ?? type;
+
    JsonPropertyInfo? StoredPropertyOf(Type type, string member) => ContractOf(type).Properties.FirstOrDefault(it => it.Name == member && !it.IsExtensionData);
 
    ///<summary>The property that the build serializes <paramref name="declared"/>, a member of a <paramref name="type"/>, as.</summary>

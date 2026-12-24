@@ -25,7 +25,8 @@ This repository was called Compze.Internals until December 2026; the packages ke
 
 Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
 Their releases up to 0.75.0-alpha, Compze.Internals.Serialization's and Compze.UnitOfWork's up to 0.77.0-alpha, and
-Compze.Abstractions', Compze.Internals.SystemBX's and Compze.Internals.Testing's up to 0.109.0-alpha, in December 2026, were
+Compze.Abstractions', Compze.Internals.SystemBX's and Compze.Internals.Testing's up to 0.109.0-alpha, and Compze.Serialization.Testing's
+up to 0.113.0-alpha, in December 2026, were
 made from Compze.
 
 ## Building

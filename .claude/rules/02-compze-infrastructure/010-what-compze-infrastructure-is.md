@@ -12,7 +12,8 @@ The packages lived in Compze's repository and moved here with their history on 2
 serializer followed, and the unit of work with Compze's helpers for `System.Transactions`, each after Compze released it
 at 0.77.0-alpha, so that they release on their own cadence, verified by their own specifications. Compze.Abstractions,
 Compze.Internals.SystemBX and Compze.Internals.Testing followed on 2026-12-24, after Compze released them at 0.109.0-alpha,
-since both Compze and Compze.Tessaging, as it becomes its own fproj, build on them.
+since both Compze and Compze.Tessaging, as it becomes its own fproj, build on them. Compze.Serialization.Testing followed the same day,
+rewritten to know no store.
 Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
@@ -38,11 +39,15 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
     its own on `ICompzeSerializer`, with rules of its own if it needs any, such as the tevent store leaving out what it keeps
     in columns. A polymorphic value's `$type` is its id in the `ITypeMap` of Compze.TypeIdentifiers, so a consumer renames
     its types freely. `ICompzeSerializer.At` reads data stored at earlier serialized data versions, as Compze.SerializedData's
-    declarations say, for a migration and the serialization samples. `IStoredJson` reads stored JSON for
-    Compze.Serialization.Testing's samples and a migration's checks, and `RemovedMembersAttribute` names the members a type no
+    declarations say, for a migration and the serialization samples. `IStoredJson` compares stored JSON with its rewrite, for
+    the samples and a migration's checks, and `RemovedMembersAttribute` names the members a type no
     longer has, which Cloyt uses until it moves to `RemovedMemberAttribute`. Compze's components, the tevent store, the
     document db, the memory image state store and Tessaging's endpoints, use it; Cloyt, Deskmancer and JAStudio get it
-    through them. It requires Compze.SerializedData at a minimum.
+    through them. It requires Compze.SerializedData and Compze.Abstractions, for `Option<T>`, at a minimum.
+  - **Compze.Serialization.Testing:** `ISerializationSamples`, a consumer's serialization samples: the JSON the serializer wrote of its
+    types, in files read back by every later build. It calls the serializer directly, and knows no store (Magnus, 2026-12-24,
+    [Shrink the serialization samples to one package on ICompzeSerializer?](cloyt:topic?id=e2f18beed5d948d3ac3372883b847123)). Used by the
+    specifications of Compze, Cloyt and JAStudio. It uses the serializer's internals, and requires its exact version.
 - **The SerializedData line:**
   - **Compze.SerializedData:** what an application's own assemblies declare about the data Compze stores of their types:
     `[assembly: SerializedDataVersion(14)]`, and `RenamedFromAttribute` and `RemovedMemberAttribute` with the version each
@@ -103,6 +108,7 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
   `test/Compze.Internals.Testing.Specifications`: their packages' specifications, black-box on their public API.
 - `test/Compze.Internals.Logging.Specifications`: Logging's specifications.
 - `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
+- `test/Compze.Serialization.Testing.Specifications`: the serialization samples' specifications, black-box on their public API.
 - `test/Compze.SerializedData.Specifications`: the specifications of Compze.SerializedData's `SerializedDataVersions`.
 - `test/Compze.Internals.TransactionsBX.Specifications` and `test/Compze.UnitOfWork.Specifications`: their packages'
   specifications, the unit of work's on both dependency injection containers.
