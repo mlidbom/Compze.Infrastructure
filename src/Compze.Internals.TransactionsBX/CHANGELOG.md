@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.TransactionsBX will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.82.0-alpha
 
 - **Breaking for code that passes async work to a synchronous form of `TransactionScopeBX`:** passing a function that returns a
   `Task`, `Task<TResult>`, `ValueTask` or `ValueTask<TResult>` to `TransactionScopeBX.Execute` or

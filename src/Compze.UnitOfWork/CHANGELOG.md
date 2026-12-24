@@ -4,7 +4,7 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.84.0-alpha
 
 - **Breaking for code that passes async work to `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork`:** passing it a function that
   returns a `Task`, `Task<TResult>`, `ValueTask` or `ValueTask<TResult>` is now a compile error, CS0619, whose message names the
@@ -17,6 +17,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - A documentation comment that refers to `ExecuteUnitOfWork{TResult}` without its parameters is now ambiguous, and gives the warning
   CS0419 where the compiler checks documentation comments. Name the parameters:
   `ExecuteUnitOfWork{TResult}(IScopeFactory, Func{IUnitOfWorkResolver, TResult})`.
+- Requires Compze.Internals.TransactionsBX 0.82.0-alpha or later (was 0.81.0-alpha). Passing async work to the synchronous forms
+  of its `TransactionScopeBX` is a compile error too.
 
 ## 0.83.0-alpha
 

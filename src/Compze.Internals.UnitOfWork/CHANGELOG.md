@@ -4,6 +4,11 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.84.0-alpha
+
+- No code changes. Requires exactly Compze.UnitOfWork 0.84.0-alpha, in which passing async work to
+  `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` is a compile error. Its changelog says what to use instead.
+
 ## 0.83.0-alpha
 
 - No code changes. Requires exactly Compze.UnitOfWork 0.83.0-alpha, which requires Compze.Threading 0.33.0 (was 0.32.1) and

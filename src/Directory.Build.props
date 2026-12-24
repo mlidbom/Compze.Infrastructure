@@ -10,8 +10,8 @@
     <CompzeInternalsSqlVersion>0.86.1-alpha</CompzeInternalsSqlVersion>
     <CompzeInternalsSystemBXVersion>0.112.0-alpha</CompzeInternalsSystemBXVersion>
     <CompzeInternalsTestingVersion>0.112.0-alpha</CompzeInternalsTestingVersion>
-    <CompzeInternalsTransactionsBXVersion>0.81.0-alpha</CompzeInternalsTransactionsBXVersion>
-    <CompzeInternalsUnitOfWorkVersion>0.83.0-alpha</CompzeInternalsUnitOfWorkVersion>
+    <CompzeInternalsTransactionsBXVersion>0.82.0-alpha</CompzeInternalsTransactionsBXVersion>
+    <CompzeInternalsUnitOfWorkVersion>0.84.0-alpha</CompzeInternalsUnitOfWorkVersion>
   </PropertyGroup>
   <PropertyGroup>
     <!-- refactor: C-Prepare-Release.ps1 and check_the_release.py repeat this rule for finding a package's version line.
