@@ -5,7 +5,7 @@
   <PropertyGroup Label="VersionLines">
     <CompzeInternalsAbstractionsVersion>0.111.0-alpha</CompzeInternalsAbstractionsVersion>
     <CompzeInternalsLoggingVersion>0.77.0-alpha</CompzeInternalsLoggingVersion>
-    <CompzeInternalsSerializationVersion>0.81.0-alpha</CompzeInternalsSerializationVersion>
+    <CompzeInternalsSerializationVersion>0.116.0-alpha</CompzeInternalsSerializationVersion>
     <CompzeInternalsSerializedDataVersion>0.4.0-alpha</CompzeInternalsSerializedDataVersion>
     <CompzeInternalsSqlVersion>0.85.0-alpha</CompzeInternalsSqlVersion>
     <CompzeInternalsSystemBXVersion>0.111.0-alpha</CompzeInternalsSystemBXVersion>

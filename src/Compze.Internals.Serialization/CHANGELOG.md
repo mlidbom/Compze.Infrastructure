@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Serialization, named Compze.Serializatio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.116.0-alpha
 
 **Breaking: raise Compze's packages to 0.116.0-alpha at the same time.** Those up to 0.115.0-alpha call `IStoredJson.At` with a parameter that is gone,
 so with them a migration of a domain database fails with a `MissingMethodException`. Recompile every caller of `IStoredJson` of your own.
