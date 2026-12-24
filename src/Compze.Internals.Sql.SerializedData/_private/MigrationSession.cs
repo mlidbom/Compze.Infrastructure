@@ -34,6 +34,11 @@ sealed class MigrationSession : ICompzeDbConnection<DbCommand, DbDataReader>, IA
       var transaction = await _connection.BeginTransactionAsync(cancellationToken).caf();
       await using var _ = transaction.caf();
       _transaction = transaction;
+      //bug: Cancelling a migration while SQL Server executes one of its statements gives the caller of ISerializedDataMigrator.MigrateAsync a
+      //   SqlException, not an OperationCanceledException. This session runs its statements directly on a connection of its own, while only
+      //   MsSqlConnectionPool.UseConnectionAsync and its MySQL counterpart, MySqlConnectionPool.UseConnectionAsync, translate what their
+      //   driver reports of an interrupted command. The same goes for the statements that run on this session outside a transaction, such as
+      //   SerializedDataRecord.ReadAsync. Found by reading the code, by tessaging-head on 2026-12-24: nobody has met it.
       try
       {
          await work().caf();

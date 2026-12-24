@@ -4,6 +4,24 @@ All notable changes to Compze.Abstractions will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.112.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.TypeIdentifiers 0.74.0-alpha (was 0.73.0-alpha) or later.** The
+  assertion exceptions that Compze.Threading throws are the types of Compze.Internals.Contracts now, no longer those of
+  Compze.Contracts: a `catch` or a test that names an old type may still compile, and no longer matches. Its
+  [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
+  says which .NET exception to name instead.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.TypeIdentifiers. If your code uses it
+  and got it only through Compze.Abstractions, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or move your
+  code to Compze.Internals.Contracts.
+- Requires Compze.Internals.SystemBX 0.112.0-alpha or later (was 0.111.0-alpha).
+- If you use Compze.Internals.TypeIdentifiers.Interning, raise it to 0.76.0-alpha at the same time: each version of it
+  requires one exact version of Compze.TypeIdentifiers.
+- If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact
+  version of Compze.Threading.
+
 ## 0.111.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

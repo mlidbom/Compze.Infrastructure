@@ -4,6 +4,26 @@ All notable changes to Compze.Internals.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.112.0-alpha
+
+**Raise it together with Compze.Threading 0.33.0.** Compze.Internals.Testing 0.111.0-alpha brings in
+Compze.Threading.Interprocess 0.33.2-alpha, which requires exactly Compze.Threading 0.32.1. Beside Compze.Threading 0.33.0, a
+restore with it warns NU1608 (Detected package version outside of dependency constraint), and that
+Compze.Threading.Interprocess brings Compze.Contracts back in.
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.Threading.Interprocess 0.34.0-alpha (was 0.33.2-alpha) or
+  later.** The assertion exceptions that Compze.Threading throws are the types of Compze.Internals.Contracts now, no longer
+  those of Compze.Contracts: a `catch` or a test that names an old type may still compile, and no longer matches. Its
+  [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
+  says which .NET exception to name instead.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.Threading.Interprocess. If your code
+  uses it and got it only through Compze.Internals.Testing, it no longer compiles: reference Compze.Contracts 0.8.0 yourself,
+  or move your code to Compze.Internals.Contracts.
+- Requires Compze.Internals.SystemBX 0.112.0-alpha (was 0.111.0-alpha) and Compze.Internals.Logging 0.78.0-alpha (was
+  0.77.0-alpha) or later.
+
 ## 0.111.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

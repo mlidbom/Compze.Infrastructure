@@ -1,4 +1,3 @@
-using Compze.Internals.SystemBX.Tests.TestInfrastructure;
 using Compze.Internals.SystemBX.Tests.ThreadingBX.Async;
 using Compze.Internals.SystemBX.ThreadingBX.Async;
 using Compze.Threading.Tasks;
@@ -9,12 +8,12 @@ using Compze.Internals.SystemBX.ThreadingBX.TasksBX;
 using Compze.xUnitBDD;
 using Xunit;
 
-namespace Compze.Internals.SystemBX.Tests.WithEveryThreadPoolThreadHeld;
+namespace Compze.Internals.SystemBX.Tests.WithAnExhaustedThreadPool;
 
 [Collection(nameof(NonParallelCollection))]
 public class A_reentrant_async_lock
 {
-   [XF] public void Locked_enters_once_the_other_flow_releases_the_lock() => EveryThreadPoolThreadHeld.Run(() =>
+   [XF] public void Locked_enters_once_the_other_flow_releases_the_lock() => ExhaustedThreadPool.Run(() =>
    {
       var asyncLock = IAsyncLock.WithDefaultTimeout();
       var inside = IThreadGate.NewClosed(WaitTimeout.Seconds(15));

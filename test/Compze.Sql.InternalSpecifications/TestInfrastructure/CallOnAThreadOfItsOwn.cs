@@ -9,7 +9,7 @@ namespace Compze.Sql.InternalSpecifications.TestInfrastructure;
 sealed class CallOnAThreadOfItsOwn<TResult>
 {
    ///<summary>How long <see cref="AwaitOutcome"/> waits for the call to finish.</summary>
-   static readonly TimeSpan PatienceForTheOutcome = TimeSpan.FromSeconds(30);
+   static readonly WaitTimeout PatienceForTheOutcome = WaitTimeout.Seconds(30);
 
    readonly IAwaitableMonitor _monitor = IAwaitableMonitor.New();
    readonly Thread _thread;
@@ -49,20 +49,14 @@ sealed class CallOnAThreadOfItsOwn<TResult>
    }
 #pragma warning restore CA1031
 
-   internal bool TryAwaitFinishing(TimeSpan patience) => _monitor.TryAwait(() => _finished, waitTimeout: new WaitTimeout(patience));
-
    ///<summary>What the call returned, or the exception it threw, rethrown with its original stack trace, once it has finished.</summary>
    internal TResult AwaitOutcome()
    {
-      State.Assert(TryAwaitFinishing(PatienceForTheOutcome), () => $"The call did not finish within {PatienceForTheOutcome}.");
-      return Outcome();
+      State.Assert(_monitor.TryAwait(() => _finished, waitTimeout: PatienceForTheOutcome), () => $"The call did not finish within {PatienceForTheOutcome}.");
+      return _monitor.Read(() =>
+      {
+         _failure?.Throw();
+         return _result;
+      });
    }
-
-   ///<summary>What the call, which has finished, returned, or the exception it threw, rethrown with its original stack trace.</summary>
-   internal TResult Outcome() => _monitor.Read(() =>
-   {
-      State.Assert(_finished);
-      _failure?.Throw();
-      return _result;
-   });
 }

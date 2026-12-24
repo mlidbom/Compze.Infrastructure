@@ -1,7 +1,7 @@
 using Compze.Must;
 using Compze.Sql.InternalSpecifications.TestInfrastructure;
 
-namespace Compze.Sql.InternalSpecifications.WithEveryThreadPoolThreadHeld;
+namespace Compze.Sql.InternalSpecifications.WithAnExhaustedThreadPool;
 
 ///<summary>For public operations with no contention counter, waits until the dedicated caller has actually blocked before releasing its holder.</summary>
 static class ABlockedCaller

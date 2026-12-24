@@ -27,10 +27,8 @@ and design rules no inspection covers.
 - A project's `.GlobalUsings.cs` usually has `global using static Compze.Internals.Contracts.Contract;`, so that `Argument`
   and `State` need no `Contract.` prefix; the assertion methods are extension methods, which need
   `using Compze.Internals.Contracts;`.
-- **Never write `using Compze.Contracts;`.** Compze.Contracts is the package that Compze.Internals.Contracts replaced.
-  Compze.Threading and other dependencies still bring it in, so code that uses it compiles.
-- An assertion exception from another library, such as Compze.Threading, may be the old package's type. Name the .NET base
-  type instead: `ArgumentException` or `InvalidOperationException`.
+- For an assertion exception that another library throws, name the .NET base type: `ArgumentException` or
+  `InvalidOperationException`.
 - In an expression, `value._assert().NotNull()` asserts a value and returns it as not null.
 - Prefer these over manual if clauses and throwing.
 

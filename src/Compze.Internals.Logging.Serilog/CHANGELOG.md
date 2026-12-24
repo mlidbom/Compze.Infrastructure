@@ -4,10 +4,23 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.78.0-alpha
 
-- No longer references Compze.Internals.Contracts, of which it used nothing. Compze.Internals.Logging still brings it in,
-  so nothing changes for a consumer.
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Threading 0.33.0 (was 0.32.1) or later.** The assertion exceptions that Compze.Threading throws are the
+  types of Compze.Internals.Contracts now, no longer those of Compze.Contracts: a `catch` or a test that names an old type
+  may still compile, and no longer matches. Its
+  [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
+  says which .NET exception to name instead.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading. If your code uses it and got it only through
+  Compze.Internals.Logging.Serilog, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or move your code to
+  Compze.Internals.Contracts.
+- Requires Compze.Internals.Logging 0.78.0-alpha or later (was 0.77.0-alpha).
+- If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact
+  version of Compze.Threading.
+- No longer references Compze.Internals.Contracts, of which it used nothing. Compze.Internals.Logging 0.78.0-alpha still
+  brings it in, so nothing changes for a consumer.
 
 ## 0.77.0-alpha
 

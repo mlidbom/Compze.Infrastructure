@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure) since 0.116.0-alpha, and from Compze up to 0.115.0-alpha.
 
+## 0.117.0-alpha
+
+- No code changes. Requires exactly Compze.Internals.Serialization 0.117.0-alpha, which requires Compze.Threading 0.33.0 (was
+  0.32.1) and Compze.TypeIdentifiers 0.74.0-alpha (was 0.73.0-alpha) or later. Its changelog says what that changes for your
+  code.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.TypeIdentifiers. If your code uses it
+  and got it only through Compze.Serialization.Testing, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or
+  move your code to Compze.Internals.Contracts.
+
 ## 0.116.0-alpha
 
 **The samples call Compze's serializer directly, and know no store any more.** The packages Compze.Tessaging.Testing,

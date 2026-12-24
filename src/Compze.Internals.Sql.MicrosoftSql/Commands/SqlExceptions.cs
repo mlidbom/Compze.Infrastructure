@@ -12,11 +12,20 @@ public static class SqlExceptions
    {
       const int PrimaryKeyViolationSqlErrorNumber = 2627;
       const int DeadlockVictimSqlErrorNumber = 1205;
-      ///<summary>SqlClient reports an interrupted command with error number and state zero, at its minimum error class (11).
-      /// It can also report 3621 (statement terminated) or 3980 (batch aborted). Neither server error alone identifies cancellation.</summary>
-      internal static bool IsCommandCancellation(SqlException failure) =>
-         failure.Errors.Cast<SqlError>().Any(it => it is { Number: 0, State: 0, Class: 11 })
-         && failure.Errors.Cast<SqlError>().All(it => it is { Number: 0, State: 0, Class: 11 } or { Number: 3621 or 3980 });
+      const int BatchAbortedSqlErrorNumber = 3980;
+      const int HighestClassOfAMessage = 10;
+
+      ///<summary>SqlClient reports an interrupted command with error number and state zero, at its minimum error class (11).<br/>
+      /// SQL Server's error 3980 (batch aborted) can come with it, but doesn't identify a cancellation by itself.</summary>
+      ///<remarks><see cref="SqlException.Errors"/> also has the messages that SQL Server had sent for the command, which aren't errors: warnings,<br/>
+      /// such as 8625 (a join hint enforced the join order), 3621 (statement terminated), and what the command printed.</remarks>
+      internal static bool IsCommandCancellation(SqlException failure)
+      {
+         var errors = failure.Errors.Cast<SqlError>().Where(it => it.Class > HighestClassOfAMessage).ToList();
+         return errors.Any(IsInterruption) && errors.All(it => IsInterruption(it) || it.Number == BatchAbortedSqlErrorNumber);
+
+         static bool IsInterruption(SqlError error) => error is { Number: 0, State: 0, Class: 11 };
+      }
 
       static readonly ResourceManager SqlClientResources = new("Microsoft.Data.SqlClient.Resources.Strings", typeof(SqlCommand).Assembly);
 
