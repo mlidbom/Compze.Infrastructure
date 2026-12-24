@@ -6,8 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- No code changes. Requires Compze.Threading 0.33.0 or later (was 0.32.1), through Compze.UnitOfWork, whose changelog says
-  what that changes for your code.
+- No code changes. Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.DependencyInjection 0.75.0-alpha (was
+  0.74.0-alpha) or later, as Compze.UnitOfWork does, whose changelog says what that changes for your code.
 
 ## 0.82.0-alpha
 

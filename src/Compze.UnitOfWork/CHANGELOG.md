@@ -8,14 +8,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 Nothing changed in the API. What changed is what it is built on:
 
-- **Requires Compze.Threading 0.33.0 or later (was 0.32.1).** The assertion exceptions that Compze.Threading throws are the
-  types of Compze.Internals.Contracts now, no longer those of Compze.Contracts: a `catch` or a test that names an old type
-  may still compile, and no longer matches. Its
-  [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
-  says which .NET exception to name instead.
-- Compze.Threading no longer brings in Compze.Contracts. Compze.DependencyInjection still does, so code that uses it and got
-  it only through Compze.UnitOfWork compiles for now. Don't count on that: reference Compze.Contracts 0.8.0 yourself, or move
-  your code to Compze.Internals.Contracts.
+- **Requires Compze.Threading 0.33.0 (was 0.32.1) and Compze.DependencyInjection 0.75.0-alpha (was 0.74.0-alpha) or later.**
+  The assertion exceptions that Compze.Threading and Compze.DependencyInjection throw are the types of
+  Compze.Internals.Contracts now, no longer those of Compze.Contracts: a `catch` or a test that names an old type may still
+  compile, and no longer matches. The changelogs of
+  [Compze.Threading](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
+  and
+  [Compze.DependencyInjection](https://github.com/mlidbom/Compze.DependencyInjection/blob/Compze.DependencyInjection/v0.75.0-alpha/src/Compze.DependencyInjection/CHANGELOG.md#0750-alpha)
+  say which .NET exception to name instead.
+- **No longer brings in Compze.Contracts,** which came with Compze.Threading and Compze.DependencyInjection. If your code
+  uses it and got it only through Compze.UnitOfWork, it no longer compiles: reference Compze.Contracts 0.8.0 yourself, or
+  move your code to Compze.Internals.Contracts.
+- If you use Compze.DependencyInjection.Autofac or Compze.DependencyInjection.Microsoft, raise them to 0.75.0-alpha at the
+  same time: each version of them requires the same version of Compze.DependencyInjection, exactly.
 - If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact
   version of Compze.Threading.
 
