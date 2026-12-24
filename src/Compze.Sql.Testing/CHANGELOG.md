@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- Requires Compze.DbPool 0.46.0-alpha or later (was 0.44.0-alpha). Its API and behavior are unchanged,
+- Requires Compze.DbPool 0.46.1-alpha or later (was 0.44.0-alpha). Its API is unchanged,
   and the upgrade needs no newer DbPool service.
 
 ## 0.86.0-alpha

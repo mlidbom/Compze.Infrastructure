@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- Requires Compze.DbPool and Compze.DbPool.MySql 0.46.0-alpha or later (were 0.44.0-alpha). Their API and behavior are unchanged,
+- Requires Compze.DbPool and Compze.DbPool.MySql 0.46.1-alpha or later (were 0.44.0-alpha). Their API is unchanged,
   and the upgrade needs no newer DbPool service.
 
 ## 0.86.0-alpha
