@@ -25,6 +25,8 @@ public static class SqlExceptions
       /// continuations of its own, which the JIT can inline into .NET's.</summary>
       internal static bool IsCommandCancellation(InvalidOperationException failure)
       {
+         //todo: dev_docs/hacks-and-fragile-ways.md, which this comment and the one in CancelSqlClientCommandAtBeginExecute.cs name, is in Compze's
+         //      repository. Bring its entries on our Sql code here: this one, and the cancelled name lookup in ConnectionSource.cs.
          //hack: SqlClient's SQL.OperationCancelled uses the internal SQL_OperationCancelled resource. See dev_docs/hacks-and-fragile-ways.md.
          if(failure.GetType() != typeof(InvalidOperationException)) return false;
 

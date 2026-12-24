@@ -3,6 +3,8 @@ using Compze.Threading;
 
 namespace Compze.Internals.Sql.Common._private.SystemBX.ThreadingBX.Async;
 
+//refactor: This type and AsyncLockTimeoutException are copies of those in Compze.Internals.SystemBX, from when that package was in Compze's
+//          repository. Using the package's would make it a dependency of the Sql packages, which so far do without it.
 ///<summary>The takers of an async lock that timed out, each with its <see cref="AsyncLockTimeoutException"/>, waiting for the stack<br/>
 /// trace of the holder as it releases the lock: what <see cref="IThrowOnReentrancyAsyncLock"/> reports of an in-memory deadlock.</summary>
 sealed class AsyncLockTimeouts
