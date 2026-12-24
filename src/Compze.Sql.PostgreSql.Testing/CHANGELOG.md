@@ -16,8 +16,8 @@ Nothing changed in the API. What changed is what it is built on:
   two work side by side.
 - The changelogs of Compze.Sql.Testing and Compze.Internals.Sql.PostgreSql apply to this upgrade too: the exceptions of failed
   assertions have changed type.
-- Requires Compze.DbPool and Compze.DbPool.PostgreSql 0.44.0-alpha or later (were 0.42.0-alpha), which works with a DbPool
-  service of 0.43.0-alpha or later.
+- Requires Compze.DbPool and Compze.DbPool.PostgreSql 0.44.0-alpha or later (were 0.42.0-alpha). The upgrade needs no newer
+  DbPool service.
 
 ## 0.84.0-alpha
 
