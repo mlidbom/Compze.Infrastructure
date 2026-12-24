@@ -70,6 +70,17 @@ Compze.Internals.Sql.Common depends on TransactionsBX from Sql 0.77.0-alpha:
 - A mix of Compze.UnitOfWork from this repository with an older Compze's Tessaging fails at run time, so its breaking
   releases go with Compze's release, which the others follow.
 
+**The Abstractions, SystemBX and Testing lines** (Compze.Abstractions, Compze.Internals.SystemBX and Compze.Internals.Testing, one
+package each) came from Compze, which released them last at 0.109.0-alpha; my first release of each is 0.110.0-alpha (2026-12-24):
+
+- **compze-head:** all three, Testing in its specifications only. Compze.Tessaging becomes an fproj of its own, by
+  [Extracting tessaging](cloyt:topic?id=7460b0b312ad4fef88b19041e0c8307b), and will use them too: its head is then told as compze-head is.
+- **cloyt-head, deskmancer-head and jastudio-head:** Abstractions and SystemBX, pinned directly (seen 2026-12-24). Cloyt pins them in each
+  cfproj's `Directory.Packages.props` too, at exact versions.
+- **None of them uses Testing** outside Compze.
+- **Upstream:** Abstractions calls Compze.TypeIdentifiers, and Testing Compze.Threading.Interprocess, which requires an exact Compze.Threading. So a
+  breaking release of either now needs these lines released on it, before Compze moves.
+
 What each needs:
 
 - **compze-head, before every release:** whether it breaks anything for Compze or its consumers. A breaking release is
