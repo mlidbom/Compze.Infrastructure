@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 Released from [Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure) since 0.116.0-alpha, and from Compze up to 0.115.0-alpha.
 
+## Unreleased
+
+- No code changes. Requires Compze.Threading 0.33.0 or later (was 0.32.1), through Compze.Internals.Serialization, whose
+  changelog says what that changes for your code.
+
 ## 0.116.0-alpha
 
 **The samples call Compze's serializer directly, and know no store any more.** The packages Compze.Tessaging.Testing,

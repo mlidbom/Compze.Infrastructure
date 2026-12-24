@@ -17,10 +17,10 @@
     <CompzeMustVersion>0.22.0</CompzeMustVersion>
     <CompzeXUnitVersion>0.18.1-beta</CompzeXUnitVersion>
     <!-- mlidbom/Compze.Threading -->
-    <CompzeThreadingVersion>0.32.1</CompzeThreadingVersion>
+    <CompzeThreadingVersion>0.33.0</CompzeThreadingVersion>
     <!-- Interprocess requires the exact Threading version whose internals it uses: raise the two together. -->
-    <CompzeThreadingInterprocessVersion>0.33.2-alpha</CompzeThreadingInterprocessVersion>
-    <CompzeThreadingTestingVersion>0.30.0-alpha</CompzeThreadingTestingVersion>
+    <CompzeThreadingInterprocessVersion>0.34.0-alpha</CompzeThreadingInterprocessVersion>
+    <CompzeThreadingTestingVersion>0.31.0-alpha</CompzeThreadingTestingVersion>
     <!-- mlidbom/Compze.DependencyInjection: one version for all its packages. -->
     <CompzeDependencyInjectionVersion>0.74.0-alpha</CompzeDependencyInjectionVersion>
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->

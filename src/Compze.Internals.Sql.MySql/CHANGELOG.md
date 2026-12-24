@@ -5,6 +5,11 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- No code changes. Requires Compze.Threading 0.33.0 or later (was 0.32.1), through Compze.Internals.Sql.Common, whose
+  changelog says what that changes for your code.
+
 ## 0.85.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

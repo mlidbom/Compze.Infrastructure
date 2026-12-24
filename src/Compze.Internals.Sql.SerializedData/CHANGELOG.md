@@ -4,6 +4,21 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Threading 0.33.0 or later (was 0.32.1).** The assertion exceptions that Compze.Threading throws are the
+  types of Compze.Internals.Contracts now, no longer those of Compze.Contracts: a `catch` or a test that names an old type
+  may still compile, and no longer matches. Its
+  [changelog](https://github.com/mlidbom/Compze.Threading/blob/Compze.Threading/v0.33.0/src/Compze.Threading/CHANGELOG.md#0330)
+  says which .NET exception to name instead.
+- Compze.Threading no longer brings in Compze.Contracts. Compze.TypeIdentifiers still does, so code that uses it and got it
+  only through Compze.Internals.Sql.SerializedData compiles for now. Don't count on that: reference Compze.Contracts 0.8.0
+  yourself, or move your code to Compze.Internals.Contracts.
+- If you use Compze.Threading.Interprocess, raise it to 0.34.0-alpha at the same time: each version of it requires one exact
+  version of Compze.Threading.
+
 ## 0.85.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:
