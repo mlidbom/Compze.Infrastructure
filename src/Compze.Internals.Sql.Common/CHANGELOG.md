@@ -5,7 +5,7 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.86.1-alpha
 
 - **Fixed: on Windows, opening a PostgreSQL connection over TLS could fail with an `NpgsqlException` when you cancelled it,** instead of
   throwing an `OperationCanceledException`. It happened rarely: only when the cancellation came just as the TLS handshake began to

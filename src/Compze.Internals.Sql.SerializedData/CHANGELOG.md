@@ -4,6 +4,10 @@ All notable changes to Compze.Internals.Sql.SerializedData will be documented in
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.86.1-alpha
+
+- No code changes.
+
 ## 0.86.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

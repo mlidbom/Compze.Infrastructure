@@ -5,6 +5,10 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.86.1-alpha
+
+- No code changes.
+
 ## 0.86.0-alpha
 
 - No code changes. Requires exactly Compze.Internals.Sql.Common 0.86.0-alpha, which requires Compze.Threading 0.33.0 (was

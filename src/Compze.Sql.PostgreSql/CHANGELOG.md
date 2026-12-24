@@ -5,6 +5,11 @@ what is Compze.Internals.Sql.PostgreSql now, are in Compze.Internals.Sql.Postgre
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.86.1-alpha
+
+- No code changes. **Compze.Internals.Sql.Common 0.86.1-alpha, which it brings in, fixes a cancelled open over TLS on Windows:** it could
+  rarely fail with an `NpgsqlException` instead of throwing an `OperationCanceledException`. Its changelog has the details.
+
 ## 0.86.0-alpha
 
 - No code changes. Requires exactly Compze.Internals.Sql.PostgreSql and Compze.Internals.Sql.Common 0.86.0-alpha, which

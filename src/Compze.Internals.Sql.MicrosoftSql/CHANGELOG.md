@@ -5,7 +5,7 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.86.1-alpha
 
 - **Fixed: a cancelled SQL Server command that had given a warning failed with a `SqlException`,** instead of throwing an
   `OperationCanceledException`. SqlClient puts the command's warnings, and what it printed, in the same exception as the cancellation,

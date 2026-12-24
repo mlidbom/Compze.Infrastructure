@@ -4,7 +4,7 @@ All notable changes to Compze.Sql.Testing will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.86.1-alpha
 
 - Requires Compze.DbPool 0.46.1-alpha or later (was 0.44.0-alpha). Its API is unchanged,
   and the upgrade needs no newer DbPool service.

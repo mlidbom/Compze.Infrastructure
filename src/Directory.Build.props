@@ -7,7 +7,7 @@
     <CompzeInternalsLoggingVersion>0.78.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.117.0-alpha</CompzeInternalsSerializationVersion>
     <CompzeInternalsSerializedDataVersion>0.4.0-alpha</CompzeInternalsSerializedDataVersion>
-    <CompzeInternalsSqlVersion>0.86.0-alpha</CompzeInternalsSqlVersion>
+    <CompzeInternalsSqlVersion>0.86.1-alpha</CompzeInternalsSqlVersion>
     <CompzeInternalsSystemBXVersion>0.112.0-alpha</CompzeInternalsSystemBXVersion>
     <CompzeInternalsTestingVersion>0.112.0-alpha</CompzeInternalsTestingVersion>
     <CompzeInternalsTransactionsBXVersion>0.81.0-alpha</CompzeInternalsTransactionsBXVersion>
