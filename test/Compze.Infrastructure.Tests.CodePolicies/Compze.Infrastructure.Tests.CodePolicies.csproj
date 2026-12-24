@@ -47,6 +47,7 @@
     <ProjectReference Include="..\..\src\Compze.Sql.PostgreSql.Testing\Compze.Sql.PostgreSql.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.UnitOfWork\Compze.UnitOfWork.csproj" />
     <ProjectReference Include="..\Compze.Abstractions.Specifications\Compze.Abstractions.Specifications.csproj" />
+    <ProjectReference Include="..\Compze.Infrastructure.Tests.Compilation\Compze.Infrastructure.Tests.Compilation.csproj" />
     <ProjectReference Include="..\Compze.Internals.Logging.Specifications\Compze.Internals.Logging.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Internals.Serialization.Specifications\Compze.Internals.Serialization.Specifications.csproj" />
     <ProjectReference Include="..\Compze.Internals.SystemBX.Tests\Compze.Internals.SystemBX.Tests.csproj" />

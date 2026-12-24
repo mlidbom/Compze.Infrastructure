@@ -4,7 +4,6 @@
       <IsPackable>false</IsPackable>
    </PropertyGroup>
    <ItemGroup>
-      <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
       <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.0" />
       <PackageReference Include="NCrunch.Framework" Version="5.11.0" />
       <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2">
@@ -21,5 +20,6 @@
    </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Compze.Abstractions\Compze.Abstractions.csproj" />
+    <ProjectReference Include="..\Compze.Infrastructure.Tests.Compilation\Compze.Infrastructure.Tests.Compilation.csproj" />
   </ItemGroup>
 </Project>

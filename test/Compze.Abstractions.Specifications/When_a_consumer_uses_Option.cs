@@ -1,8 +1,6 @@
-using System.Reflection;
+using Compze.Infrastructure.Tests.Compilation;
 using Compze.Must;
 using Compze.xUnitBDD;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Xunit;
 using static Compze.Must.MustActions;
 
@@ -63,28 +61,15 @@ public class When_a_consumer_uses_Option
    [InlineData("static Option<int> Lookup(int? number) => Option.FromNullable(number);")]
    [InlineData("static Option<IAccount> Lookup(IAccount? account) => Option.FromNullable(account);")]
    public void values_absence_and_exhaustive_switches_compile_without_diagnostics(string member) =>
-      Compile(member).Must().BeEmpty();
+      Consumer.Compile(member).WarningsAndErrors.Must().BeEmpty();
 
    [XF] public void an_interface_value_requires_explicit_Some_construction() =>
-      Compile("static Option<IAccount> Lookup(IAccount account) => account;").Must().SequenceEqual([(DiagnosticSeverity.Error, "CS0266")]);
+      Consumer.Compile("static Option<IAccount> Lookup(IAccount account) => account;").WarningsAndErrors.Single().Must().StartWith("Error CS0266");
 
-   static readonly CSharpCompilation Consumer = CSharpCompilation.Create("Consumer",
-      references: new[] { typeof(object).Assembly, Assembly.Load("System.Runtime"), typeof(Option<>).Assembly }
-                 .Select(assembly => MetadataReference.CreateFromFile(assembly.Location)),
-      options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+   static readonly LibraryConsumer Consumer = new("""
+                                                  using Compze.Abstractions;
 
-   static (DiagnosticSeverity Severity, string Id)[] Compile(string member)
-   {
-      var cancellationToken = TestContext.Current.CancellationToken;
-      var source = $$"""
-                     using Compze.Abstractions;
-                     interface IAccount {}
-                     sealed class Account : IAccount {}
-                     static class ConsumerCode { {{member}} }
-                     """;
-      return Consumer.AddSyntaxTrees(CSharpSyntaxTree.ParseText(source, cancellationToken: cancellationToken))
-                     .GetDiagnostics(cancellationToken)
-                     .Where(diagnostic => diagnostic.Severity >= DiagnosticSeverity.Warning)
-                     .Select(diagnostic => (diagnostic.Severity, diagnostic.Id)).ToArray();
-   }
+                                                  interface IAccount {}
+                                                  sealed class Account : IAccount {}
+                                                  """);
 }

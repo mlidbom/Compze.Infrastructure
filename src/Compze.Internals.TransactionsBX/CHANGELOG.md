@@ -4,6 +4,20 @@ All notable changes to Compze.Internals.TransactionsBX will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Breaking for code that passes async work to a synchronous form of `TransactionScopeBX`:** passing a function that returns a
+  `Task`, `Task<TResult>`, `ValueTask` or `ValueTask<TResult>` to `TransactionScopeBX.Execute` or
+  `TransactionScopeBX.SuppressAmbient` is now a compile error, CS0619, whose message names the form to use. Such a call ended
+  its `TransactionScope` while the work was still running: in `Execute`, the transaction could commit before the work had
+  finished, and before it failed.
+  - Use `TransactionScopeBX.ExecuteAsync` or `TransactionScopeBX.SuppressAmbientAsync`, and await it.
+  - They take a function that returns a `Task`. For a `ValueTask`, pass an async lambda that awaits it.
+  - To start work outside the ambient transaction and leave it running, as `SuppressAmbient(() => Task.Run(work))` was meant to,
+    call `SuppressAmbientAsync(() => Task.Run(work))` without awaiting it.
+  - Code that returned a task from a synchronous form on purpose, to await it after the commit, can assign it to a variable in the
+    function instead.
+
 ## 0.81.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

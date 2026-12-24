@@ -6,7 +6,7 @@ using JetBrains.Annotations;
 
 namespace Compze.Internals.TransactionsBX;
 
-public static class TransactionScopeBX
+public static partial class TransactionScopeBX
 {
    //review: DefaultTimeout, the backstop that every unit of work but those of ExecuteAsync(action, timeout) carries, is .NET's own
    //   timeout alone, which .NET 11.0.0 can lose (dotnet/runtime#136986): an abandoned unit of work it should end then holds its

@@ -32,6 +32,9 @@ running your work if a transaction is already open, even at `IsolationLevel.Read
 the commit so success means the transaction committed and completion callbacks run while its scope is still open.
 To do more work in the same unit of work, pass its `UnitOfWork.IUnitOfWorkResolver` on to that code.
 
+Passing async work to `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWork` is a compile error, since the work would still be
+running when the transaction commits. Use `IScopeFactoryUnitOfWorkRunner.ExecuteUnitOfWorkAsync` for it.
+
 For work that changes nothing, such as a query, use Compze.DependencyInjection's `IScopeFactoryMI.ExecuteInIsolatedScope`
 for a scope with no transaction of its own.
 

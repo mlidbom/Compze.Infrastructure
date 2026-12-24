@@ -52,6 +52,7 @@
   </Folder>
   <Folder Name="/Specifications/">
     <Project Path="test/Compze.Abstractions.Specifications/Compze.Abstractions.Specifications.csproj" />
+    <Project Path="test/Compze.Infrastructure.Tests.Compilation/Compze.Infrastructure.Tests.Compilation.csproj" />
     <Project Path="test/Compze.Internals.Logging.Specifications/Compze.Internals.Logging.Specifications.csproj" />
     <Project Path="test/Compze.Internals.Serialization.Specifications/Compze.Internals.Serialization.Specifications.csproj" />
     <Project Path="test/Compze.Internals.SystemBX.Tests/Compze.Internals.SystemBX.Tests.csproj" />

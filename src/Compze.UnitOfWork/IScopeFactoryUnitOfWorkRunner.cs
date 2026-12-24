@@ -11,7 +11,7 @@ namespace Compze.UnitOfWork;
 ///<summary>Runs each unit of work in a fresh scope of an <see cref="IScopeFactory"/> with its own transaction.<br/>
 /// Start it outside any transaction. To do more work in the same unit of work, pass on its <see cref="IUnitOfWorkResolver"/>.</summary>
 // ReSharper disable once InconsistentNaming extension classes are named {TypeName}CE after the type they extend; here that type is the interface IScopeFactory
-public static class IScopeFactoryUnitOfWorkRunner
+public static partial class IScopeFactoryUnitOfWorkRunner
 {
    extension(IScopeFactory @this)
    {
@@ -20,6 +20,7 @@ public static class IScopeFactoryUnitOfWorkRunner
       ///<exception cref="InvalidOperationException">There is an ambient transaction. Start the unit of work outside any transaction.</exception>
       ///<remarks>The unit of work must own the commit. Otherwise the caller could still roll back after a successful return,<br/>
       /// and callbacks such as <see cref="IUnitOfWorkResolver.OnCommittedSuccessfully"/> could run after the scope had ended.</remarks>
+      ///<remarks>Async work doesn't compile here: it would still be running at the commit. Use <see cref="ExecuteUnitOfWorkAsync{TResult}"/>.</remarks>
       ///<remarks>Use <see cref="ExecuteUnitOfWorkAsync{TResult}"/> if the scope can own an async-only component. Otherwise<br/>
       /// the runner refuses before commit and the transaction rolls back. If the work fails, its exception takes precedence.<br/>
       /// A completion callback that first requests an async-only component fails at resolution. It cannot undo a commit.</remarks>
@@ -39,12 +40,12 @@ public static class IScopeFactoryUnitOfWorkRunner
          });
 
       ///<summary>Runs <paramref name="action"/> as its own unit of work. Start it outside any transaction.<br/>
-      /// See <see cref="ExecuteUnitOfWork{TResult}"/>.</summary>
+      /// See <see cref="ExecuteUnitOfWork{TResult}(IScopeFactory,Func{IUnitOfWorkResolver,TResult})"/>.</summary>
       public void ExecuteUnitOfWork([InstantHandle]Action<IUnitOfWorkResolver> action) =>
          @this.ExecuteUnitOfWork(action.ToFunc());
 
-      ///<summary>Runs <paramref name="function"/> as in <see cref="ExecuteUnitOfWork{TResult}"/>. The unit of work's own transaction<br/>
-      /// flows across awaits and commits before the task completes successfully.</summary>
+      ///<summary>Runs <paramref name="function"/> as in <see cref="ExecuteUnitOfWork{TResult}(IScopeFactory,Func{IUnitOfWorkResolver,TResult})"/>.<br/>
+      /// The unit of work's own transaction flows across awaits and commits before the task completes successfully.</summary>
       ///<exception cref="InvalidOperationException">There is an ambient transaction. Start the unit of work outside any transaction.</exception>
       public Task<TResult> ExecuteUnitOfWorkAsync<TResult>([InstantHandle]Func<IUnitOfWorkResolver, Task<TResult>> function) =>
          @this.ExecuteInIsolatedScopeAsync(async scopeResolver =>

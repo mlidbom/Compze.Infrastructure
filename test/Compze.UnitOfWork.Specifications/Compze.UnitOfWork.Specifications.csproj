@@ -27,5 +27,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Compze.Internals.UnitOfWork\Compze.Internals.UnitOfWork.csproj" />
     <ProjectReference Include="..\..\src\Compze.UnitOfWork\Compze.UnitOfWork.csproj" />
+    <ProjectReference Include="..\Compze.Infrastructure.Tests.Compilation\Compze.Infrastructure.Tests.Compilation.csproj" />
   </ItemGroup>
 </Project>
