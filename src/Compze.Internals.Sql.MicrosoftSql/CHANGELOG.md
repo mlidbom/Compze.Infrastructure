@@ -5,6 +5,13 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Fixed: a cancelled SQL Server command that had given a warning failed with a `SqlException`,** instead of throwing an
+  `OperationCanceledException`. SqlClient puts the command's warnings, and what it printed, in the same exception as the cancellation,
+  which was then not recognised. SQL Server warns about each statement with a join hint, such as `INNER LOOP JOIN`, as it compiles it.
+  So stopping an endpoint on SQL Server could end in a `StoppedOnFatalFailureException`, since most of the outbox's statements have one.
+
 ## 0.86.0-alpha
 
 - No code changes. Requires exactly Compze.Internals.Sql.Common 0.86.0-alpha, which requires Compze.Threading 0.33.0 (was
