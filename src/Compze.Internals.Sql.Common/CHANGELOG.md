@@ -5,6 +5,22 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.85.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Internals.Contracts 0.9.0, which replaces Compze.Contracts.** If your code uses Compze.Contracts and got it
+  only through Compze.Internals.Sql.Common, it compiles as long as another package, such as Compze.Threading, brings it in.
+  Don't count on that: reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- **Breaking for code that names the type of a failed assertion's exception:** `ArgumentAssertionFailedException` and
+  `StateAssertionFailedException` are now those in `Compze.Internals.Contracts.Exceptions`, no longer those in
+  `Compze.Contracts.Exceptions`. A `catch` or a test that names the old type may still compile, and no longer matches. Name
+  .NET's `ArgumentException` and `InvalidOperationException` instead, from which the old and the new derive alike.
+- Requires Compze.SystemBX 0.8.0-beta (was 0.7.0-beta), Compze.Internals.Logging 0.77.0-alpha (was 0.76.0-alpha) and
+  Compze.Internals.TransactionsBX 0.80.0-alpha (was 0.79.0-alpha) or later.
+
 ## 0.84.0-alpha
 
 - The documentation of `SessionScopedLock.RunWithLockHeld` says that the work's commands don't commit together, and how to

@@ -4,6 +4,19 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.82.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires exactly Compze.UnitOfWork 0.82.0-alpha, which requires Compze.Internals.Contracts 0.9.0 in place of
+  Compze.Contracts.** If your code uses Compze.Contracts and got it only through Compze.Internals.UnitOfWork, it compiles as
+  long as another package, such as Compze.Threading, brings it in. Don't count on that: reference Compze.Contracts 0.8.0
+  yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- Compze.UnitOfWork's changelog applies to this upgrade too: the exceptions of its failed assertions have changed type.
+- Requires Compze.DependencyInjection 0.74.0-alpha (was 0.73.0-alpha) or later.
+
 ## 0.81.0-alpha
 
 Requires exactly Compze.UnitOfWork 0.81.0-alpha and at least Compze.DependencyInjection 0.73.0-alpha.

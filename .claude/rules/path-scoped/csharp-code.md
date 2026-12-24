@@ -18,8 +18,8 @@ and design rules no inspection covers.
 - Use Compze.Internals.Contracts' asserters, `Contract.Argument`, `Contract.State` and `Contract.Invariant`:
   - `Argument.Assert(condition)` and `Argument.NotNull(value)`: an `ArgumentAssertionFailedException`, which is an
     `ArgumentException`, or an `ArgumentNullException` for a null.
-  - `State.Assert(condition)`, `State.NotNull(value)` and `State.NotDisposed(...)`: a `StateAssertionFailedException`,
-    which is an `InvalidOperationException`.
+  - `State.Assert(condition)` and `State.NotNull(value)`: a `StateAssertionFailedException`, which is an
+    `InvalidOperationException`. `State.NotDisposed(...)`: .NET's `ObjectDisposedException`.
   - `Invariant.Assert(condition)`: an `InvariantAssertionFailedException`.
   - `Assert` reports the condition's source text. Where that isn't message enough, pass the message as one interpolated
     string, `$"…"`, which is formatted only when the assertion fails, or as a lambda, `() => …`, when a method makes it. A

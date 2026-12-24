@@ -5,6 +5,22 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.111.0-alpha
+
+Nothing changed in the API. What changed is what it is built on:
+
+- **Requires Compze.Internals.Contracts 0.9.0, which replaces Compze.Contracts.** If your code uses Compze.Contracts and got it
+  only through Compze.Internals.SystemBX, it compiles as long as another package, such as Compze.Threading, brings it in. Don't
+  count on that: reference Compze.Contracts 0.8.0 yourself, or move your code to Compze.Internals.Contracts, whose
+  [changelog](https://github.com/mlidbom/Compze.Utilities/blob/main/src/Compze.Internals.Contracts/CHANGELOG.md) says how. The
+  two work side by side.
+- **Breaking for code that names the type of a failed assertion's exception:** `ArgumentAssertionFailedException` is now the one
+  in `Compze.Internals.Contracts.Exceptions`, no longer the one in `Compze.Contracts.Exceptions`. A `catch` or a test that names
+  the old type may still compile, and no longer matches. Name .NET's `ArgumentException` instead, from which the old and the new
+  derive alike. `AssertionFailedException` has moved too, and derives from `Exception` alone, so code that names it must name
+  the new type.
+- Requires Compze.SystemBX 0.8.0-beta (was 0.7.0-beta) or later.
+
 ## 0.110.0-alpha
 
 **Compze.Internals.SystemBX is now released from [mlidbom/Compze.Infrastructure](https://github.com/mlidbom/Compze.Infrastructure), with
