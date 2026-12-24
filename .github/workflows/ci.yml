@@ -4,9 +4,9 @@
 # none either.
 #
 # The Sql specifications run on each database server the job has, with databases a DbPool service lends, which Compze.DbPool's
-# action start-dbpool-service starts: on Linux it owns the PostgreSQL and MySQL that GitHub's image has installed, which the job
-# starts, and SQL Server in a service container, on Windows PostgreSQL and SQL Server LocalDB, which GitHub's image has
-# installed and the action starts. No MySQL on Windows, as in Compze's CI. The tag in uses: is the service's version.
+# action start-dbpool-service starts. The action first starts the servers that GitHub's image has installed: PostgreSQL and MySQL
+# on Linux, PostgreSQL and SQL Server LocalDB on Windows. SQL Server on Linux runs in a service container of the job. No MySQL
+# on Windows, as in Compze's CI. The tag in uses: is the service's version.
 name: CI
 
 on:
@@ -31,8 +31,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
-    # GitHub's Ubuntu image has PostgreSQL and MySQL installed, and a step below starts them. Only SQL Server needs a service
-    # container: anonymous downloads of the other two's images meet their registries' limits.
+    # GitHub's Ubuntu image has PostgreSQL and MySQL installed, which start-dbpool-service starts. It has no SQL Server, so the job
+    # provides that.
     services:
       mssql:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -55,26 +55,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # todo:compze: waits for Compze.DbPool's action start-dbpool-service to start these two servers on Linux, as it starts
-      # Windows' servers. Delete this step once it does.
-      # Each test process keeps its idle connections to the databases it returned last, as Compze.DbPool.PostgreSql's and
-      # Compze.DbPool.MySql's driver pools do: the servers' default limits, 100 and 151, leave no room for them. PostgreSQL takes a
-      # new max_connections at a restart, MySQL at once.
-      - name: Start PostgreSQL and MySQL
-        shell: bash
-        env:
-          PGPASSWORD: "Development!1"
-        run: |
-          sudo systemctl start postgresql.service mysql.service
-          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -c "ALTER USER postgres PASSWORD '$PGPASSWORD'" -c "ALTER SYSTEM SET max_connections = 2000"
-          sudo systemctl restart postgresql.service
-          mysql -uroot -proot -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$PGPASSWORD'; SET PERSIST max_connections = 2000"
-          postgresql=$(psql -X -h localhost -U postgres -v ON_ERROR_STOP=1 -Atc "SELECT current_setting('server_version') || ', max_connections ' || current_setting('max_connections')")
-          mysql=$(mysql --protocol=TCP -h localhost -uroot -p"$PGPASSWORD" -Nse "SELECT CONCAT(@@GLOBAL.version, ', max_connections ', @@GLOBAL.max_connections)")
-          echo "PostgreSQL $postgresql"
-          echo "MySQL $mysql"
-          [[ "$postgresql" == *", max_connections 2000" && "$mysql" == *", max_connections 2000" ]]
-
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '11.0.x'
@@ -93,7 +73,7 @@ jobs:
 
       - name: Start the DbPool service
         id: dbpool-service
-        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.43.0-alpha
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.44.0-alpha
         with:
           servers: MsSql MySql PgSql
 
@@ -147,7 +127,7 @@ jobs:
 
       - name: Start the DbPool service
         id: dbpool-service
-        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.43.0-alpha
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.44.0-alpha
         with:
           servers: MsSql PgSql
 

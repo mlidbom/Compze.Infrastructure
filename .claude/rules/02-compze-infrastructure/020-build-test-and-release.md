@@ -18,10 +18,12 @@ code is 1 when the command failed.
 
 `.github/workflows/ci.yml` runs C-Build and C-Test on pushes to main and pull requests: on Linux in Release, with the
 PostgreSQL and MySQL that GitHub's image has installed and SQL Server in a service container, and on Windows in Debug, with
-the PostgreSQL and SQL Server LocalDB that GitHub's image has installed, and no MySQL. Each job writes the combinations of the servers it has into each Sql specification
-project's `TestUsingSqlLayersAndContainers`, and starts a DbPool service that owns them with Compze.DbPool's action
-`start-dbpool-service`, which on Windows starts the servers too. The tag in the action's `uses:` line, once in each job, is the
-service's version: raise it together with `CompzeDbPoolVersion` in `Directory.Build.props`.
+the PostgreSQL and SQL Server LocalDB that GitHub's image has installed, and no MySQL. Each job writes the combinations of
+the servers it has into each Sql specification project's `TestUsingSqlLayersAndContainers`, and starts a DbPool service that
+owns them with Compze.DbPool's action `start-dbpool-service`, which first starts the servers that GitHub's image has
+installed. The tag in the action's `uses:` line, once in each job, is the service's version. Raise it with
+`CompzeDbPoolVersion` in `Directory.Build.props`. It may be above that version while the service's protocol is the same,
+as DbPool's changelog says.
 
 A push to another branch starts none: `gh workflow run ci.yml --ref <branch>` does. A push to main that changes only
 `.aigents/` starts none either.
