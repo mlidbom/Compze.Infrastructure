@@ -2,6 +2,7 @@ using Compze.Internals.SystemBX;
 using Compze.Internals.Testing.Performance;
 using Compze.Must;
 using Compze.xUnitBDD;
+using Xunit;
 
 namespace Compze.Internals.Testing.Specifications.Performance;
 
@@ -9,6 +10,7 @@ namespace Compze.Internals.Testing.Specifications.Performance;
 /// The summary that <see cref="StopwatchBX.TimeExecutionThreaded"/> returns indicates how long all the iterations took<br/>
 /// together, and how long one took on average.
 /// </summary>
+[Collection(nameof(SpecificationsThatHoldThreadPoolThreads))]
 public class When_an_action_is_timed_on_several_threads
 {
    const int Iterations = 4;

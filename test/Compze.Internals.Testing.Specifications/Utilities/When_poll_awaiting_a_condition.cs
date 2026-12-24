@@ -2,6 +2,7 @@ using Compze.Internals.Testing.Utilities;
 using Compze.Internals.Testing.Utilities.Awaiting;
 using Compze.Must;
 using Compze.Threading;
+using Compze.Threading.Tasks;
 using Compze.xUnitBDD;
 using Xunit;
 using static Compze.Must.MustActions;
@@ -26,7 +27,7 @@ public class When_poll_awaiting_a_condition
          var interval = PollingInterval.Milliseconds(60_000);
          var wait = asynchronously
                        ? _state.PollAwaitAsync(IsPresent, cancellation.Token, interval, WaitTimeout.Infinite)
-                       : Task.Run(() => _state.PollAwait(IsPresent, cancellation.Token, interval, WaitTimeout.Infinite), TestContext.Current.CancellationToken);
+                       : Task.RunOnDedicatedThreadAsync(() => _state.PollAwait(IsPresent, cancellation.Token, interval, WaitTimeout.Infinite));
 
          await firstEvaluation.Task.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
          await cancellation.CancelAsync();
