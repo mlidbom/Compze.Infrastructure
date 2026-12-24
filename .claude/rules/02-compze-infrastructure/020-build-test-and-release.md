@@ -42,9 +42,10 @@ build with `-p:CompzeDbPoolService=192.168.0.11:7531`.
 
 Each package belongs to the version line immediately after `Compze.` or `Compze.Internals.` in its package id. For
 example, both Compze.Sql.Testing and Compze.Internals.Sql.Common belong to Sql. The packages of a line release together
-at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Logging, Serialization,
-SerializedData, Sql, TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization and Compze.UnitOfWork last at 0.77.0-alpha,
-before they moved here, and their tags came with their history: this repository's first release of each is above the
+at the version in `src/Directory.Build.props`, under `CompzeInternals<line>Version`: Abstractions, Logging, Serialization,
+SerializedData, Sql, SystemBX, Testing, TransactionsBX and UnitOfWork. Compze released Compze.Internals.Serialization and
+Compze.UnitOfWork last at 0.77.0-alpha, and Compze.Abstractions, Compze.Internals.SystemBX and Compze.Internals.Testing last
+at 0.109.0-alpha, before they moved here, and their tags came with their history: this repository's first release of each is above the
 last version Compze published of it, which the shared feed shows. A release publishes each line whose packages no
 release has tagged at its version, `<package>/v<version>`, and refuses a line tagged only in part. `infra-head`
 decides each release and tells the heads of the fprojs that use a released package what will break. A breaking release
@@ -60,7 +61,8 @@ package's CHANGELOG.md: `C-Prepare-Release` turns that heading into the version,
    version the branch gives it, as its first release. A Sql release that needs something new in Logging,
    TransactionsBX, SerializedData (through Sql.Common) or Serialization (through Sql.SerializedData) releases that line too,
    and so does a UnitOfWork release that needs something new in TransactionsBX,
-   and a Serialization release that needs something new in SerializedData: prepare both lines. Under each heading, write
+   a Serialization release that needs something new in SerializedData, an Abstractions release that needs something new in
+   SystemBX, and a Testing release that needs something new in SystemBX or Logging: prepare both lines. Under each heading, write
    what changed for a consumer of that package, and review each "No code changes." Commit.
 2. **Check it as publishing will:** `C-SimulateRelease` packs every package and runs
    `.github/scripts/check_the_release.py` on them. It shows which packages the release publishes, and their notes.

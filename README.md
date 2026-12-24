@@ -8,6 +8,7 @@ This repository was called Compze.Internals until December 2026; the packages ke
 
 | Package | What it is |
 |---|---|
+| Compze.Abstractions | What Compze's frameworks have in common: `EntityId` and the `Entity` base classes, and `Option<T>`, a value that may be absent. |
 | Compze.Internals.Logging | `CompzeLogger`, the logging Compze's components write through, to the backend the host chooses. |
 | Compze.Internals.Logging.Serilog | A backend that writes Compze's log through Serilog. |
 | Compze.Internals.Serialization | Compze's serializer, on System.Text.Json, which each Compze component that keeps or sends a consumer's types builds its own serializer on: polymorphism through the type map, so renaming a type is free, and domain types as they are. |
@@ -16,13 +17,16 @@ This repository was called Compze.Internals until December 2026; the packages ke
 | Compze.Internals.Sql.MicrosoftSql, .MySql and .PostgreSql | Those building blocks on SQL Server, MySQL and PostgreSQL. |
 | Compze.Sql.MicrosoftSql, .MySql and .PostgreSql | The domain database that a container's Compze components store their data in, such as `PgSqlDomainDatabase("Accounts")`. |
 | Compze.Sql.Testing, Compze.Sql.MicrosoftSql.Testing, .MySql.Testing and .PostgreSql.Testing | Test databases for an application's tests, lent by a [DbPool](https://github.com/mlidbom/Compze.DbPool), such as `PgSqlTestDatabases()`. |
+| Compze.Internals.SystemBX | Compze's own small conveniences that .NET's base class library lacks, such as `ReentrancyGuard` and `StringIndenter`. |
+| Compze.Internals.Testing | What Compze's specifications share: assertions on how long code takes, and `TestEnv`, which reads the settings of a test run. |
 | Compze.Internals.TransactionsBX | Compze's helpers for `System.Transactions`: transaction scopes that flow across awaits with Compze's timeout, participants in a transaction, and work done just before a commit. |
 | Compze.UnitOfWork | `container.ScopeFactory.ExecuteUnitOfWork(...)` pairs a fresh dependency injection scope with a transaction and passes the work its `UnitOfWork.IUnitOfWorkResolver`. |
 | Compze.Internals.UnitOfWork | What Compze's frameworks need of the unit of work to take part in units of work that they didn't begin. |
 
 Each package's own README.md, in `src/<package>`, says how to use it, and its CHANGELOG.md what changed in each version.
-Their releases up to 0.75.0-alpha, and Compze.Internals.Serialization's and Compze.UnitOfWork's up to 0.77.0-alpha, in
-December 2026, were made from Compze.
+Their releases up to 0.75.0-alpha, Compze.Internals.Serialization's and Compze.UnitOfWork's up to 0.77.0-alpha, and
+Compze.Abstractions', Compze.Internals.SystemBX's and Compze.Internals.Testing's up to 0.109.0-alpha, in December 2026, were
+made from Compze.
 
 ## Building
 

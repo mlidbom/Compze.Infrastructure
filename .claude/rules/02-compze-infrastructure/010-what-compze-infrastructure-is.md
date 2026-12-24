@@ -10,17 +10,24 @@ developed for, not that other use is forbidden: "It is a disclaimer, not a prohi
 
 The packages lived in Compze's repository and moved here with their history on 2026-12-19, at 0.75.0-alpha. The
 serializer followed, and the unit of work with Compze's helpers for `System.Transactions`, each after Compze released it
-at 0.77.0-alpha, so that they release on their own cadence, verified by their own specifications.
+at 0.77.0-alpha, so that they release on their own cadence, verified by their own specifications. Compze.Abstractions,
+Compze.Internals.SystemBX and Compze.Internals.Testing followed on 2026-12-24, after Compze released them at 0.109.0-alpha,
+since both Compze and Compze.Tessaging, as it becomes its own fproj, build on them.
 Compze consumes them as packages, and so do Cloyt, Deskmancer and JAStudio.
 
 > **Pre-1.0:** no compatibility constraints beyond what a release's changelog says. Optimize for the best long-term
 > design. Code must still build with zero warnings, and every specification must still pass. The APIs may change faster
 > than Compze's, but what they make public is designed to the library design rules all the same.
 
-## Packages, in six version lines
+## Packages, in nine version lines
 
 Each line's packages share one version, in `src/Directory.Build.props`, and are released together (Magnus, 2026-12-19).
 
+- **The Abstractions line:**
+  - **Compze.Abstractions:** what Compze's frameworks have in common: `EntityId`, `IEntity`, `Entity` and `VersionedEntity`,
+    and `Option<T>`, a value that may be absent. It maps its own types for the `ITypeMap` of Compze.TypeIdentifiers. Used
+    by Compze's frameworks and stores, and by Cloyt, Deskmancer and JAStudio. It requires Compze.Internals.SystemBX at a
+    minimum.
 - **The Logging line:**
   - **Compze.Internals.Logging:** `CompzeLogger`, the logging Compze's components write through, to the backend the host
     chooses. Used by Compze throughout, and by Cloyt, Deskmancer and JAStudio.
@@ -66,6 +73,15 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 
   The Sql packages use each other's internals, and each requires the exact version of those whose internals it uses.
   Sql.Common runs its work outside a caller's transaction through Compze.Internals.TransactionsBX.
+- **The SystemBX line:**
+  - **Compze.Internals.SystemBX:** Compze's own small conveniences that the BCL lacks, its kitchen sink: they may change at
+    any release, while Compze.SystemBX, in Compze.Utilities, has those with a stable API. Used by Compze throughout, and by
+    Cloyt, Deskmancer and JAStudio. The older packages here have copies of the few helpers they use, from when it was
+    Compze's.
+- **The Testing line:**
+  - **Compze.Internals.Testing:** what Compze's specifications share: assertions on how long code takes, and `TestEnv`,
+    which reads the settings of a test run. Used by Compze's specifications only. It requires Compze.Internals.SystemBX and
+    Compze.Internals.Logging at a minimum.
 - **The TransactionsBX line:**
   - **Compze.Internals.TransactionsBX:** Compze's helpers for `System.Transactions`: `TransactionScopeBX`, whose scopes flow
     across awaits at `ReadCommitted` with Compze's timeout, `TransactionBX`'s work on commit or completion, the participants
@@ -83,6 +99,8 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 ## Layout
 
 - `src/<package>`: each package, with its README.md (the package's readme on nuget.org) and its CHANGELOG.md.
+- `test/Compze.Abstractions.Specifications`, `test/Compze.Internals.SystemBX.Tests` and
+  `test/Compze.Internals.Testing.Specifications`: their packages' specifications, black-box on their public API.
 - `test/Compze.Internals.Logging.Specifications`: Logging's specifications.
 - `test/Compze.Internals.Serialization.Specifications`: the serializer's specifications, black-box on its public API.
 - `test/Compze.SerializedData.Specifications`: the specifications of Compze.SerializedData's `SerializedDataVersions`.
@@ -97,7 +115,8 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - No FlexRef: projects reference each other as projects, and the other Compze fprojs' packages as packages at the
   versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX of Compze.Utilities,
-  Compze.Threading, Compze.DependencyInjection, Compze.TypeIdentifiers (Serialization and Sql.SerializedData only) and Compze.DbPool in the libraries,
+  Compze.Threading, Compze.Threading.Interprocess (Testing only), Compze.DependencyInjection, Compze.TypeIdentifiers
+  (Abstractions, Serialization and Sql.SerializedData only) and Compze.DbPool in the libraries,
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
 
