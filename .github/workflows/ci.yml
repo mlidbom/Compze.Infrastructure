@@ -3,9 +3,10 @@
 # gh workflow run ci.yml --ref <branch> does. A push to main that changes only .aigents, the raigents' roles and memories, starts
 # none either.
 #
-# The Sql specifications run on each database server the job has, with databases a DbPool service lends, which
-# .github/scripts/start-dbpool-service.sh starts: on Linux SQL Server, MySQL and PostgreSQL in service containers, on Windows
-# PostgreSQL and SQL Server LocalDB, which GitHub's image has installed. No MySQL on Windows, as in Compze's CI.
+# The Sql specifications run on each database server the job has, with databases a DbPool service lends, which Compze.DbPool's
+# action start-dbpool-service starts: on Linux it owns SQL Server, MySQL and PostgreSQL in service containers, on Windows
+# PostgreSQL and SQL Server LocalDB, which GitHub's image has installed and the action starts. No MySQL on Windows, as in
+# Compze's CI. The tag in uses: is the service's version.
 name: CI
 
 on:
@@ -104,8 +105,10 @@ jobs:
           C-Build -Configuration Release
 
       - name: Start the DbPool service
-        shell: bash
-        run: bash .github/scripts/start-dbpool-service.sh MsSql MySql PgSql
+        id: dbpool-service
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.43.0-alpha
+        with:
+          servers: MsSql MySql PgSql
 
       # A test hung for 10 minutes is dumped and ended, so that the run fails with a dump of where it hung.
       - name: Test
@@ -114,9 +117,9 @@ jobs:
           C-Test -NoBuild -Configuration Release -DumpHungTestsAfterMinutes 10 -KeepResultsIn TestResults
 
       - name: The DbPool service's log
-        if: always()
+        if: always() && steps.dbpool-service.outputs.service-script != ''
         shell: bash
-        run: if [ -f "$RUNNER_TEMP/dbpool-service.log" ]; then tail -n 200 "$RUNNER_TEMP/dbpool-service.log"; else echo "No DbPool service ran."; fi
+        run: bash "${{ steps.dbpool-service.outputs.service-script }}" log | tail -n 200
 
       - name: Upload the test results
         if: failure()
@@ -143,10 +146,6 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      - uses: ./.github/actions/postgresql-on-windows
-
-      - uses: ./.github/actions/sql-server-on-windows
-
       - name: Choose the Sql specifications' sql layers and containers
         run: |
           foreach($specifications in 'Compze.Sql.InternalSpecifications', 'Compze.Sql.Specifications') {
@@ -160,8 +159,10 @@ jobs:
           C-Build -Configuration Debug
 
       - name: Start the DbPool service
-        shell: bash
-        run: bash .github/scripts/start-dbpool-service.sh MsSql PgSql
+        id: dbpool-service
+        uses: mlidbom/Compze.DbPool/.github/actions/start-dbpool-service@v0.43.0-alpha
+        with:
+          servers: MsSql PgSql
 
       # A test hung for 10 minutes is dumped and ended, so that the run fails with a dump of where it hung.
       - name: Test
@@ -170,9 +171,9 @@ jobs:
           C-Test -NoBuild -Configuration Debug -DumpHungTestsAfterMinutes 10 -KeepResultsIn TestResults
 
       - name: The DbPool service's log
-        if: always()
+        if: always() && steps.dbpool-service.outputs.service-script != ''
         shell: bash
-        run: if [ -f "$RUNNER_TEMP/dbpool-service.log" ]; then tail -n 200 "$RUNNER_TEMP/dbpool-service.log"; else echo "No DbPool service ran."; fi
+        run: bash "${{ steps.dbpool-service.outputs.service-script }}" log | tail -n 200
 
       - name: Upload the test results
         if: failure()
