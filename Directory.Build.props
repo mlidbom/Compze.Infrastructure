@@ -10,12 +10,12 @@
        items so that we can raise a dependency's minimum in one place. -->
   <PropertyGroup>
     <!-- mlidbom/Compze.Utilities -->
-    <CompzeContractsVersion>0.8.0</CompzeContractsVersion>
+    <CompzeInternalsContractsVersion>0.9.0</CompzeInternalsContractsVersion>
     <CompzeUnderscoreVersion>0.8.0</CompzeUnderscoreVersion>
     <CompzeUnitVersion>0.8.0</CompzeUnitVersion>
-    <CompzeSystemBXVersion>0.7.0-beta</CompzeSystemBXVersion>
-    <CompzeMustVersion>0.21.0</CompzeMustVersion>
-    <CompzeXUnitVersion>0.18.0-beta</CompzeXUnitVersion>
+    <CompzeSystemBXVersion>0.8.0-beta</CompzeSystemBXVersion>
+    <CompzeMustVersion>0.22.0</CompzeMustVersion>
+    <CompzeXUnitVersion>0.18.1-beta</CompzeXUnitVersion>
     <!-- mlidbom/Compze.Threading -->
     <CompzeThreadingVersion>0.32.1</CompzeThreadingVersion>
     <!-- Interprocess requires the exact Threading version whose internals it uses: raise the two together. -->
@@ -26,7 +26,7 @@
     <!-- Compze.Internals.Serialization and Compze.Internals.Sql.SerializedData use ITypeMap.Assemblies. -->
     <CompzeTypeIdentifiersVersion>0.73.0-alpha</CompzeTypeIdentifiersVersion>
     <!-- mlidbom/Compze.DbPool, in the test databases and the specifications: one version for all its packages. -->
-    <CompzeDbPoolVersion>0.42.0-alpha</CompzeDbPoolVersion>
+    <CompzeDbPoolVersion>0.44.0-alpha</CompzeDbPoolVersion>
   </PropertyGroup>
   <PropertyGroup>
     <AnalysisLevel>latest-all</AnalysisLevel>

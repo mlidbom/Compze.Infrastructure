@@ -1,5 +1,5 @@
 using System.Transactions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 
 namespace Compze.Internals.TransactionsBX;
 

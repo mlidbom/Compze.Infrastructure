@@ -1,6 +1,6 @@
 using System.Data;
-using Compze.Contracts;
-using static Compze.Contracts.Contract;
+using Compze.Internals.Contracts;
+using static Compze.Internals.Contracts.Contract;
 using Compze.Threading.Tasks;
 using Microsoft.Data.SqlClient;
 

@@ -1,6 +1,6 @@
 using System.Xml.Linq;
-using Compze.Contracts;
-using static Compze.Contracts.Contract;
+using Compze.Internals.Contracts;
+using static Compze.Internals.Contracts.Contract;
 
 namespace Compze.Infrastructure.Tests.CodePolicies.Infrastructure;
 
@@ -18,7 +18,7 @@ static class ThisRepository
    const string SolutionFileName = "Compze.Infrastructure.slnx";
 
    ///<summary>Every project in the solution, by its name, with its path as the solution spells it, such as
-   /// <c>src/Compze.Contracts/Compze.Contracts.csproj</c>. A project's name is the name of its project file, and of its assembly.</summary>
+   /// <c>src/Compze.UnitOfWork/Compze.UnitOfWork.csproj</c>. A project's name is the name of its project file, and of its assembly.</summary>
    static readonly IReadOnlyDictionary<string, string> ProjectPathsByName = ReadProjectPathsFromSolution();
 
    ///<summary>The names of every project in the solution, libraries and test projects alike.</summary>

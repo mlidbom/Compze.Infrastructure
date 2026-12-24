@@ -1,4 +1,4 @@
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Microsoft.Extensions.Configuration;
 
 namespace Compze.Internals.Sql.Common._internal;

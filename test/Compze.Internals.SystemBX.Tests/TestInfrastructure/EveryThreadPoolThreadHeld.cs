@@ -1,9 +1,9 @@
 using System.Diagnostics;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.SystemBX.ThreadingBX.TasksBX;
 using Compze.Threading;
 using Compze.Threading.Tasks;
-using static Compze.Contracts.Contract;
+using static Compze.Internals.Contracts.Contract;
 
 namespace Compze.Internals.SystemBX.Tests.TestInfrastructure;
 

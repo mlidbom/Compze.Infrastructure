@@ -1,6 +1,6 @@
 using System.Diagnostics;
 using System.Transactions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.Sql.Common._internal.Schema;
 using Compze.Internals.Sql.Common._internal.SerializedData;
 using Compze.SerializedData;

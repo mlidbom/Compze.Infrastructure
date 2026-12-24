@@ -1,5 +1,5 @@
 using System.Diagnostics;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Threading.Tasks;
 
 namespace Compze.Internals.Sql.Common.Commands;

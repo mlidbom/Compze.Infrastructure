@@ -11,7 +11,7 @@
       <InternalsVisibleTo Include="Compze.Internals.UnitOfWork" />
    </ItemGroup>
    <ItemGroup>
-      <PackageReference Include="Compze.Contracts" Version="$(CompzeContractsVersion)" />
+      <PackageReference Include="Compze.Internals.Contracts" Version="$(CompzeInternalsContractsVersion)" />
       <PackageReference Include="Compze.Unit" Version="$(CompzeUnitVersion)" />
    </ItemGroup>
    <ItemGroup>

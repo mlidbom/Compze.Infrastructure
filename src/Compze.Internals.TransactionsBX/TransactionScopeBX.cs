@@ -1,5 +1,5 @@
 using System.Transactions;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 using Compze.Internals.TransactionsBX._private;
 using Compze.Threading.Tasks;
 using JetBrains.Annotations;

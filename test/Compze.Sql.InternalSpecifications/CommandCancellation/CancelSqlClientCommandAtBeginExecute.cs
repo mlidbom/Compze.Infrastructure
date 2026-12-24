@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics.Tracing;
 using System.Runtime.CompilerServices;
-using Compze.Contracts;
+using Compze.Internals.Contracts;
 
 namespace Compze.Sql.InternalSpecifications.CommandCancellation;
 

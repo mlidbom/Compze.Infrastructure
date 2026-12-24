@@ -1,5 +1,5 @@
 using System.ComponentModel;
-using Compze.Contracts.Exceptions;
+using Compze.Internals.Contracts.Exceptions;
 using Compze.Must;
 using Compze.xUnitBDD;
 using static Compze.Must.MustActions;

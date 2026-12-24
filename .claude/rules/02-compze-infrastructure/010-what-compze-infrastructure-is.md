@@ -114,9 +114,9 @@ Each line's packages share one version, in `src/Directory.Build.props`, and are 
 - `test/Compze.Infrastructure.Tests.CodePolicies`: the code policies, which judge the compiled assemblies.
 - `dev_docs/sql-coupling-inventory.md`: how the SQL packages moved out of Compze, and Magnus's decisions on it.
 - Projects reference each other as projects, and the other Compze fprojs' packages as packages at the
-  versions `Directory.Build.props` names: Compze.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX of Compze.Utilities,
-  Compze.Threading, Compze.Threading.Interprocess (Testing only), Compze.DependencyInjection, Compze.TypeIdentifiers
-  (Abstractions, Serialization and Sql.SerializedData only) and Compze.DbPool in the libraries,
+  versions `Directory.Build.props` names: Compze.Internals.Contracts, Compze.Underscore, Compze.Unit and Compze.SystemBX
+  of Compze.Utilities, Compze.Threading, Compze.Threading.Interprocess (Testing only), Compze.DependencyInjection,
+  Compze.TypeIdentifiers (Abstractions, Serialization and Sql.SerializedData only) and Compze.DbPool in the libraries,
   Compze.Must, Compze.xUnitBDD, Compze.xUnitMatrix, Compze.Threading.Testing and Compze.DependencyInjection's containers in
   the specifications.
 
