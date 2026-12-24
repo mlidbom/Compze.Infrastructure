@@ -100,11 +100,19 @@ abstract class ConnectionSource<TConnection, TSettings> : ConnectionSource
       failure switch
       {
          OperationCanceledException cancelled => cancelled.CancellationToken != cancellationToken,
-         DbException driver                   => DriverFailures.In<OperationCanceledException>(driver).Any(),
+         //hack: Windows can report a cancelled socket call as a Sockets.SocketException with WSA_OPERATION_ABORTED.
+         DbException driver                   => DriverFailures.In<OperationCanceledException>(driver).Any() || DriverFailures.In<SocketException>(driver).Any(IsACancelledSocketCall),
          //hack: Windows can report a cancelled host name lookup as a Sockets.SocketException with WSA_E_CANCELLED.
          SocketException socket               => IsACancelledNameLookup(socket),
          _                                    => false
       };
+
+   ///<summary>Whether <paramref name="failure"/> is Windows' WSA_OPERATION_ABORTED, 995: how Windows ends a socket's read or write that a<br/>
+   /// cancellation ended.</summary>
+   ///<remarks>.NET reports it as a cancellation, unless the cancellation came just as the call started: then .NET reports the error as it is.<br/>
+   /// Npgsql wraps it in a <see cref="DbException"/> when it ends a TLS handshake: it did for 1 of 13,971 opens that were cancelled as the<br/>
+   /// handshake's first read started.</remarks>
+   static bool IsACancelledSocketCall(SocketException failure) => failure.SocketErrorCode == SocketError.OperationAborted;
 
    ///<summary>Whether <paramref name="failure"/> is Windows' WSA_E_CANCELLED, 10111: how Windows ends a name lookup that a cancellation ended.</summary>
    ///<remarks>.NET reports it as a cancellation, unless the cancellation came just as the lookup started: then .NET ends the lookup before it<br/>
