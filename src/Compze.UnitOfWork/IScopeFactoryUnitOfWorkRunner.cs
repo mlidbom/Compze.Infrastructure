@@ -12,7 +12,7 @@ namespace Compze.UnitOfWork;
 
 ///<summary>Runs each unit of work in a fresh scope of an <see cref="IScopeFactory"/> with its own transaction.<br/>
 /// Start it outside any transaction. To do more work in the same unit of work, pass on its <see cref="IUnitOfWorkResolver"/>.</summary>
-// ReSharper disable once InconsistentNaming extension classes are named {TypeName}CE after the type they extend; here that type is the interface IScopeFactory
+// ReSharper disable once InconsistentNaming the class is named after the type it extends, which is the interface IScopeFactory
 public static class IScopeFactoryUnitOfWorkRunner
 {
    const string ExecuteUnitOfWorkRefusesAsyncWork = $"{nameof(ExecuteUnitOfWork)} would commit, and end the scope, before async work has finished. Use {nameof(ExecuteUnitOfWorkAsync)}, and await it.";
