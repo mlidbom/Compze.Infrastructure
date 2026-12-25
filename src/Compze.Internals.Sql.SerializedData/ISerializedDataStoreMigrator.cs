@@ -10,8 +10,6 @@ namespace Compze.Internals.Sql.SerializedData;
 /// <see cref="SerializedDataStoreRegistrar.SerializedDataStore"/>.</remarks>
 public interface ISerializedDataStoreMigrator
 {
-   //review-naming: ISerializedDataStoreMigrator and ISerializedDataStoreMigrator.StoreName.
-
    ///<summary>The name that messages identify the store by, such as <c>the tevent store</c>.</summary>
    string StoreName { get; }
 

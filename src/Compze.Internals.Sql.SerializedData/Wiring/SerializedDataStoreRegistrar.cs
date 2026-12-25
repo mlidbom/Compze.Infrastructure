@@ -28,7 +28,6 @@ public static class SerializedDataStoreRegistrar
       ///<param name="migrator">The store's migrator, registered as a member of a set: <c>Singleton.ForSet&lt;ISerializedDataStoreMigrator&gt;().CreatedBy(...)</c>.</param>
       public IComponentRegistrar SerializedDataStore(ComponentRegistration<ISerializedDataStoreMigrator> migrator)
       {
-         //review-naming: SerializedDataStore, the registrar method each store's SQL layer calls.
          //refactor: It takes a registration that the store builds, and asserts that it is a set member. Taking the store's factory, as
          //   CreatedBy does, would make the wrong registration impossible to pass.
          Argument.Assert(migrator.IsComponentSetMember, () => "A store's migrator is registered as a member of the container's set of them: Singleton.ForSet<ISerializedDataStoreMigrator>().");

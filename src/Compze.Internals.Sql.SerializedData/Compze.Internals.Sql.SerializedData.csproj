@@ -1,7 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-   <!-- review-naming: Compze.Internals.Sql.SerializedData, the package and its root namespace: what Compze's stores in a domain database
-        take part in a migration of its serialized data with. A package of the Sql line that no other Sql package references: it reads the
-        container's ITypeMap, which the packages that TypeIdentifiers' interning references may not depend on. -->
+   <!-- No other Sql package may reference this one: it reads the container's ITypeMap, and the packages that TypeIdentifiers' interning
+        references may not depend on Compze.TypeIdentifiers. -->
    <PropertyGroup>
       <Nullable>enable</Nullable>
       <Description>For Compze internal use only. Do not take a direct dependency on this package. What Compze's stores in a domain database register to take part in the database's serialized data versions: a check, as a container first uses the database, that its stored data is at the versions the build declares, and their part in a migration of the data, which an application runs through Compze.SerializedData's ISerializedDataMigrator.</Description>

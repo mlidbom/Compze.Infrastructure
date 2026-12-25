@@ -35,7 +35,6 @@ public static class MsSqlDomainDatabaseRegistrar
    /// as a declaration by a connection string's name gets the one reserved for that name, and <paramref name="connectionString"/> is never used.</remarks>
    public static IComponentRegistrar MsSqlDomainDatabase(this IComponentRegistrar registrar, string databaseName, string connectionString)
    {
-      //review-naming: the overload of MsSqlDomainDatabase given the connection string, and its parameter databaseName.
       Contract.Argument.NotNullEmptyOrWhitespace(connectionString);
       return Declare(registrar, databaseName, Singleton.For<IMsSqlConnectionPool>().CreatedBy(() => IMsSqlConnectionPool.CreateInstance(connectionString)));
    }

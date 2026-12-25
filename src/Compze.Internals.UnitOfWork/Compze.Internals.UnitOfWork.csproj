@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-   <!-- review-naming: Compze.Internals.UnitOfWork, the package and its root namespace: what Compze's frameworks need of the unit of work beyond its public API. -->
    <PropertyGroup>
       <Nullable>enable</Nullable>
       <Description>For Compze internal use only. Do not take a direct dependency on this package. What Compze's frameworks need of Compze.UnitOfWork to take part in units of work they didn't begin: the unit of work that began a transaction, a caller's scope as a unit of work, and failures reported after a commit.</Description>

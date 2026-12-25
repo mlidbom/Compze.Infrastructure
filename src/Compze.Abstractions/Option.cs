@@ -12,11 +12,7 @@ public sealed class Option
    Option() {}
 
    /// <summary>Return this when there is no value.</summary>
-   public static Option None
-   {
-      //review-naming: Option.None lets a handler return absence without repeating its result type.
-      get;
-   } = new();
+   public static Option None { get; } = new();
 
    /// <summary>
    /// <see cref="Option{T}.None"/> when <paramref name="value"/> is null, otherwise <see cref="Option{T}.Some"/> holding it.<br/>

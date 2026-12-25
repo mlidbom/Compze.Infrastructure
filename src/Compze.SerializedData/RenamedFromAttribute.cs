@@ -16,8 +16,6 @@ namespace Compze.SerializedData;
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field, AllowMultiple = true)]
 public sealed class RenamedFromAttribute : Attribute
 {
-   //review-naming: RenamedFromAttribute, with PreviousName and Version.
-
    ///<summary>Declares that the member was serialized as <paramref name="previousName"/> before <paramref name="version"/> of its<br/>
    /// assembly's serialized data.</summary>
    public RenamedFromAttribute(string previousName, int version)

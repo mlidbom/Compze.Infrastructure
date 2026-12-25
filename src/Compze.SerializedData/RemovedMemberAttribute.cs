@@ -15,7 +15,6 @@ public sealed class RemovedMemberAttribute : Attribute
 {
    //wip: replaces Compze.Internals.Serialization.RemovedMembersAttribute, which declares removed members with no version, so that
    //   nothing can tell when one of its declarations is no longer needed.
-   //review-naming: RemovedMemberAttribute, with Name and Version.
 
    ///<summary>Declares that the type had a member serialized as <paramref name="name"/> before <paramref name="version"/> of its<br/>
    /// assembly's serialized data.</summary>

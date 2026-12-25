@@ -19,8 +19,6 @@ namespace Compze.SerializedData;
 /// renames or removes an assembly renames or removes its record in the database too.</remarks>
 public interface ISerializedDataMigrator
 {
-   //review-naming: ISerializedDataMigrator, with GetDatabaseVersionsAsync and MigrateAsync.
-
    ///<summary>The version that the database's serialized data is at, of each assembly in the container's type map. A migration is required<br/>
    /// unless they equal the build's: <see cref="SerializedDataVersions.FromAssemblies"/> of the type map's assemblies.</summary>
    ///<remarks>Throws when the database records an assembly that the type map lacks, as <see cref="MigrateAsync"/> does, and when a<br/>

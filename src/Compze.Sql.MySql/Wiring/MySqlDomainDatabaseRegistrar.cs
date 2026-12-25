@@ -40,7 +40,6 @@ public static class MySqlDomainDatabaseRegistrar
    /// as a declaration by a connection string's name gets the one reserved for that name, and <paramref name="connectionString"/> is never used.</remarks>
    public static IComponentRegistrar MySqlDomainDatabase(this IComponentRegistrar registrar, string databaseName, string connectionString)
    {
-      //review-naming: the overload of MySqlDomainDatabase given the connection string, and its parameter databaseName.
       Contract.Argument.NotNullEmptyOrWhitespace(connectionString);
       return Declare(registrar, databaseName, Singleton.For<IMySqlConnectionPool>().CreatedBy(() => IMySqlConnectionPool.CreateInstance(connectionString)));
    }

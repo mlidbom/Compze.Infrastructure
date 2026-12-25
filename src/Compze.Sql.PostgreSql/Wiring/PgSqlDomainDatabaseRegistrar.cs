@@ -40,7 +40,6 @@ public static class PgSqlDomainDatabaseRegistrar
    /// as a declaration by a connection string's name gets the one reserved for that name, and <paramref name="connectionString"/> is never used.</remarks>
    public static IComponentRegistrar PgSqlDomainDatabase(this IComponentRegistrar registrar, string databaseName, string connectionString)
    {
-      //review-naming: the overload of PgSqlDomainDatabase given the connection string, and its parameter databaseName.
       Contract.Argument.NotNullEmptyOrWhitespace(connectionString);
       return Declare(registrar, databaseName, Singleton.For<IPgSqlConnectionPool>().CreatedBy(() => IPgSqlConnectionPool.CreateInstance(connectionString)));
    }

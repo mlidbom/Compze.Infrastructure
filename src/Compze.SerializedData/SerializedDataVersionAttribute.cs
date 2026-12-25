@@ -19,8 +19,6 @@ namespace Compze.SerializedData;
 [AttributeUsage(AttributeTargets.Assembly)]
 public sealed class SerializedDataVersionAttribute : Attribute
 {
-   //review-naming: SerializedDataVersionAttribute, Magnus's own first word for it, and its MinimumSupportedVersion.
-
    ///<summary>Declares that the assembly's serialized data is at <paramref name="version"/>.</summary>
    public SerializedDataVersionAttribute(int version) => Version = version;
 

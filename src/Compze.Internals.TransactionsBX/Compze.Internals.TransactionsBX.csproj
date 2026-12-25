@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-   <!-- review-naming: Compze.Internals.TransactionsBX, the package and its root namespace: a bux of System.Transactions, moved out of Compze.Internals.SystemBX so that the unit of work and the SQL layers can take it without the rest. -->
    <PropertyGroup>
       <Nullable>enable</Nullable>
       <Description>For Compze internal use only. Do not take a direct dependency on this package. Compze's helpers for System.Transactions: transaction scopes that flow across awaits and carry Compze's timeout, transaction participants, and work done just before a transaction commits.</Description>

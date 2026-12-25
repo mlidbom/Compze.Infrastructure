@@ -22,8 +22,6 @@ namespace Compze.Internals.Serialization;
 /// builds a type's contract, with a message that says what to correct.</remarks>
 public interface ICompzeSerializer
 {
-   //review-naming: ICompzeSerializer, "Compze's serializer" in the docs. Not a bare ISerializer, which consumers' code is full of.
-
    ///<summary>A serializer of <paramref name="typeMap"/>'s types.</summary>
    ///<param name="typeMap">The types' identities, which a value written with its <c>$type</c> is written and read by.</param>
    ///<param name="rules">Changes a component makes to the contract of each type it writes, applied after the rules that leave members out<br/>

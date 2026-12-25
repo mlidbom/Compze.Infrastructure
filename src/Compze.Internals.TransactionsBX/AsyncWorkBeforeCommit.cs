@@ -16,8 +16,6 @@ namespace Compze.Internals.TransactionsBX;
 /// the failure, and the transaction rolls back.</remarks>
 public static class AsyncWorkBeforeCommit
 {
-   //review-naming: AsyncWorkBeforeCommit, its Register and DoAsync, chosen by Claude, 2026-12-14.
-
    static readonly IThreadShared<Dictionary<string, Queue<Func<Task>>>> ByTransaction = IThreadShared.New(new Dictionary<string, Queue<Func<Task>>>());
 
    ///<summary>Registers <paramref name="work"/> for <paramref name="transaction"/> to do asynchronously just before it commits, after<br/>

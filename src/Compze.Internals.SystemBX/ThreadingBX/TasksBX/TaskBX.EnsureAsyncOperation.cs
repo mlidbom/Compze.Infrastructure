@@ -13,14 +13,10 @@ public static partial class TaskBX
    /// <see cref="TaskScheduler.Current"/>, which may be one that runs work on the calling thread, such as a UI's.<br/>
    /// The continuation runs as a work item of its own, through Compze.Threading's <c>Task.RunOnThreadPoolAsync</c>, and the task returned<br/>
    /// has no work of its own, so no wait has anything to run inline.</remarks>
-   public static Task ContinueWithAsync(this Task @this, Action<Task> continuation)
-   {
-      //review-naming: ContinueWithAsync, was ContinueWithCE: VSTHRD200 asks a method that returns a task to end in Async, and
-      //   "with, asynchronously" is what it guarantees of the continuation (state-store-in-tables, 2026-11-24).
-      return @this.ContinueWith(finished => Task.RunOnThreadPoolAsync(() => continuation(finished)),
-                                CancellationToken.None,
-                                TaskContinuationOptions.ExecuteSynchronously,
-                                TaskScheduler.Default)
-                  .Unwrap();
-   }
+   public static Task ContinueWithAsync(this Task @this, Action<Task> continuation) =>
+      @this.ContinueWith(finished => Task.RunOnThreadPoolAsync(() => continuation(finished)),
+                         CancellationToken.None,
+                         TaskContinuationOptions.ExecuteSynchronously,
+                         TaskScheduler.Default)
+           .Unwrap();
 }
