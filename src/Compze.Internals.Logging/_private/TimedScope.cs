@@ -3,7 +3,7 @@ using System.Diagnostics;
 namespace Compze.Internals.Logging._private;
 
 ///<summary>
-/// One open timed span created by the <see cref="LevelLoggerExtensions"/> <c>Time</c>/<c>TimeAsync</c> family:
+/// One open timed span created by the <see cref="ILevelLoggerMI"/> <c>ExecutionTime</c>/<c>MethodExecutionTime</c> family:
 /// logs a "started" line when begun and a "took N.Nms" (or "FAULTED after ...") line when ended. Both lines are
 /// prefixed with the span's ancestry path — <c>#root/#parent/#self</c>, each segment a process-unique id — so a
 /// span's parent is unambiguous even when sibling spans at the same nesting level interleave across threads and

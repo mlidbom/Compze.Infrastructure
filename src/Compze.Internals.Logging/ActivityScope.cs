@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
 namespace Compze.Internals.Logging;
 
 ///<summary>
-/// Traces a named, ongoing process — an activity — as a whole. Started via <see cref="ActivityScopeExtensions.StartActivity"/>,
+/// Traces a named, ongoing process — an activity — as a whole. Started via <see cref="ILoggerMI.StartActivity"/>,
 /// which begins a <see cref="System.Diagnostics.Activity"/> and logs an "activity started" line. While it runs the
 /// activity is the ambient <see cref="Activity.Current"/>, so every log line emitted by any Compze logger — across
 /// awaits and threads — is automatically tagged with the activity's name and a unique id, without threading this handle
@@ -102,11 +102,4 @@ public interface IActivityScope : IDisposable
          _activity.Dispose();
       }
    }
-}
-
-public static class ActivityScopeExtensions
-{
-   ///<summary>Starts an <see cref="IActivityScope"/> for a named process: begins a <see cref="System.Diagnostics.Activity"/>, logs "activity started", and makes the activity ambient so every subsequent log line — from any logger, across awaits and threads — is tagged with its name and id until the scope is disposed.</summary>
-   public static IActivityScope StartActivity(this ILogger @this, string activityName, LogLevel level = LogLevel.Debug)
-      => IActivityScope.Start(@this, activityName, level);
 }

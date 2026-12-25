@@ -4,6 +4,14 @@ All notable changes to Compze.Internals.TransactionsBX will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Renamed `Testing.TransactionInterceptorExtensions` to `Testing.TransactionTX`.** Source that calls its members as members, such as
+  `transaction.FailOnPrepare()`, needs no change. Source that names the class does.
+- **An assembly compiled against an earlier version needs a rebuild,** even if its source needs no change: its compiled calls name
+  the old class, and fail with a `TypeLoadException`.
+- The exception that `FailOnPrepare` throws when you give it none now has the message `TransactionTX.FailOnPrepare`.
+
 ## 0.82.0-alpha
 
 - **Breaking for code that passes async work to a synchronous form of `TransactionScopeBX`:** passing a function that returns a

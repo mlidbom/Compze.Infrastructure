@@ -5,6 +5,13 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Renamed `Commands.NpgsqlCommandParameterExtensions` to `Commands.NpgsqlCommandParameterBX`.** Source that calls its members as members, such as
+  `command.AddParameter(name, value)`, needs no change. Source that names the class does.
+- **An assembly compiled against an earlier version needs a rebuild,** even if its source needs no change: its compiled calls name
+  the old class, and fail with a `TypeLoadException`.
+
 ## 0.86.1-alpha
 
 - No code changes. **Compze.Internals.Sql.Common 0.86.1-alpha, which it brings in, fixes a cancelled open over TLS on Windows:** it could

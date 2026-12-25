@@ -5,6 +5,13 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Renamed `Commands.SqlCommandParameterExtensions` to `Commands.SqlCommandParameterBX`.** Source that calls its members as members, such as
+  `command.AddParameter(name, value)`, needs no change. Source that names the class does.
+- **An assembly compiled against an earlier version needs a rebuild,** even if its source needs no change: its compiled calls name
+  the old class, and fail with a `TypeLoadException`.
+
 ## 0.86.1-alpha
 
 - **Fixed: a cancelled SQL Server command that had given a warning failed with a `SqlException`,** instead of throwing an

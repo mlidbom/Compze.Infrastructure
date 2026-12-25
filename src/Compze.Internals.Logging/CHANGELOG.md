@@ -4,6 +4,16 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Renamed the classes of extension members.** Source that calls the members as members, such as `log.Debug()`, needs no change.
+  Source that names a class does:
+  - `Logging.LevelLoggerExtensions` is now `Logging.ILevelLoggerMI`.
+  - `Logging.LevelLoggerILoggerExtensions` is now `Logging.ILoggerMI`.
+  - `Logging.ActivityScopeExtensions` is gone: its member `StartActivity` is now in `Logging.ILoggerMI`.
+- **An assembly compiled against an earlier version needs a rebuild,** even if its source needs no change: its compiled calls name
+  the old classes, and fail with a `TypeLoadException`.
+
 ## 0.78.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

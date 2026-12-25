@@ -32,7 +32,7 @@ namespace Compze.Internals.Logging;
 /// Caching is safe — whether the level is enabled is still decided live on each call, not frozen when the field is
 /// built — and it avoids re-allocating the level-logger wrapper.
 ///</remarks>
-public static class LevelLoggerExtensions
+public static class ILevelLoggerMI
 {
    extension(ILevelLogger @this)
    {
