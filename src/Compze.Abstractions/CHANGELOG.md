@@ -4,7 +4,7 @@ All notable changes to Compze.Abstractions will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.113.0-alpha
 
 - **Behavior change: two instances of `Entity<TEntity>` are equal when they are of the same type and have the same id.** They were
   equal only when they were the same instance. Every class that inherits it, such as `VersionedEntity<T>`, gets this through `Equals`,

@@ -3,7 +3,7 @@
   <!-- Each package belongs to the line after Compze. or Compze.Internals. in its id. C-Pack, C-Prepare-Release
        and check_the_release.py read the lines here. The packages of a line share a version and are released together. -->
   <PropertyGroup Label="VersionLines">
-    <CompzeInternalsAbstractionsVersion>0.112.0-alpha</CompzeInternalsAbstractionsVersion>
+    <CompzeInternalsAbstractionsVersion>0.113.0-alpha</CompzeInternalsAbstractionsVersion>
     <CompzeInternalsLoggingVersion>0.78.0-alpha</CompzeInternalsLoggingVersion>
     <CompzeInternalsSerializationVersion>0.117.0-alpha</CompzeInternalsSerializationVersion>
     <CompzeInternalsSerializedDataVersion>0.4.0-alpha</CompzeInternalsSerializedDataVersion>
