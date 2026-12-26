@@ -8,7 +8,8 @@ Compze is a .NET framework for building expressive domains through **Teventive p
 
 ## What's in this package?
 
-- **Entity and identity types** — `EntityId` and the `Entity<>` base class
+- **Entity and identity types** — `EntityId` and the `Entity<>` base class, whose instances are equal when their type and
+  id are
 - **`Option<T>`** — a value that may be absent: `Some` holding the value, or `None`. Return a value or `Option.None`,
   turn a value that may be null into one with `Option.FromNullable`, and match both cases in an exhaustive switch
 

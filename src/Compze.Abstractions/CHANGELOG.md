@@ -4,6 +4,29 @@ All notable changes to Compze.Abstractions will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Behavior change: two instances of `Entity<TEntity>` are equal when they are of the same type and have the same id.** They were
+  equal only when they were the same instance. Every class that inherits it, such as `VersionedEntity<T>`, gets this through `Equals`,
+  `GetHashCode`, `==`, `!=` and `IEquatable<TEntity>`. Look at code that uses `==`, `Equals`, `Contains` or `Distinct` on entities,
+  or has them in a set or as the keys of a dictionary: it goes by type and id now.
+  - **Equal entities can have different state:** an instance loaded earlier equals one loaded after the entity changed. Code that
+    skips work because a new instance equals the current one, such as a view model's setter, would keep showing the old state.
+    Compare with `ReferenceEquals` where you need to know that it's the same instance.
+  - **The type that counts is the actual one, which `GetType()` returns.** An instance of a subclass never equals one of its base class, even with
+    the same id.
+  - **`==` between two variables of an interface type still compares references:** C# doesn't let a class change that. `Equals`,
+    sets and dictionaries go by type and id there too.
+  - **An entity whose id isn't set yet equals only itself.** Taking its hash code, or comparing it with another instance of its type,
+    throws as reading its `Id` does. Comparing it with null works.
+  - **A class that overrides `Equals(object?)` keeps its own equality,** and gets the same answer from `==`, `!=` and
+    `Equals(TEntity?)`, which call it.
+  - **Two new compiler warnings are possible in your code.** CS0252 or CS0253 [Possible unintended reference comparison], where `==` has
+    an entity on one side and an `object` or an interface on the other: it compares references. And CS0108 [Member hides inherited
+    member], where a subclass declares an `Equals(TEntity?)` of its own: override `Equals(object?)` instead.
+- Nothing that is stored changes, and packages compiled against earlier versions keep working. A `==` compiled in one of them
+  compares references until it's rebuilt.
+
 ## 0.112.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

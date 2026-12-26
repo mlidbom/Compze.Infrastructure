@@ -3,8 +3,9 @@ namespace Compze.Abstractions;
 /// <summary>
 /// Should be implemented by all persistent entities in the Domain Driven Design sense of the word.
 /// 
-/// The vital distinction about entities in DDD is that equality is defined by ID,
-/// and as such they must guarantee that they have a non-default identity whenever observable by client code.
+/// The vital distinction about entities in DDD is that equality is defined by type and ID: two instances are equal when they are of the same type and have the same <see cref="Id"/>,
+/// whatever the rest of their state is. As such they must guarantee that they have a non-default identity whenever observable by client code.
+/// <see cref="Entity{TEntity}"/> implements this equality.
 ///
 /// IMPORTANT NOTE:
 /// This interface, and Compze as a whole, allow ONLY <see cref="Guid"/>s Ids for persistent entities managed by Compze infrastructure.
