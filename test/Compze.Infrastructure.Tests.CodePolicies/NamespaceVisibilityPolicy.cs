@@ -6,7 +6,7 @@ using Compze.xUnitBDD;
 namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Enforces the namespace-visibility strategy of
-/// <c>.claude/rules/03-compze-library-design/020-highlight-public-vs-internal-parts-of-projects.md</c>:<br/>
+/// the airule <c>Fprojs/Compze.Infrastructure/03-compze-library-design/020-highlight-public-vs-internal-parts-of-projects</c>:<br/>
 /// a namespace with an <c>_internal</c> or <c>_private</c> section holds no public types, every top-level internal type
 /// lives under such a section, and no namespace resurrects the legacy <c>Public</c> section.</summary>
 public static class NamespaceVisibilityPolicy

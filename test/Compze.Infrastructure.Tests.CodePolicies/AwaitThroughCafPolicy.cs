@@ -7,7 +7,7 @@ using Compze.xUnitBDD;
 namespace Compze.Infrastructure.Tests.CodePolicies;
 
 ///<summary>Enforces that this repository's libraries await through Compze.Threading's <c>caf()</c>, never through the BCL's<br/>
-/// ConfigureAwait methods that caf replaces, as <c>.claude/rules/path-scoped/csharp-code.md</c> asks of every await in library code<br/>
+/// ConfigureAwait methods that caf replaces, as the airule <c>Fprojs/Compze.Infrastructure/path-scoped/csharp-code</c> asks of every await in library code<br/>
 /// that depends on Compze.Threading: those of <see cref="Task"/>, <see cref="Task{TResult}"/>, <see cref="ValueTask"/> and<br/>
 /// <see cref="ValueTask{TResult}"/>, every overload, the one for the <see cref="IAsyncDisposable"/> of an <c>await using</c>, and those<br/>
 /// for what an <c>await foreach</c> enumerates: of an <see cref="IAsyncEnumerable{T}"/>, and of the<br/>
