@@ -13,8 +13,3 @@
 *.sh text eol=lf
 
 *.png binary
-
-# Symlinks into the .claude-shared catalog. Directory links need the symlink=dir hint so Git for Windows creates them
-# correctly regardless of checkout order.
-# Every shared skill is linked as a folder, named shared-*: the glob covers one added later too.
-.claude/skills/shared-* symlink=dir
