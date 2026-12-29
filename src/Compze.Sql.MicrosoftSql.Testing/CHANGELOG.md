@@ -6,11 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.46.5-alpha or later (were 0.46.1-alpha). Their API is unchanged,
-  and the upgrade needs no newer DbPool service.
+- Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.47.0-alpha or later (were 0.46.1-alpha). The upgrade needs no
+  newer DbPool service.
 - **This matters if your tests run on Windows.** Once in a great while, Windows fails a test process's first connection to the
   DbPool service, and the test then failed with "No DbPool service was found", although the service ran. DbPool now connects once
   more.
+- **`ServiceClient.DbPoolServiceNotFoundException` is thrown in fewer cases.** This matters if your code catches it, or searches a
+  test run's output for it or its messages. DbPool now throws it only when every address of the service's machine refuses the
+  connection, the machine's name doesn't resolve, or what answers isn't a DbPool service of this version. Every other failure to
+  reach the service throws another exception, whose type isn't public, after 5 seconds of trying, or 45 when something accepts the
+  connection and doesn't answer. The messages have changed too.
 - **Requires Compze.DependencyInjection 0.76.0-alpha or later (was 0.75.0-alpha),** in which passing async work to
   `IScopeFactoryMI.ExecuteInIsolatedScope` is a compile error, CS0619, whose message names the form to use. Its changelog says
   what else that changes for your code.
