@@ -4,6 +4,14 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.46.5-alpha or later (were 0.46.1-alpha). Their API is unchanged,
+  and the upgrade needs no newer DbPool service.
+- **This matters if your tests run on Windows.** Once in a great while, Windows fails a test process's first connection to the
+  DbPool service, and the test then failed with "No DbPool service was found", although the service ran. DbPool now connects once
+  more.
+
 ## 0.86.1-alpha
 
 - Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.46.1-alpha or later (were 0.44.0-alpha). Their API is unchanged,
