@@ -4,6 +4,12 @@ All notable changes to Compze.Internals.UnitOfWork will be documented in this fi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **Requires Compze.DependencyInjection 0.76.0-alpha or later (was 0.75.0-alpha),** in which passing async work to
+  `IScopeFactoryMI.ExecuteInIsolatedScope` is a compile error, CS0619, whose message names the form to use. Its changelog says
+  what else that changes for your code.
+
 ## 0.84.0-alpha
 
 - No code changes. Requires exactly Compze.UnitOfWork 0.84.0-alpha, in which passing async work to

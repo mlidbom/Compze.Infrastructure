@@ -11,6 +11,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 - **This matters if your tests run on Windows.** Once in a great while, Windows fails a test process's first connection to the
   DbPool service, and the test then failed with "No DbPool service was found", although the service ran. DbPool now connects once
   more.
+- **Requires Compze.DependencyInjection 0.76.0-alpha or later (was 0.75.0-alpha),** in which passing async work to
+  `IScopeFactoryMI.ExecuteInIsolatedScope` is a compile error, CS0619, whose message names the form to use. Its changelog says
+  what else that changes for your code.
 
 ## 0.86.1-alpha
 
