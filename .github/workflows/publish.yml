@@ -1,7 +1,7 @@
 # Releases each version line whose packages no release has tagged at its version, from the approved commit on main, whose
 # CI run passed. Run by hand through C-Release. The lines and their versions are in src/Directory.Build.props: a line is
 # released whole, and one tagged only in part stops the run before upload. Once the shared feed serves the release, each
-# package gets a GitHub release with its own tag and notes. The nuget.org job is paused.
+# package gets a GitHub release with its own tag and notes. The release goes to nuget.org too, and nothing waits for that.
 name: Publish
 
 on:
@@ -131,9 +131,6 @@ jobs:
 
   nuget-org:
     needs: pack
-    # Paused (Magnus, 2026-12-19): nuget.org has locked the account since 2026-12-10, so the job doesn't run. To resume
-    # once it is unlocked, delete this if:, and publish there the releases made meanwhile, which the GitHub releases list.
-    if: false
     runs-on: ubuntu-latest
     permissions:
       id-token: write  # lets the nuget.org Trusted Publishing step request the GitHub OIDC token that nuget.org exchanges for a short-lived API key
@@ -149,10 +146,8 @@ jobs:
           path: release
 
       # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository mlidbom/Compze.Infrastructure,
-      # workflow file publish.yml. Not yet: Magnus adds that policy once nuget.org unlocks his account, locked since
-      # 2026-12-10. Until then this job is paused, and the shared feed serves the release regardless. Renaming this file or the
-      # repository stops publishing until that policy is updated. The key expires after one hour, so this step stays
-      # immediately before the push.
+      # workflow file publish.yml. Renaming this file or the repository stops publishing until that policy is updated. The key
+      # expires after one hour, so this step stays immediately before the push.
       - name: Get a short-lived nuget.org API key (Trusted Publishing)
         id: nuget-login
         uses: NuGet/login@v1

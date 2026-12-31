@@ -6,7 +6,7 @@ function C-Wait-ForReleaseToFinishPublishing {
     .DESCRIPTION
     Follows a Publish run, .github/workflows/publish.yml, which C-Release starts. Returns as soon as its shared-feed and
     github-releases jobs have succeeded. Every package released then has its GitHub release and is available on the
-    shared feed. Nothing waits for the paused nuget-org job.
+    shared feed. Nothing waits for the nuget-org job.
 
     Throws with the run's URL when a job it waits on fails or is skipped, or after 15 minutes. Throws after 3 minutes when
     GitHub hasn't started the run, which then has no jobs. Start the release again: on 2026-12-21 GitHub started two such
