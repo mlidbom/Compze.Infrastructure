@@ -16,6 +16,7 @@
     <CompzeSystemBXVersion>0.8.0-beta</CompzeSystemBXVersion>
     <CompzeMustVersion>0.23.0</CompzeMustVersion>
     <CompzeXUnitVersion>0.18.1-beta</CompzeXUnitVersion>
+    <CompzeCodePoliciesAnalyzersVersion>0.1.0-beta</CompzeCodePoliciesAnalyzersVersion>
     <!-- mlidbom/Compze.Threading -->
     <CompzeThreadingVersion>0.33.0</CompzeThreadingVersion>
     <!-- Interprocess requires the exact Threading version whose internals it uses: raise the two together. -->
@@ -39,6 +40,12 @@
        assets, so that no package depends on it. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
+  </ItemGroup>
+  <!-- Compze's analyzers of where public and internal types are, in every project: an internal type is in an _internal or _private
+       namespace, and a public one isn't. Their warnings are errors here: see .editorconfig. They read CompzeIsTestCode, which
+       test/Directory.Build.props sets. Private assets, so that no package depends on them. -->
+  <ItemGroup>
+    <PackageReference Include="Compze.CodePolicies.Analyzers" Version="$(CompzeCodePoliciesAnalyzersVersion)" PrivateAssets="all" />
   </ItemGroup>
   <!-- Local builds don't write the source-root maps that Microsoft.CodeCoverage puts beside each test assembly,
        .msCoverageSourceRootsMapping_<assembly>, which only a coverage report reads. Set here, before the package's targets are

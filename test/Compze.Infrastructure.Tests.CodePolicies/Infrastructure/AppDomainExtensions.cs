@@ -16,13 +16,6 @@ static class AppDomainExtensions
                     .Where(IsOfThisRepository)
          ];
 
-      ///<summary>Every type in <see cref="AllAssembliesOfThisRepository"/>.</summary>
-      public IReadOnlyList<Type> AllTypesOfThisRepository() =>
-         [
-            .. @this.AllAssembliesOfThisRepository()
-                    .SelectMany(assembly => assembly.GetTypes())
-         ];
-
       ///<summary>The loaded assemblies of this repository's libraries — the shipped packages the code policies govern.<br/>
       /// The test projects' assemblies are not among them.</summary>
       public IReadOnlyList<Assembly> AllLibraryAssembliesOfThisRepository() =>

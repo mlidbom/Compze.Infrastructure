@@ -33,17 +33,6 @@ static class ThisRepository
    ///<summary>True when <paramref name="projectName"/> is a library: the solution places it under <c>src/</c>.</summary>
    public static bool IsLibraryProject(string projectName) => IsUnder("src", projectName);
 
-   ///<summary>True when <paramref name="projectName"/> is a test project: the solution places it under <c>test/</c>.</summary>
-   public static bool IsTestProject(string projectName) => IsUnder("test", projectName);
-
-   ///<summary>True when <paramref name="projectName"/> is a test project that declares itself white-box — the <c>*.InternalSpecifications</c>
-   /// and <c>*.Internals</c> families, the only test projects allowed to reach past a library's public API.</summary>
-   ///<remarks>Matched on the name's ending, not on containing <c>Internals</c> anywhere: a package such as Compze's
-   /// <c>Compze.Internals.*</c> puts that word in the middle of the names of its perfectly ordinary black-box specification projects.</remarks>
-   public static bool IsWhiteBoxTestProject(string projectName) =>
-      IsTestProject(projectName)
-   && (projectName.EndsWith("InternalSpecifications", StringComparison.Ordinal) || projectName.EndsWith(".Internals", StringComparison.Ordinal));
-
    static bool IsUnder(string folder, string projectName) =>
       ProjectPathsByName.TryGetValue(projectName, out var projectPath) && projectPath.StartsWith($"{folder}/", StringComparison.OrdinalIgnoreCase);
 
