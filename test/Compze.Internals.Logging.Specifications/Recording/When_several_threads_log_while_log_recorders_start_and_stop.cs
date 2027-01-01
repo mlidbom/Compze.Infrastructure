@@ -32,18 +32,18 @@ public class When_several_threads_log_while_log_recorders_start_and_stop
 
       void LogLinesOf(int thread)
       {
-         for(var line = 0; line < LinesPerThread; line++) logger.Debug(Message(thread, line));
+         foreach(var message in MessagesOf(thread)) logger.Debug(message);
       }
    }
 
-   static string Message(int thread, int line) => $"thread {thread} line {line}";
+   static IEnumerable<string> MessagesOf(int thread) => Enumerable.Range(0, LinesPerThread).Select(line => $"thread {thread} line {line}");
 
    [XF] public void every_line_is_recorded_once() => _recorded.Must().HaveCount(ThreadCount * LinesPerThread);
 
    [XF] public void the_lines_of_each_thread_are_recorded_in_the_order_it_logged_them() =>
-      Enumerable.Range(0, ThreadCount)
-                .Must(it => it.All(thread => _recorded.Where(message => message.StartsWith($"thread {thread} ", StringComparison.Ordinal))
-                                                      .SequenceEqual(Enumerable.Range(0, LinesPerThread).Select(line => Message(thread, line)))));
+      _recorded.Must(it => Enumerable.Range(0, ThreadCount)
+                                     .All(thread => it.Where(message => message.StartsWith($"thread {thread} ", StringComparison.Ordinal))
+                                                      .SequenceEqual(MessagesOf(thread))));
 
    [XF] public void each_read_meanwhile_returns_the_lines_recorded_up_to_then() =>
       _readMeanwhile.Must(it => it.All(lines => lines.Select(line => line.RenderedMessage).SequenceEqual(_recorded.Take(lines.Count))));
