@@ -187,6 +187,6 @@ public class When_a_log_recorder_is_active : IDisposable
       [XF] public void the_backend_gets_the_lines_logged_after() => MessagesOfTheBackend.Must().SequenceEqual(["after"]);
       [XF] public void the_recorders_level_is_no_longer_enabled() => _logger.IsEnabled(LogLevel.Debug).Must().BeFalse();
       [XF] public void the_expressions_of_an_interpolated_string_at_the_recorders_level_are_not_evaluated() => _expressionWasEvaluated.Must().BeFalse();
-      [XF] public void disposing_it_again_does_nothing() => _recorder.Dispose();
+      [XF] public void disposing_it_again_does_not_throw() => _recorder.Dispose();
    }
 }
