@@ -189,6 +189,20 @@ public class When_logging_within_an_activity
       [XF] public void completion_is_logged_only_once() => _backend.Captured.Count.Must().Be(2);
    }
 
+   public class when_an_activity_is_started_at_each_level : When_logging_within_an_activity
+   {
+      static readonly LogLevel[] EachLevel = Enum.GetValues<LogLevel>();
+
+      public when_an_activity_is_started_at_each_level()
+      {
+         var logger = _logger.WithLogLevel(LogLevel.Trace);
+         foreach(var level in EachLevel) logger.StartActivity("overlay show", level).Dispose();
+      }
+
+      [XF] public void the_started_and_the_completed_line_of_each_are_logged_at_its_level()
+         => _backend.Captured.Select(it => it.Level).Must().SequenceEqual(EachLevel.SelectMany(level => new[] { level, level }));
+   }
+
    public class when_the_activity_level_is_disabled : When_logging_within_an_activity
    {
       public when_the_activity_level_is_disabled() { using(_logger.WithLogLevel(LogLevel.Warning).StartActivity("overlay show")) {} }

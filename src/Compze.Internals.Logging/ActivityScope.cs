@@ -68,21 +68,24 @@ public interface IActivityScope : IDisposable
       // ReSharper disable once MemberHidesStaticFromOuterClass
       internal static IActivityScope Start(ILogger logger, string activityName, LogLevel level)
       {
+         var levelLogger = LevelView(logger, level);
 #pragma warning disable CA2000 // The Activity is owned by the returned IActivityScope, which disposes it (restoring the previous Activity.Current) when the scope is disposed.
          var activity = new Activity(activityName).Start();
 #pragma warning restore CA2000
-         var scope = new ActivityScope(LevelView(logger, level), activity, Stopwatch.GetTimestamp());
+         var scope = new ActivityScope(levelLogger, activity, Stopwatch.GetTimestamp());
          scope._log.Log("activity started");
          return scope;
       }
 
       static ILevelLogger LevelView(ILogger logger, LogLevel level) => level switch
       {
-         LogLevel.Critical => logger.Critical(),
-         LogLevel.Warning  => logger.Warning(),
-         LogLevel.Info     => logger.Info(),
          LogLevel.Trace    => logger.Trace(),
-         _                 => logger.Debug()
+         LogLevel.Debug    => logger.Debug(),
+         LogLevel.Info     => logger.Info(),
+         LogLevel.Warning  => logger.Warning(),
+         LogLevel.Error    => logger.Error(),
+         LogLevel.Critical => logger.Critical(),
+         _                 => throw new ArgumentOutOfRangeException(nameof(level), level, "Not a LogLevel member.")
       };
 
       public TimeSpan Elapsed => Stopwatch.GetElapsedTime(_startedTimestamp);

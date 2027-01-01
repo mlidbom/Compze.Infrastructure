@@ -10,6 +10,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
   It replaces an `ILogBackend` of your own that you assign to `CompzeLogger.Backend` for the duration of a specification.
 - While a recorder is active, `ILogger.IsEnabled` also returns true for the levels it records, and `CompzeLogger.Backend` still gets
   only the lines at the logger's level or above. Without a recorder, nothing changes.
+- **Fixed: an activity started at `LogLevel.Error` logs its lines at that level.** `ILoggerMI.StartActivity("import", LogLevel.Error)`
+  logged them at `LogLevel.Debug`, so most logs didn't have them.
 
 ## 0.81.0-alpha
 
