@@ -4,6 +4,22 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+- **An exception can be logged at every level.** `ILogger.Info`, `ILogger.Debug` and `ILogger.Trace` now have the same three
+  overloads with an exception as `ILogger.Warning`, `ILogger.Error` and `ILogger.Critical`: with a plain message, with a template
+  and its values, and with an interpolated string. An exception that is expected no longer needs to be logged as a warning, or
+  written into the message text, to be in the log:
+
+  ```csharp
+  log.Info(exception, $"The connection to {address} was closed");
+  ```
+
+  The backend receives the exception in `LogLine.Exception`, as at the other levels.
+- **Another implementation of `ILogger` must add the nine new members.** Code that only calls `ILogger` needs no change and no
+  rebuild.
+- `ILogger` and all its members have documentation comments.
+
 ## 0.79.0-alpha
 
 - **Renamed the classes of extension members.** Source that calls the members as members, such as `log.Debug()`, needs no change.

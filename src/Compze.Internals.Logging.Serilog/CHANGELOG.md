@@ -4,6 +4,12 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.80.0-alpha
+
+- No code changes. Requires Compze.Internals.Logging 0.80.0-alpha or later (was 0.79.0-alpha), whose `ILogger` takes an exception at
+  every level. This backend attaches it to the Serilog event, as it does at the levels that had it before. Another implementation of
+  `ILogger` must add nine members. Its changelog has the details.
+
 ## 0.79.0-alpha
 
 - No code changes. Requires Compze.Internals.Logging 0.79.0-alpha or later (was 0.78.0-alpha), which renames its classes of
