@@ -4,10 +4,11 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.82.0-alpha
 
-- No code changes. Requires the version of Compze.Internals.Logging released with it, or later, whose lines the new package
-  Compze.Internals.Logging.Testing can record for specifications.
+- No code changes. Requires Compze.Internals.Logging 0.82.0-alpha or later (was 0.81.0-alpha), whose lines the new package
+  Compze.Internals.Logging.Testing records for specifications. In it, an activity started at `LogLevel.Error` no longer logs its lines
+  at `LogLevel.Debug`.
 
 ## 0.81.0-alpha
 
