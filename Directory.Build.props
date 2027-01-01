@@ -42,8 +42,8 @@
     <PackageReference Include="Microsoft.VisualStudio.Threading.Analyzers" Version="18.12.1" PrivateAssets="all" IncludeAssets="runtime; build; native; contentfiles; analyzers; buildtransitive" />
   </ItemGroup>
   <!-- Compze's analyzers of where public and internal types are, in every project: an internal type is in an _internal or _private
-       namespace, and a public one isn't. Their warnings are errors here: see .editorconfig. They read CompzeIsTestCode, which
-       test/Directory.Build.props sets. Private assets, so that no package depends on them. -->
+       namespace, and a public one isn't. They read CompzeIsTestCode, which test/Directory.Build.props sets. Private assets, so
+       that no package depends on them. -->
   <ItemGroup>
     <PackageReference Include="Compze.CodePolicies.Analyzers" Version="$(CompzeCodePoliciesAnalyzersVersion)" PrivateAssets="all" />
   </ItemGroup>
