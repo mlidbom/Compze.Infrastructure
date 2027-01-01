@@ -5,7 +5,7 @@ namespace Compze.Internals.Logging.Specifications;
 public class When_logging_directly_through_the_ILogger_overloads
 {
    readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
-   readonly ILogger _logger = CompzeLogger.For<When_logging_directly_through_the_ILogger_overloads>().WithLogLevel(LogLevel.Debug);
+   readonly ILogger _logger = CompzeLogger.For<When_logging_directly_through_the_ILogger_overloads>().WithLogLevel(LogLevel.Trace);
 
    public class via_Critical_with_a_plain_message : When_logging_directly_through_the_ILogger_overloads
    {
@@ -101,5 +101,68 @@ public class When_logging_directly_through_the_ILogger_overloads
 
       [XF] public void the_call_is_recorded_at_Warning_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Warning);
       [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+   }
+
+   public class via_Info_with_an_exception_and_a_plain_message : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Info_with_an_exception_and_a_plain_message() => _logger.Info(_reported, "info happened");
+
+      [XF] public void the_call_is_recorded_at_Info_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Info);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_message_is_the_template() => _backend.Captured[0].MessageTemplate.Must().Be("info happened");
+   }
+
+   public class via_Info_with_an_exception_and_a_template_and_values : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Info_with_an_exception_and_a_template_and_values() => _logger.Info(_reported, "info {0}", [8]);
+
+      [XF] public void the_call_is_recorded_at_Info_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Info);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_template_is_captured() => _backend.Captured[0].MessageTemplate.Must().Be("info {0}");
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([8]);
+   }
+
+   public class via_Debug_with_an_exception_and_a_plain_message : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Debug_with_an_exception_and_a_plain_message() => _logger.Debug(_reported, "debug happened");
+
+      [XF] public void the_call_is_recorded_at_Debug_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Debug);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_message_is_the_template() => _backend.Captured[0].MessageTemplate.Must().Be("debug happened");
+   }
+
+   public class via_Debug_with_an_exception_and_a_template_and_values : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Debug_with_an_exception_and_a_template_and_values() => _logger.Debug(_reported, "debug {0}", [9]);
+
+      [XF] public void the_call_is_recorded_at_Debug_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Debug);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_template_is_captured() => _backend.Captured[0].MessageTemplate.Must().Be("debug {0}");
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([9]);
+   }
+
+   public class via_Trace_with_an_exception_and_a_plain_message : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Trace_with_an_exception_and_a_plain_message() => _logger.Trace(_reported, "trace happened");
+
+      [XF] public void the_call_is_recorded_at_Trace_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Trace);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_message_is_the_template() => _backend.Captured[0].MessageTemplate.Must().Be("trace happened");
+   }
+
+   public class via_Trace_with_an_exception_and_a_template_and_values : When_logging_directly_through_the_ILogger_overloads
+   {
+      readonly Exception _reported = new InvalidOperationException("boom");
+      public via_Trace_with_an_exception_and_a_template_and_values() => _logger.Trace(_reported, "trace {0}", [10]);
+
+      [XF] public void the_call_is_recorded_at_Trace_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Trace);
+      [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
+      [XF] public void the_template_is_captured() => _backend.Captured[0].MessageTemplate.Must().Be("trace {0}");
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([10]);
    }
 }

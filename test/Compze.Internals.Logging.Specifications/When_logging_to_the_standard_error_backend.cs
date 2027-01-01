@@ -5,7 +5,7 @@ public class When_logging_to_the_standard_error_backend
    static WrittenToTheConsole Written(Action<ILogger> log) => WrittenToTheConsole.While(() =>
    {
       CompzeLogger.Backend = ILogBackend.StandardError;
-      log(CompzeLogger.For<When_logging_to_the_standard_error_backend>().WithLogLevel(LogLevel.Debug));
+      log(CompzeLogger.For<When_logging_to_the_standard_error_backend>().WithLogLevel(LogLevel.Trace));
    });
 
    static string Capture(Action<ILogger> log) => Written(log).StandardError;
@@ -54,4 +54,16 @@ public class When_logging_to_the_standard_error_backend
    [XF] public void null_values_render_as_the_literal_text_open_paren_null_close_paren()
       => Capture(log => { string? value = null; log.Info($"got {value}"); })
         .Must().Contain("got (null)");
+
+   [XF] public void an_exception_logged_at_Info_level_is_in_the_output()
+      => Capture(log => log.Info(new InvalidOperationException("boom"), "info happened"))
+        .Must().Contain("System.InvalidOperationException: boom");
+
+   [XF] public void an_exception_logged_at_Debug_level_is_in_the_output()
+      => Capture(log => log.Debug(new InvalidOperationException("boom"), "debug happened"))
+        .Must().Contain("System.InvalidOperationException: boom");
+
+   [XF] public void an_exception_logged_at_Trace_level_is_in_the_output()
+      => Capture(log => log.Trace(new InvalidOperationException("boom"), "trace happened"))
+        .Must().Contain("System.InvalidOperationException: boom");
 }

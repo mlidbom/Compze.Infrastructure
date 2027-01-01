@@ -68,20 +68,25 @@ public class When_logging_to_a_Serilog_backend
          var x = 1; Logger.Debug($"d {x}");
          var y = 2; Logger.Info($"i {y}");
          var z = 3; Logger.Warning($"w {z}");
-         var q = 4; Logger.Warning(new InvalidOperationException("warn-ex"), $"we {q}");
-         var r = 5; Logger.Error(new InvalidOperationException("err-ex"), $"e {r}");
-         var c = 6; Logger.Critical(new InvalidOperationException("crit-ex"), $"c {c}");
+         var u = 4; Logger.Trace(new InvalidOperationException("trace-ex"), $"te {u}");
+         var v = 5; Logger.Debug(new InvalidOperationException("debug-ex"), $"de {v}");
+         var w = 6; Logger.Info(new InvalidOperationException("info-ex"), $"ie {w}");
+         var q = 7; Logger.Warning(new InvalidOperationException("warn-ex"), $"we {q}");
+         var r = 8; Logger.Error(new InvalidOperationException("err-ex"), $"e {r}");
+         var c = 9; Logger.Critical(new InvalidOperationException("crit-ex"), $"c {c}");
       }
 
       [XF] public void each_level_arrives_at_Serilog_with_its_own_level_Compze_Trace_becoming_Verbose_and_Compze_Critical_becoming_Fatal()
-         => Sink.Events.Select(it => it.Level).Must().SequenceEqual([LogEventLevel.Verbose, LogEventLevel.Debug, LogEventLevel.Information, LogEventLevel.Warning, LogEventLevel.Warning, LogEventLevel.Error, LogEventLevel.Fatal]);
+         => Sink.Events.Select(it => it.Level)
+                       .Must().SequenceEqual([LogEventLevel.Verbose, LogEventLevel.Debug, LogEventLevel.Information, LogEventLevel.Warning,
+                                              LogEventLevel.Verbose, LogEventLevel.Debug, LogEventLevel.Information, LogEventLevel.Warning, LogEventLevel.Error, LogEventLevel.Fatal]);
 
       [XF] public void each_template_carries_the_original_named_holes()
          => Sink.Events.Select(it => it.MessageTemplate.Text)
-                       .Must().SequenceEqual(["t {t}", "d {x}", "i {y}", "w {z}", "we {q}", "e {r}", "c {c}"]);
+                       .Must().SequenceEqual(["t {t}", "d {x}", "i {y}", "w {z}", "te {u}", "de {v}", "ie {w}", "we {q}", "e {r}", "c {c}"]);
 
-      [XF] public void exceptions_passed_to_Warning_Error_and_Critical_are_attached_to_the_corresponding_log_events()
+      [XF] public void an_exception_logged_at_any_level_is_attached_to_the_corresponding_log_event()
          => Sink.Events.Select(it => it.Exception?.Message)
-                       .Must().SequenceEqual([null, null, null, null, "warn-ex", "err-ex", "crit-ex"]);
+                       .Must().SequenceEqual([null, null, null, null, "trace-ex", "debug-ex", "info-ex", "warn-ex", "err-ex", "crit-ex"]);
    }
 }

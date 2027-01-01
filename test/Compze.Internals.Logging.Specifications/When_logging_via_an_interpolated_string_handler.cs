@@ -90,6 +90,18 @@ public class When_logging_via_an_interpolated_string_handler
          [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("t {x}");
       }
 
+      public class via_Trace_with_exception : for_each_log_level
+      {
+         readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
+         readonly ILogger _logger = CompzeLogger.For<When_logging_via_an_interpolated_string_handler>().WithLogLevel(LogLevel.Trace);
+         readonly Exception _exception = new InvalidOperationException("boom");
+         public via_Trace_with_exception() { var x = 9; _logger.Trace(_exception, $"t {x}"); }
+         [XF] public void the_captured_level_is_Trace() => _backend.Captured[0].Level.Must().Be(LogLevel.Trace);
+         [XF] public void the_exception_is_carried_through() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_exception);
+         [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("t {x}");
+         [XF] public void the_value_is_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([9]);
+      }
+
       public class via_Debug : for_each_log_level
       {
          readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
@@ -99,6 +111,18 @@ public class When_logging_via_an_interpolated_string_handler
          [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("d {x}");
       }
 
+      public class via_Debug_with_exception : for_each_log_level
+      {
+         readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
+         readonly ILogger _logger = CompzeLogger.For<When_logging_via_an_interpolated_string_handler>().WithLogLevel(LogLevel.Debug);
+         readonly Exception _exception = new InvalidOperationException("boom");
+         public via_Debug_with_exception() { var x = 10; _logger.Debug(_exception, $"d {x}"); }
+         [XF] public void the_captured_level_is_Debug() => _backend.Captured[0].Level.Must().Be(LogLevel.Debug);
+         [XF] public void the_exception_is_carried_through() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_exception);
+         [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("d {x}");
+         [XF] public void the_value_is_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([10]);
+      }
+
       public class via_Info : for_each_log_level
       {
          readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
@@ -106,6 +130,18 @@ public class When_logging_via_an_interpolated_string_handler
          public via_Info() { var x = 2; _logger.Info($"i {x}"); }
          [XF] public void the_captured_level_is_Info() => _backend.Captured[0].Level.Must().Be(LogLevel.Info);
          [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("i {x}");
+      }
+
+      public class via_Info_with_exception : for_each_log_level
+      {
+         readonly CapturingLogBackend _backend = CapturingLogBackend.Install();
+         readonly ILogger _logger = CompzeLogger.For<When_logging_via_an_interpolated_string_handler>().WithLogLevel(LogLevel.Debug);
+         readonly Exception _exception = new InvalidOperationException("boom");
+         public via_Info_with_exception() { var x = 11; _logger.Info(_exception, $"i {x}"); }
+         [XF] public void the_captured_level_is_Info() => _backend.Captured[0].Level.Must().Be(LogLevel.Info);
+         [XF] public void the_exception_is_carried_through() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_exception);
+         [XF] public void the_template_is_structured() => _backend.Captured[0].MessageTemplate.Must().Be("i {x}");
+         [XF] public void the_value_is_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([11]);
       }
 
       public class via_Warning : for_each_log_level

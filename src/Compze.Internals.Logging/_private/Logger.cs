@@ -78,6 +78,8 @@ sealed class Logger : ILogger
 
    public Unit Info(string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Info, exception: null, message, caller);
    public Unit Info(string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Info, exception: null, template, values, caller);
+   public Unit Info(Exception exception, string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Info, exception, message, caller);
+   public Unit Info(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Info, exception, template, values, caller);
 
    public Unit Info([InterpolatedStringHandlerArgument("")] ref InfoLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
    {
@@ -85,8 +87,16 @@ sealed class Logger : ILogger
       return unit;
    }
 
+   public Unit Info(Exception exception, [InterpolatedStringHandlerArgument("")] ref InfoLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
+   {
+      if(handler.Enabled) Write(LogLevel.Info, exception, handler.Build(), caller);
+      return unit;
+   }
+
    public Unit Debug(string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Debug, exception: null, message, caller);
    public Unit Debug(string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Debug, exception: null, template, values, caller);
+   public Unit Debug(Exception exception, string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Debug, exception, message, caller);
+   public Unit Debug(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Debug, exception, template, values, caller);
 
    public Unit Debug([InterpolatedStringHandlerArgument("")] ref DebugLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
    {
@@ -94,12 +104,26 @@ sealed class Logger : ILogger
       return unit;
    }
 
+   public Unit Debug(Exception exception, [InterpolatedStringHandlerArgument("")] ref DebugLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
+   {
+      if(handler.Enabled) Write(LogLevel.Debug, exception, handler.Build(), caller);
+      return unit;
+   }
+
    public Unit Trace(string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Trace, exception: null, message, caller);
    public Unit Trace(string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Trace, exception: null, template, values, caller);
+   public Unit Trace(Exception exception, string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Trace, exception, message, caller);
+   public Unit Trace(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Trace, exception, template, values, caller);
 
    public Unit Trace([InterpolatedStringHandlerArgument("")] ref TraceLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
    {
       if(handler.Enabled) Write(LogLevel.Trace, exception: null, handler.Build(), caller);
+      return unit;
+   }
+
+   public Unit Trace(Exception exception, [InterpolatedStringHandlerArgument("")] ref TraceLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "")
+   {
+      if(handler.Enabled) Write(LogLevel.Trace, exception, handler.Build(), caller);
       return unit;
    }
 

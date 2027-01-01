@@ -31,12 +31,21 @@ public interface ILogger
    Unit Info(string message, [CallerMemberName] string caller = "");
    Unit Info(string template, object?[] values, [CallerMemberName] string caller = "");
    Unit Info([InterpolatedStringHandlerArgument("")] ref InfoLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
+   Unit Info(Exception exception, string message, [CallerMemberName] string caller = "");
+   Unit Info(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "");
+   Unit Info(Exception exception, [InterpolatedStringHandlerArgument("")] ref InfoLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
 
    Unit Debug(string message, [CallerMemberName] string caller = "");
    Unit Debug(string template, object?[] values, [CallerMemberName] string caller = "");
    Unit Debug([InterpolatedStringHandlerArgument("")] ref DebugLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
+   Unit Debug(Exception exception, string message, [CallerMemberName] string caller = "");
+   Unit Debug(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "");
+   Unit Debug(Exception exception, [InterpolatedStringHandlerArgument("")] ref DebugLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
 
    Unit Trace(string message, [CallerMemberName] string caller = "");
    Unit Trace(string template, object?[] values, [CallerMemberName] string caller = "");
    Unit Trace([InterpolatedStringHandlerArgument("")] ref TraceLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
+   Unit Trace(Exception exception, string message, [CallerMemberName] string caller = "");
+   Unit Trace(Exception exception, string template, object?[] values, [CallerMemberName] string caller = "");
+   Unit Trace(Exception exception, [InterpolatedStringHandlerArgument("")] ref TraceLogInterpolatedStringHandler handler, [CallerMemberName] string caller = "");
 }
