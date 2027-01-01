@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## Unreleased
 
-- Requires Compze.DbPool and Compze.DbPool.MySql 0.47.0-alpha or later (were 0.46.1-alpha). The upgrade needs no
+- Requires Compze.DbPool and Compze.DbPool.MySql 0.47.1-alpha or later (were 0.46.1-alpha). The upgrade needs no
   newer DbPool service.
 - **This matters if your tests run on Windows.** Once in a great while, Windows fails a test process's first connection to the
   DbPool service, and the test then failed with "No DbPool service was found", although the service ran. DbPool now connects once
