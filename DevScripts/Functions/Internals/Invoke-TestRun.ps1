@@ -64,7 +64,7 @@ function Invoke-TestRun {
         [string]$KeepResultsIn
     )
 
-    $resultsDirectory = Join-Path ([IO.Path]::GetTempPath()) "compze-typeidentifiers-test-results-$([guid]::NewGuid())"
+    $resultsDirectory = Join-Path ([IO.Path]::GetTempPath()) "compze-infrastructure-test-results-$([guid]::NewGuid())"
     $testArguments = @('test', $script:SolutionPath, '--no-build', '--configuration', $Configuration, '--logger', 'trx', '--results-directory', $resultsDirectory)
     if ($Filter) {
         $testArguments += @('--filter', $Filter)
