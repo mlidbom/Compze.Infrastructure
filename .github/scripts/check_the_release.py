@@ -129,6 +129,9 @@ def packages_to_release(packages: list[Package]) -> list[Package]:
     if not to_release:
         print("Every package is already tagged at its line's version. Nothing to release.")
         sys.exit(3)
+    # todo: Refuse a line that calls something new in a line left out above. Its packages are compiled against the other line's
+    #   source here, but require the version released earlier, which lacks the new member: a consumer gets a
+    #   MissingMethodException or a TypeLoadException. A Sql release that needs a new member of Logging is an example.
     return to_release
 
 
