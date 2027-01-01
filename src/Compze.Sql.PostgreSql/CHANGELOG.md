@@ -5,6 +5,16 @@ what is Compze.Internals.Sql.PostgreSql now, are in Compze.Internals.Sql.Postgre
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.87.0-alpha
+
+- No code changes. Requires exactly Compze.Internals.Sql.PostgreSql and Compze.Internals.Sql.Common 0.87.0-alpha, which require
+  Compze.DependencyInjection 0.76.0-alpha (was 0.75.0-alpha), Compze.Internals.Logging 0.79.0-alpha (was 0.78.0-alpha) and
+  Compze.Internals.TransactionsBX 0.83.0-alpha (was 0.81.0-alpha) or later. The changelog of Compze.Internals.Sql.Common says
+  what that changes for your code.
+- **An assembly compiled against an earlier version of Compze.Internals.Sql.PostgreSql needs a rebuild** if it calls the members
+  of `Commands.NpgsqlCommandParameterExtensions`, which is now `Commands.NpgsqlCommandParameterBX`. Until then those calls fail with a
+  `TypeLoadException`. Raise the Compze packages that store data in the domain database together with this one.
+
 ## 0.86.1-alpha
 
 - No code changes. **Compze.Internals.Sql.Common 0.86.1-alpha, which it brings in, fixes a cancelled open over TLS on Windows:** it could
