@@ -20,7 +20,7 @@ public class When_logging_directly_through_the_ILogger_overloads
       public via_Critical_with_a_template_and_values() => _logger.Critical("critical {0}", [1]);
 
       [XF] public void the_call_is_recorded_at_Critical_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Critical);
-      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 1 });
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([1]);
    }
 
    public class via_Error_with_a_plain_message : When_logging_directly_through_the_ILogger_overloads
@@ -37,7 +37,7 @@ public class When_logging_directly_through_the_ILogger_overloads
       public via_Error_with_a_template_and_values() => _logger.Error("error {0}", [7]);
 
       [XF] public void the_call_is_recorded_at_Error_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Error);
-      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 7 });
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([7]);
       [XF] public void no_exception_is_captured() => _backend.Captured[0].Exception.Must().BeNull();
    }
 
@@ -56,7 +56,7 @@ public class When_logging_directly_through_the_ILogger_overloads
       public via_Warning_with_a_template_and_values() => _logger.Warning("warning {0}", [2]);
 
       [XF] public void the_call_is_recorded_at_Warning_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Warning);
-      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 2 });
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([2]);
    }
 
    public class via_Critical_with_an_interpolated_message : When_logging_directly_through_the_ILogger_overloads
@@ -81,7 +81,7 @@ public class When_logging_directly_through_the_ILogger_overloads
       readonly Exception _reported = new InvalidOperationException("boom");
       public via_Critical_with_an_exception_and_a_template_and_values() => _logger.Critical(_reported, "critical {0}", [4]);
 
-      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 4 });
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([4]);
       [XF] public void the_exception_is_captured() => _backend.Captured[0].Exception.Must().NotBeNull().ReferenceEqual(_reported);
    }
 
@@ -91,7 +91,7 @@ public class When_logging_directly_through_the_ILogger_overloads
       public via_Error_with_an_exception_and_a_template_and_values() => _logger.Error(_reported, "error {0}", [5]);
 
       [XF] public void the_call_is_recorded_at_Error_level() => _backend.Captured[0].Level.Must().Be(LogLevel.Error);
-      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 5 });
+      [XF] public void the_values_are_captured() => _backend.Captured[0].TemplateValues.Must().SequenceEqual([5]);
    }
 
    public class via_Warning_with_an_exception_and_a_template_and_values : When_logging_directly_through_the_ILogger_overloads

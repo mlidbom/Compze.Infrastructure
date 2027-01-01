@@ -16,7 +16,7 @@ public class When_logging_via_an_interpolated_string_handler
          => _backend.Captured[0].MessageTemplate.Must().Be("user {userId} signed in");
 
       [XF] public void the_value_is_captured_in_order()
-         => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 42 });
+         => _backend.Captured[0].TemplateValues.Must().SequenceEqual([42]);
    }
 
    public class with_multiple_holes : When_logging_via_an_interpolated_string_handler
@@ -34,7 +34,7 @@ public class When_logging_via_an_interpolated_string_handler
          => _backend.Captured[0].MessageTemplate.Must().Be("user {userId} performed {action}");
 
       [XF] public void the_values_are_captured_left_to_right()
-         => _backend.Captured[0].TemplateValues.Must().SequenceEqual(new object?[] { 7, "login" });
+         => _backend.Captured[0].TemplateValues.Must().SequenceEqual([7, "login"]);
    }
 
    public class with_a_format_specifier : When_logging_via_an_interpolated_string_handler

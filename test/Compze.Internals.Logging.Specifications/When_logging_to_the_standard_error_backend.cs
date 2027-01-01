@@ -43,6 +43,7 @@ public class When_logging_to_the_standard_error_backend
         .Must().Contain("literal {not a hole}");
 
    [XF] public void doubled_braces_in_an_interpolated_message_without_holes_appear_once_in_the_output()
+      // ReSharper disable once RedundantStringInterpolation The $ is deliberate: without it, the plain-string overload would be called, which writes both braces.
       => Capture(log => log.Info($"literal {{braces}}"))
         .Must().Contain("literal {braces}");
 
