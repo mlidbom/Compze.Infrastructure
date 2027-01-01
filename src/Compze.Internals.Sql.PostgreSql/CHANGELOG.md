@@ -5,12 +5,15 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.87.0-alpha
 
 - **Renamed `Commands.NpgsqlCommandParameterExtensions` to `Commands.NpgsqlCommandParameterBX`.** Source that calls its members as members, such as
   `command.AddParameter(name, value)`, needs no change. Source that names the class does.
 - **An assembly compiled against an earlier version needs a rebuild,** even if its source needs no change: its compiled calls name
   the old class, and fail with a `TypeLoadException`.
+- Requires exactly Compze.Internals.Sql.Common 0.87.0-alpha, which requires Compze.DependencyInjection 0.76.0-alpha (was
+  0.75.0-alpha), Compze.Internals.Logging 0.79.0-alpha (was 0.78.0-alpha) and Compze.Internals.TransactionsBX 0.83.0-alpha (was
+  0.81.0-alpha) or later. Its changelog says what that changes for your code.
 
 ## 0.86.1-alpha
 

@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.TransactionsBX will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.83.0-alpha
 
 - **Renamed `Testing.TransactionInterceptorExtensions` to `Testing.TransactionTX`.** Source that calls its members as members, such as
   `transaction.FailOnPrepare()`, needs no change. Source that names the class does.

@@ -5,11 +5,18 @@ documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.87.0-alpha
 
 - **Requires Compze.DependencyInjection 0.76.0-alpha or later (was 0.75.0-alpha),** in which passing async work to
   `IScopeFactoryMI.ExecuteInIsolatedScope` is a compile error, CS0619, whose message names the form to use. Its changelog says
   what else that changes for your code.
+- Requires Compze.Internals.Logging 0.79.0-alpha or later (was 0.78.0-alpha), which renames its classes of extension members. An
+  assembly compiled against an earlier version of it that calls those members needs a rebuild. Its changelog has the details.
+- Requires Compze.Internals.TransactionsBX 0.83.0-alpha or later (was 0.81.0-alpha), which renames
+  `Testing.TransactionInterceptorExtensions` to `Testing.TransactionTX`. Passing async work to the synchronous forms of its
+  `TransactionScopeBX` is a compile error too, since 0.82.0-alpha. Its changelog has the details.
+- If you use Compze.DependencyInjection.Autofac or Compze.DependencyInjection.Microsoft, raise them to 0.76.0-alpha at the
+  same time: each version of them requires the same version of Compze.DependencyInjection, exactly.
 
 ## 0.86.1-alpha
 

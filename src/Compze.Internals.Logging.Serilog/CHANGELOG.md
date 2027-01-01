@@ -4,6 +4,12 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## 0.79.0-alpha
+
+- No code changes. Requires Compze.Internals.Logging 0.79.0-alpha or later (was 0.78.0-alpha), which renames its classes of
+  extension members. An assembly compiled against an earlier version of it that calls those members needs a rebuild. Its
+  changelog has the details.
+
 ## 0.78.0-alpha
 
 Nothing changed in the API. What changed is what it is built on:

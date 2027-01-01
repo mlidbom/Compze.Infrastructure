@@ -4,7 +4,7 @@ All notable changes to Compze.Sql.MicrosoftSql.Testing will be documented in thi
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.87.0-alpha
 
 - Requires Compze.DbPool and Compze.DbPool.MicrosoftSql 0.47.1-alpha or later (were 0.46.1-alpha). The upgrade needs no
   newer DbPool service.

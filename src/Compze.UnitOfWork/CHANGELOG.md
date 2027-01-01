@@ -4,11 +4,15 @@ All notable changes to Compze.UnitOfWork will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.85.0-alpha
 
 - **Requires Compze.DependencyInjection 0.76.0-alpha or later (was 0.75.0-alpha),** in which passing async work to
   `IScopeFactoryMI.ExecuteInIsolatedScope` is a compile error, CS0619, whose message names the form to use. Its changelog says
   what else that changes for your code.
+- Requires Compze.Internals.TransactionsBX 0.83.0-alpha or later (was 0.82.0-alpha), which renames
+  `Testing.TransactionInterceptorExtensions` to `Testing.TransactionTX`. Its changelog has the details.
+- If you use Compze.DependencyInjection.Autofac or Compze.DependencyInjection.Microsoft, raise them to 0.76.0-alpha at the
+  same time: each version of them requires the same version of Compze.DependencyInjection, exactly.
 
 ## 0.84.0-alpha
 

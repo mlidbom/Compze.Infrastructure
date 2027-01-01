@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.79.0-alpha
 
 - **Renamed the classes of extension members.** Source that calls the members as members, such as `log.Debug()`, needs no change.
   Source that names a class does:
