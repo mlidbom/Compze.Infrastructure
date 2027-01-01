@@ -4,6 +4,13 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **The new package Compze.Internals.Logging.Testing records what is logged while a specification runs,** with its `ILogRecorder`.
+  It replaces an `ILogBackend` of your own that you assign to `CompzeLogger.Backend` for the duration of a specification.
+- While a recorder is active, `ILogger.IsEnabled` also returns true for the levels it records, and `CompzeLogger.Backend` still gets
+  only the lines at the logger's level or above. Without a recorder, nothing changes.
+
 ## 0.81.0-alpha
 
 - **An activity can fail without an exception.** The new `IActivityScope.Fail(string reason)` marks an activity as failed for a

@@ -4,7 +4,7 @@ namespace Compze.Internals.Logging;
 
 ///<summary>Writes the log lines of one type to the <see cref="CompzeLogger.Backend"/>. Get one from <see cref="CompzeLogger"/>.</summary>
 ///<remarks>
-/// A line is written only if <see cref="IsEnabled"/> returns true for its level and <see cref="CompzeLogger.LoggingSuppressed"/> is false.<br/>
+/// A line is logged only if <see cref="IsEnabled"/> returns true for its level and <see cref="CompzeLogger.LoggingSuppressed"/> is false.<br/>
 /// Omit each <c>caller</c>: the compiler passes the name of the member that logs, which becomes <see cref="LogLine.CallerMember"/>.
 ///</remarks>
 public interface ILogger
@@ -12,6 +12,10 @@ public interface ILogger
    ///<summary>A logger for the same type, whose lowest enabled level is <paramref name="level"/>, whatever <see cref="CompzeLogger.LogLevel"/> is.</summary>
    ILogger WithLogLevel(LogLevel level);
    ///<summary>Whether <paramref name="level"/> is at least this logger's: the one given to <see cref="WithLogLevel"/>, otherwise <see cref="CompzeLogger.LogLevel"/>.</summary>
+   ///<remarks>
+   /// Also true while a specification records the lines at <paramref name="level"/> with an <c>ILogRecorder</c> of<br/>
+   /// Compze.Internals.Logging.Testing. Lines below this logger's level then go to the recorder, and not to the <see cref="CompzeLogger.Backend"/>.
+   ///</remarks>
    bool IsEnabled(LogLevel level);
 
    ///<summary>Logs <paramref name="message"/> at <see cref="LogLevel.Critical"/>, written literally, braces included.</summary>

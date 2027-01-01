@@ -11,6 +11,7 @@
   <Folder Name="/Logging/">
     <Project Path="src/Compze.Internals.Logging/Compze.Internals.Logging.csproj" />
     <Project Path="src/Compze.Internals.Logging.Serilog/Compze.Internals.Logging.Serilog.csproj" />
+    <Project Path="src/Compze.Internals.Logging.Testing/Compze.Internals.Logging.Testing.csproj" />
   </Folder>
   <Folder Name="/Serialization/">
     <Project Path="src/Compze.Internals.Serialization/Compze.Internals.Serialization.csproj" />

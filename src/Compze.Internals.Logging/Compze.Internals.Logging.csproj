@@ -6,6 +6,9 @@
       <Description>For building Compze components: CompzeLogger, the logging Compze's components write through, to the backend the host chooses, such as Serilog through Compze.Internals.Logging.Serilog. Not a general-purpose logging library.</Description>
    </PropertyGroup>
    <ItemGroup>
+      <InternalsVisibleTo Include="Compze.Internals.Logging.Testing" />
+   </ItemGroup>
+   <ItemGroup>
       <PackageReference Include="Compze.Underscore" Version="$(CompzeUnderscoreVersion)" />
       <PackageReference Include="Compze.SystemBX" Version="$(CompzeSystemBXVersion)" />
       <PackageReference Include="Compze.Threading" Version="$(CompzeThreadingVersion)" />

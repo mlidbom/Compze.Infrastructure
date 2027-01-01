@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+   <PropertyGroup>
+      <Nullable>enable</Nullable>
+      <Description>For specifications of code that logs through Compze.Internals.Logging: ILogRecorder, which records what the process logs while a specification runs, and leaves the log itself as it is.</Description>
+   </PropertyGroup>
+   <ItemGroup>
+      <ProjectReference Include="..\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
+   </ItemGroup>
+</Project>

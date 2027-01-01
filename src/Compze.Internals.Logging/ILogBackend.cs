@@ -9,7 +9,7 @@ namespace Compze.Internals.Logging;
 ///<remarks>
 /// A logger looks up <see cref="CompzeLogger.Backend"/> each time it writes a line, so it makes no difference when the logger
 /// was made: one made before the host chose its backend writes to that backend once it is chosen.<br/>
-/// Only lines at a level the logger has enabled, and logged outside <see cref="CompzeLogger.SuppressLoggingWhileRunningAsync"/>,
+/// Only lines at the logger's level or above, and logged outside <see cref="CompzeLogger.SuppressLoggingWhileRunningAsync"/>,
 /// reach a backend.
 ///</remarks>
 public interface ILogBackend

@@ -42,6 +42,7 @@
       <PackageReference Include="Compze.DbPool.MySql" Version="$(CompzeDbPoolVersion)" />
    </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging.Testing\Compze.Internals.Logging.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.Common\Compze.Internals.Sql.Common.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MicrosoftSql\Compze.Internals.Sql.MicrosoftSql.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Sql.MySql\Compze.Internals.Sql.MySql.csproj" />

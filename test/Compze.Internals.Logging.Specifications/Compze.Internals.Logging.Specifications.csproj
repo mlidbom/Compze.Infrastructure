@@ -20,6 +20,7 @@
    </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Compze.Internals.Logging.Serilog\Compze.Internals.Logging.Serilog.csproj" />
+    <ProjectReference Include="..\..\src\Compze.Internals.Logging.Testing\Compze.Internals.Logging.Testing.csproj" />
     <ProjectReference Include="..\..\src\Compze.Internals.Logging\Compze.Internals.Logging.csproj" />
   </ItemGroup>
 </Project>

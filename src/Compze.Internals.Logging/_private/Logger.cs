@@ -1,11 +1,13 @@
 using System.Runtime.CompilerServices;
+using Compze.Internals.Logging._internal;
 
 namespace Compze.Internals.Logging._private;
 
 ///<summary>
 /// The <see cref="ILogger"/> that <see cref="CompzeLogger"/> hands out: a logger for one <see cref="Type"/>, optionally at a
 /// <see cref="LogLevel"/> of its own. It decides whether a line is written, and hands each line it writes to the
-/// <see cref="CompzeLogger.Backend"/> current at that moment.
+/// <see cref="CompzeLogger.Backend"/> current at that moment, and to the <see cref="ActiveLogRecorders"/>, which get lines by
+/// their own levels instead of the logger's.
 ///</summary>
 ///<remarks>
 /// It holds no backend, so a logger made before the host chose its backend still writes to that backend, and a logger can
@@ -23,7 +25,9 @@ sealed class Logger : ILogger
 
    public ILogger WithLogLevel(LogLevel level) => new Logger(_sourceType, level);
 
-   public bool IsEnabled(LogLevel level) => level >= CurrentLevel;
+   public bool IsEnabled(LogLevel level) => IsEnabledForBackend(level) || ActiveLogRecorders.IsRecording(level);
+
+   bool IsEnabledForBackend(LogLevel level) => level >= CurrentLevel;
 
    public Unit Critical(string message, [CallerMemberName] string caller = "") => WritePlainTextIfEnabled(LogLevel.Critical, exception: null, message, caller);
    public Unit Critical(string template, object?[] values, [CallerMemberName] string caller = "") => WriteTemplateIfEnabled(LogLevel.Critical, exception: null, template, values, caller);
@@ -143,7 +147,11 @@ sealed class Logger : ILogger
    }
 
    void Write(LogLevel level, Exception? exception, (string template, object?[] values) message, string caller)
-      => CompzeLogger.Backend.Write(new LogLine(level, _sourceType, caller, message.template, message.values, exception));
+   {
+      var line = new LogLine(level, _sourceType, caller, message.template, message.values, exception);
+      if(IsEnabledForBackend(level)) CompzeLogger.Backend.Write(line);
+      ActiveLogRecorders.Record(line);
+   }
 
    static string MessageTemplateFor(string literalText) =>
       literalText.ContainsOrdinal('{') || literalText.ContainsOrdinal('}')
