@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Logging.Serilog will be documented in th
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.81.0-alpha
 
 - No code changes. Requires Compze.Internals.Logging 0.81.0-alpha or later (was 0.80.0-alpha), whose activities can fail with a
   reason instead of an exception, and log the message of an exception they fail with, not only its type. Another implementation of

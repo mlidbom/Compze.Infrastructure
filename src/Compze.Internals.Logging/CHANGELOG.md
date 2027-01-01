@@ -4,7 +4,7 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
-## Unreleased
+## 0.81.0-alpha
 
 - **An activity can fail without an exception.** The new `IActivityScope.Fail(string reason)` marks an activity as failed for a
   reason that no exception describes:
