@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Compze.Internals.Logging._private;
 
 // ReSharper disable UnusedMember.Global Diagnostics API — used occasionally while researching performance, and by sibling apps built on our logging.
 // ReSharper disable UnusedType.Global
@@ -11,9 +12,9 @@ namespace Compze.Internals.Logging;
 /// which begins a <see cref="System.Diagnostics.Activity"/> and logs an "activity started" line. While it runs the
 /// activity is the ambient <see cref="Activity.Current"/>, so every log line emitted by any Compze logger — across
 /// awaits and threads — is automatically tagged with the activity's name and a unique id, without threading this handle
-/// anywhere. Read elapsed time with <see cref="LogElapsed"/>, mark failure with <see cref="Fail"/>, and dispose it (the
-/// end of a <c>using</c> block) to stop the activity and log how long it took — or that it failed. Add <c>{Activity}</c>
-/// to your output template to see the name on each line.
+/// anywhere. Read elapsed time with <see cref="LogElapsed"/>, mark failure with <see cref="Fail(string)"/> or
+/// <see cref="Fail(Exception)"/>, and dispose it (the end of a <c>using</c> block) to stop the activity and log how long it
+/// took — or that it failed, and why. Add <c>{Activity}</c> to your output template to see the name on each line.
 ///</summary>
 public interface IActivityScope : IDisposable
 {
@@ -23,8 +24,26 @@ public interface IActivityScope : IDisposable
    ///<summary>Logs "<paramref name="milestone"/> (+N.Nms)" — the milestone reached and how far into the activity it was reached. Repeatable.</summary>
    Unit LogElapsed(string milestone, [CallerMemberName] string caller = "");
 
-   ///<summary>Marks the activity as failed because of <paramref name="exception"/>: disposing then logs that it failed rather than completed, and sets the underlying activity's status to error.</summary>
+   ///<summary>
+   /// Marks the activity as failed because of <paramref name="exception"/>: disposing the <see cref="IActivityScope"/> then logs<br/>
+   /// "activity failed after N.Nms: " with the exception's type and <see cref="Exception.Message"/>, rather than that the activity<br/>
+   /// completed, and sets the status of the underlying <see cref="Activity"/> to <see cref="ActivityStatusCode.Error"/>, with the<br/>
+   /// <see cref="Exception.Message"/> as its description.
+   ///</summary>
+   ///<remarks>
+   /// The stack trace is not logged: log the <paramref name="exception"/> itself where you catch it if you need it.<br/>
+   /// When the activity is marked as failed more than once, by this method or <see cref="Fail(string)"/>, the last call decides.
+   ///</remarks>
    void Fail(Exception exception);
+
+   ///<summary>
+   /// Marks the activity as failed because of <paramref name="reason"/>, for a failure without an exception: disposing the<br/>
+   /// <see cref="IActivityScope"/> then logs "activity failed after N.Nms: <paramref name="reason"/>", rather than that the activity<br/>
+   /// completed, and sets the status of the underlying <see cref="Activity"/> to <see cref="ActivityStatusCode.Error"/>, with the<br/>
+   /// <paramref name="reason"/> as its description.
+   ///</summary>
+   ///<remarks>When the activity is marked as failed more than once, by this method or <see cref="Fail(Exception)"/>, the last call decides.</remarks>
+   void Fail(string reason);
 
    ///<summary>Re-establishes this activity as the ambient <see cref="Activity.Current"/> for the duration of the returned scope, so lines logged on a path that did not inherit it — a later dispatcher turn, a timer tick, a fresh callback — are tagged with it. Dispose the returned scope to restore the previously current activity.</summary>
    IDisposable MakeCurrent();
@@ -36,7 +55,7 @@ public interface IActivityScope : IDisposable
       readonly ILevelLogger _log;
       readonly Activity _activity;
       readonly long _startedTimestamp;
-      Exception? _failure;
+      ActivityFailure? _failure;
       int _stopped;
 
       ActivityScope(ILevelLogger log, Activity activity, long startedTimestamp)
@@ -75,7 +94,8 @@ public interface IActivityScope : IDisposable
          return _log.Log($"{milestone} (+{elapsedMs:F1}ms)", caller);
       }
 
-      public void Fail(Exception exception) => _failure = exception;
+      public void Fail(Exception exception) => _failure = new ActivityFailure.WithException(exception);
+      public void Fail(string reason) => _failure = new ActivityFailure.WithReason(reason);
 
       public IDisposable MakeCurrent()
       {
@@ -90,9 +110,8 @@ public interface IActivityScope : IDisposable
          var elapsedMs = Stopwatch.GetElapsedTime(_startedTimestamp).TotalMilliseconds;
          if(_failure is {} failure)
          {
-            _activity.SetStatus(ActivityStatusCode.Error, failure.Message);
-            var failureType = failure.GetType().Name;
-            if(_log.IsEnabled()) _log.Log($"activity failed after {elapsedMs:F1}ms: {failureType}");
+            _activity.SetStatus(ActivityStatusCode.Error, failure.StatusDescription);
+            if(_log.IsEnabled()) failure.LogTo(_log, elapsedMs, caller: nameof(Dispose));
          }
          else
          {

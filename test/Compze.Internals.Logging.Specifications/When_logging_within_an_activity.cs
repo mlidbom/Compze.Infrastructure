@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 namespace Compze.Internals.Logging.Specifications;
 
 public class When_logging_within_an_activity
@@ -58,10 +60,14 @@ public class When_logging_within_an_activity
 
    public class that_logs_an_elapsed_milestone : When_logging_within_an_activity
    {
-      public that_logs_an_elapsed_milestone() { using var activity = _logger.StartActivity("overlay show"); activity.LogElapsed("first frame composited"); }
+      public that_logs_an_elapsed_milestone()
+      {
+         using var activity = _logger.StartActivity("overlay show");
+         activity.LogElapsed("first frame composited");
+      }
 
       [XF] public void the_milestone_line_reports_the_milestone_and_how_far_into_the_activity_it_was_reached() => _backend.Captured[1].MessageTemplate.Must().Be("{milestone} (+{elapsedMs:F1}ms)");
-      [XF] public void the_milestone_is_captured() => _backend.Captured[1].TemplateValues![0].Must().Be("first frame composited");
+      [XF] public void the_milestone_is_captured() => _backend.Captured[1].TemplateValues[0].Must().Be("first frame composited");
       [XF] public void the_line_is_tagged_with_the_activity() => _backend.Captured[1].ActivityName.Must().NotBeNull().Be("overlay show");
    }
 
@@ -73,13 +79,72 @@ public class When_logging_within_an_activity
       [XF] public void the_completed_line_reports_the_total_time() => _backend.Captured[1].MessageTemplate.Must().Be("activity completed in {elapsedMs:F1}ms");
    }
 
-   public class that_fails : When_logging_within_an_activity
+   public class that_fails_with_an_exception : When_logging_within_an_activity
    {
-      public that_fails() { using(var activity = _logger.StartActivity("overlay show")) { activity.Fail(new InvalidOperationException("boom")); } }
+      readonly Activity _underlyingActivity;
+      public that_fails_with_an_exception()
+      {
+         using var activity = _logger.StartActivity("overlay show");
+         _underlyingActivity = Activity.Current!;
+         activity.Fail(new InvalidOperationException("boom"));
+      }
 
-      [XF] public void a_started_and_a_failed_line_are_logged() => _backend.Captured.Count.Must().Be(2);
-      [XF] public void the_failure_line_reports_the_elapsed_time_and_the_exception_type() => _backend.Captured[1].MessageTemplate.Must().Be("activity failed after {elapsedMs:F1}ms: {failureType}");
-      [XF] public void the_failing_exception_type_is_captured() => _backend.Captured[1].TemplateValues![1].Must().Be("InvalidOperationException");
+      [XF] public void a_started_and_a_failed_line_are_logged() => _backend.Captured.Must().HaveCount(2);
+      [XF] public void the_failed_line_reports_the_elapsed_time_and_the_exceptions_type_and_message() => _backend.Captured[1].MessageTemplate.Must().Be("activity failed after {elapsedMs:F1}ms: {failureType}: {failureMessage}");
+      [XF] public void the_exceptions_type_is_captured() => _backend.Captured[1].TemplateValues[1].Must().Be("InvalidOperationException");
+      [XF] public void the_exceptions_message_is_captured() => _backend.Captured[1].TemplateValues[2].Must().Be("boom");
+      [XF] public void the_failed_line_does_not_carry_the_exception_whose_stack_trace_a_backend_would_write() => _backend.Captured[1].Exception.Must().BeNull();
+      [XF] public void the_underlying_activitys_status_is_Error() => _underlyingActivity.Status.Must().Be(ActivityStatusCode.Error);
+      [XF] public void the_underlying_activitys_status_description_is_the_exceptions_message() => _underlyingActivity.StatusDescription.Must().Be("boom");
+   }
+
+   public class that_fails_with_a_reason : When_logging_within_an_activity
+   {
+      readonly Activity _underlyingActivity;
+      public that_fails_with_a_reason()
+      {
+         using var activity = _logger.StartActivity("overlay show");
+         _underlyingActivity = Activity.Current!;
+         activity.Fail("desktop composition is disabled");
+      }
+
+      [XF] public void a_started_and_a_failed_line_are_logged() => _backend.Captured.Must().HaveCount(2);
+      [XF] public void the_failed_line_reports_the_elapsed_time_and_the_reason() => _backend.Captured[1].MessageTemplate.Must().Be("activity failed after {elapsedMs:F1}ms: {reason}");
+      [XF] public void the_reason_is_captured() => _backend.Captured[1].TemplateValues[1].Must().Be("desktop composition is disabled");
+      [XF] public void the_underlying_activitys_status_is_Error() => _underlyingActivity.Status.Must().Be(ActivityStatusCode.Error);
+      [XF] public void the_underlying_activitys_status_description_is_the_reason() => _underlyingActivity.StatusDescription.Must().Be("desktop composition is disabled");
+   }
+
+   public class that_fails_with_an_exception_and_then_with_a_reason : When_logging_within_an_activity
+   {
+      readonly Activity _underlyingActivity;
+      public that_fails_with_an_exception_and_then_with_a_reason()
+      {
+         using var activity = _logger.StartActivity("overlay show");
+         _underlyingActivity = Activity.Current!;
+         activity.Fail(new InvalidOperationException("boom"));
+         activity.Fail("desktop composition is disabled");
+      }
+
+      [XF] public void only_one_failed_line_is_logged() => _backend.Captured.Must().HaveCount(2);
+      [XF] public void the_failed_line_reports_the_reason() => _backend.Captured[1].RenderedMessage.Must().EndWith("ms: desktop composition is disabled");
+      [XF] public void the_underlying_activitys_status_description_is_the_reason() => _underlyingActivity.StatusDescription.Must().Be("desktop composition is disabled");
+   }
+
+   public class that_fails_with_a_reason_and_then_with_an_exception : When_logging_within_an_activity
+   {
+      readonly Activity _underlyingActivity;
+      public that_fails_with_a_reason_and_then_with_an_exception()
+      {
+         using var activity = _logger.StartActivity("overlay show");
+         _underlyingActivity = Activity.Current!;
+         activity.Fail("desktop composition is disabled");
+         activity.Fail(new InvalidOperationException("boom"));
+      }
+
+      [XF] public void only_one_failed_line_is_logged() => _backend.Captured.Must().HaveCount(2);
+      [XF] public void the_failed_line_reports_the_exceptions_type_and_message() => _backend.Captured[1].RenderedMessage.Must().EndWith("ms: InvalidOperationException: boom");
+      [XF] public void the_underlying_activitys_status_description_is_the_exceptions_message() => _underlyingActivity.StatusDescription.Must().Be("boom");
    }
 
    public class on_a_path_that_lost_the_ambient_activity : When_logging_within_an_activity
@@ -89,7 +154,7 @@ public class When_logging_within_an_activity
       public on_a_path_that_lost_the_ambient_activity()
       {
          using var activity = _logger.StartActivity("overlay show");
-         System.Diagnostics.Activity.Current = null;   // a later dispatcher turn that did not inherit the activity
+         Activity.Current = null;   // a later dispatcher turn that did not inherit the activity
          _logger.Debug().Log("on the lost path");
          _whileLost = _backend.Captured[^1].ActivityName;
          using(activity.MakeCurrent()) { _logger.Debug().Log("re-established"); }

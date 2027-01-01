@@ -4,6 +4,27 @@ All notable changes to Compze.Internals.Logging will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
+## Unreleased
+
+- **An activity can fail without an exception.** The new `IActivityScope.Fail(string reason)` marks an activity as failed for a
+  reason that no exception describes:
+
+  ```csharp
+  using var activity = log.StartActivity("show overlay");
+  if(!compositor.IsRunning) activity.Fail("desktop composition is disabled");
+  ```
+
+  When the activity ends, it logs `activity failed after 12.3ms: desktop composition is disabled`, with the reason in the property
+  `reason`. The status of the underlying `Activity` is `ActivityStatusCode.Error`, with the reason as its description.
+- **`IActivityScope.Fail(Exception exception)` now logs the exception's message too,** not only its type:
+  `activity failed after 12.3ms: InvalidOperationException: boom`. The message is in the new property `failureMessage`, and the type
+  is still in `failureType`. The stack trace is not logged. Whatever matches the text or the template of that line, such as a script
+  that reads the log, may need a change: the template is now
+  `activity failed after {elapsedMs:F1}ms: {failureType}: {failureMessage}`.
+- When an activity is marked as failed more than once, the last call decides, whichever of the two methods it calls.
+- **Another implementation of `IActivityScope` must add the new member.** Code that only calls `IActivityScope` needs no change and
+  no rebuild.
+
 ## 0.80.0-alpha
 
 - **An exception can be logged at every level.** `ILogger.Info`, `ILogger.Debug` and `ILogger.Trace` now have the same three
